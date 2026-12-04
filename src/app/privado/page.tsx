@@ -30,8 +30,8 @@ import HabitsRewards from './habits-rewards';
 import PrivateDashboardShell from './private-dashboard-shell';
 import AccountsWorkspace from '@/components/accounts-workspace';
 import CategoriesSection from '@/components/categories-section';
-import { readAvatar, readBalanceHidden } from '@/lib/profile.mjs';
-import { updateAvatar, updateBalanceHidden } from './profile-actions';
+import { readAvatar, readBalanceHidden, readSummaryStartDay } from '@/lib/profile.mjs';
+import { updateAvatar, updateBalanceHidden, updateSummaryStartDay } from './profile-actions';
 import { updateAccountOrder, editCategory, removeCategory, editAccount, removeAccount, toggleAccountSummary } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +48,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const managedUsers = canCreateUsers ? await readManagedUsers(db(), user.id) : [];
   const avatar = await readAvatar(db(), user.id);
   const balanceHidden = section === 'resumen' ? await readBalanceHidden(db(), user.id) : false;
+  const summaryDay = section === 'resumen' ? await readSummaryStartDay(db(), user.id) : 1;
   const today = todayLima();
   const month = today.slice(0, 7);
   const data = await readDashboard(db(), user.id);
@@ -55,7 +56,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const piggybanks = section === 'cuentas' ? await readPiggybanks(db(), user.id) : [];
   const cards = creditCards(data.accounts, data.movements);
   const availableByCurrency = Object.fromEntries(['PEN', 'USD'].map(currency => [currency, decimal(cards.filter((card: { currency?: string; available: string }) => (card.currency || 'PEN') === currency).reduce((sum: bigint, card: { available: string }) => sum + toCents(card.available), BigInt(0)))]));
-  const cardWorkspace = <CreditCards update={updateCreditCard} remove={removeCreditCard} cards={cards} accounts={cashAccounts} today={today} create={addCreditCard} pay={async (form: FormData) => { 'use server'; return addMovement({ message: '', success: false }, form); }} />;
+  const cardWorkspace = <CreditCards movements={data.movements} update={updateCreditCard} remove={removeCreditCard} cards={cards} accounts={cashAccounts} today={today} create={addCreditCard} pay={async (form: FormData) => { 'use server'; return addMovement({ message: '', success: false }, form); }} />;
   const planning = (section === 'planificacion' || section === 'pagos') ? await readPlanning(db(), user.id, month) : null;
   const goals = section === 'planificacion' || section === 'resumen' ? await readGoals(db(), user.id) : null;
   const habits = section === 'habitos' ? await readHabitDashboard(db(), user.id, today) : null;
@@ -64,7 +65,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
       <div className="content">
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
-          <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} currentMonth={month} balance={data.totals.balance} />
+          <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balance={data.totals.balance} />
           <SummaryGoal goal={goals?.[0]} />
         </>}
         {section === 'movimientos' && data && <>

@@ -24,3 +24,13 @@ export async function saveBalanceHidden(pool, userId, hidden) {
   await pool.execute(`INSERT INTO user_preferences (user_id, balance_hidden) VALUES (?, ?)
     ON DUPLICATE KEY UPDATE balance_hidden = ?`, [userId, hidden, hidden]);
 }
+
+export async function readSummaryStartDay(pool, userId) {
+  const [[profile]] = await pool.execute('SELECT summary_start_day FROM user_preferences WHERE user_id = ?', [userId]);
+  return profile?.summary_start_day ?? 1;
+}
+
+export async function saveSummaryStartDay(pool, userId, day) {
+  if (!Number.isInteger(day) || day < 1 || day > 31) throw new Error('Elige un día del 1 al 31.');
+  await pool.execute('INSERT INTO user_preferences (user_id, summary_start_day) VALUES (?, ?) ON DUPLICATE KEY UPDATE summary_start_day = ?', [userId, day, day]);
+}

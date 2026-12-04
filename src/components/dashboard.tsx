@@ -1,4 +1,5 @@
 "use client";
+import { useWalletHistory } from './use-wallet-history';
 
 import { validatePiggybankName, balanceAfterTopUp, remainingAfterRelease, accountAllocation, assertReservations, validatePiggybank } from "@/lib/piggybank-policy.mjs";
 import type { Piggybank, PiggybankActions } from "./account-detail";
@@ -39,9 +40,11 @@ const money = (cents: number) => new Intl.NumberFormat("es-PE", { style: "curren
 
 
 export default function Dashboard() {
+  const [summaryDay, setSummaryDay] = useState(1);
   const [demoBalanceHidden, setDemoBalanceHidden] = useState(false);
   const [demoGoals, setDemoGoals] = useState(exampleGoals);
-  const [section, setSection] = useState<Section>("Resumen");
+  const [historySection, setSection] = useWalletHistory("demoSection");
+  const section: Section = navigation.find(item => item.label === historySection)?.label ?? "Resumen";
   const [movements, setMovements] = useState(initial);
   const [accounts, setAccounts] = useState<MovementAccount[]>([...demoAccounts, { id: 'credit-demo', name: 'BCP Visa Infinite Sapphire LATAM Pass · 2026', bank_code: 'BCP', credit_network: 'Visa', credit_model: 'Infinite Sapphire LATAM Pass', account_type: 'credit', credit_limit: '5000.00', opening_debt: '0.00', last_four: '2026' }]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; kind: string; icon?: string | null; color?: string | null }>>(demoCategories);
@@ -122,7 +125,7 @@ export default function Dashboard() {
       } catch (error) { return { success: false, message: error instanceof Error ? error.message : 'Revisa el importe.' }; }
     },
   };
-  const cardWorkspace = <CreditCards update={async (id, form) => {
+  const cardWorkspace = <CreditCards demo movements={sharedMovements} update={async (id, form) => {
     const existing = accounts.find(a => a.id === id && a.account_type === 'credit');
     if (!existing) return { success: false, message: 'La tarjeta ya no está disponible.' };
     try {
@@ -167,7 +170,7 @@ export default function Dashboard() {
         </>}
         {section === "Configuración" && <SettingsWorkspace demo creditCards={cardWorkspace} />}
         {section === "Resumen" && <>
-          <MonthlySummary categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} currentMonth="2026-11" balance={accountTotals.balance} demo onRegister={() => setFormOpen(true)} onViewMovements={() => setSection("Movimientos")} movements={sharedMovements} />
+          <MonthlySummary categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} today="2026-11-11" initialDay={summaryDay} saveDay={async day => { setSummaryDay(day); return { success: true, message: "" }; }} balance={accountTotals.balance} demo onRegister={() => setFormOpen(true)} onViewMovements={() => setSection("Movimientos")} movements={sharedMovements} />
           <SummaryGoal demo goal={demoGoals[0]} onOpen={() => setSection("Planificación")} />
         </>}
 

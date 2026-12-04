@@ -1046,3 +1046,35 @@ main debe mantenerse como la última versión comprobada e integrada.
 
 - Añadidos distribución y ranking de ingresos debajo del tablero de gastos, con filtros de mes y moneda independientes, color de categoría y estado vacío. Se filtra por tipo, mes y moneda y se suman céntimos BigInt. Compartido por demo y privado; sin cambios de persistencia.
 - Validación nueva: `npm run build`, `npm run typecheck` posterior y cuatro pruebas de `category-insights.test.mjs` aprobados; incluyen separación de ingresos, gastos, transferencias, meses y monedas. Sin QA de navegador ni integración remota; pendientes revisión visual responsive, teclado y datos privados ficticios.
+
+## Detalle de tarjetas de crédito · 04/12/2026
+
+Desde Cuentas se puede abrir cada tarjeta de crédito y consultar disponible, deuda, línea e historial propio de compras y pagos, sin alcancías. Se comparte entre demo y privado. Build y typecheck aprobados. Pasaron 52 de 53 pruebas locales; falló la prueba de contraste de avatares. Pendiente revisión interactiva en navegador.
+
+Corrección del 04/12/2026. Cada tarjeta abre su historial desde Cuentas y Configuración al pulsar su imagen, sus cifras o Ver movimientos. En Chrome se verificó en la demo el clic sobre la imagen en ambas secciones, la ausencia de alcancías y el retorno del foco al botón. Build y typecheck aprobados. Pendiente comprobación privada con sesión ficticia.
+
+El detalle de crédito sustituye la vista completa de Cuentas o Configuración. El encabezado usa la paleta del banco y un fondo oscuro por defecto. En Chrome se comprobó la demo desde Cuentas a 390 px y desde Configuración a 1280 px: vista de origen retirada, título enfocado, fondo azul oscuro BCP con texto blanco, sin desbordamiento horizontal y retorno del foco a la tarjeta. Build y typecheck aprobados. Pendiente QA con sesión privada ficticia.
+
+El detalle de cuentas y tarjetas registra un paso en el historial del navegador. En Chrome con la demo se comprobó para Efectivo y la tarjeta BCP que Atrás devuelve a Cuentas, Adelante reabre el mismo detalle y el botón interno vuelve a la lista. Build y typecheck aprobados. Pendiente la prueba con sesión privada ficticia.
+
+## Inicio del mes en Resumen · 04/12/2026
+
+El usuario elige mes calendario (predeterminado) o el día de inicio entre 2 y 31. El período se nombra por el mes del cierre: enero con día 25 empieza el 25 de diciembre y termina el 24 de enero. En meses cortos se usa el último día disponible. Se aplica a las métricas, los gastos por categoría y la actividad de Resumen. Preferencia individual en privado y en memoria en demo. Migración 023 aplicada en la base exclusiva de pruebas con TLS. Build, typecheck, dos pruebas de períodos e integración de preferencias por usuario aprobados. Suite local: 54 de 55 aprobadas; persiste el fallo de contraste de avatares. Pendiente QA interactivo del selector.
+
+Rediseño del período: el Resumen muestra el rango activo y la acción Ajustar período. El editor permite elegir mes calendario o día de pago, anticipa las fechas y aplica la preferencia al guardar. Build, typecheck y dos pruebas de períodos aprobados. En Chrome, demo a 320, 390 y 1280 px: elección del día 25, vista previa, guardado con retorno del foco, vuelta a mes calendario y editor dentro del ancho disponible. Pendiente comprobación interactiva privada.
+
+El control mensual reúne las flechas de navegación, el rango visible y el editor de período que se despliega al pulsar el mes. En Chrome con la demo a 320 y 1280 px se verificaron navegación, editor dentro del control, guardado y retorno del foco. Build, typecheck y dos pruebas de períodos aprobados. Pendiente QA privado interactivo.
+
+## Modal del período del Resumen · 04/12/2026
+
+El editor en línea se sustituyó por un diálogo nativo compartido por demo y privado. El control mantiene la navegación rápida, el rango de fechas y el límite del período actual. El diálogo previsualiza las fechas del resumen que se mostrará al guardar.
+
+Verificación nueva en Chrome con la demo a 320, 390 y 1280 px. Se comprobó el avance bloqueado en el mes actual, el retroceso y regreso, la apertura con Enter, el foco dentro del diálogo, la selección del día 31 con su aviso, el descarte con Escape y el guardado del día 25 con el mismo rango de la vista previa. También se verificaron Cancelar, el cierre exterior, la devolución del foco, la liberación del scroll y el ancho del diálogo sin desbordamiento.
+
+Compilación y typecheck aprobados. Pasaron 54 de 55 pruebas locales, incluidas las dos de períodos. Persiste el fallo previo de contraste del zorro (deep/accent). Pendiente comprobar el nuevo modal en sesión privada ficticia, incluido el estado de espera y el error de guardado.
+
+## Presentación del selector mensual cerrado · 04/12/2026
+
+La ilustración de calendario, el mes destacado y el rango de fechas forman un solo botón. Los dos botones de navegación quedan agrupados a su derecha. La comprobación visual a 320 px llevó a mostrar el año solo junto al rango.
+
+Compilación y typecheck posterior aprobados, junto con las dos pruebas locales de períodos. En Chrome se revisaron capturas de la demo a 320 y 1280 px y del tema oscuro a 390 px. A los tres anchos se comprobaron botones de al menos 44 × 44 px, navegación anterior y siguiente, límite del mes actual, apertura con Enter y retorno del foco tras guardar el día 25. El rango actualizado queda dentro del ancho del selector. Pendiente revisar el resultado en sesión privada ficticia.

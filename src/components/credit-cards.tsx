@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import { useWalletHistory } from './use-wallet-history';
+import { createContext, useContext, useLayoutEffect, useEffect, useId, useRef, useState, useTransition, type ReactNode } from 'react';
 import { soles, toCents } from '@/lib/money.mjs';
 import CreditCardActions, { type UpdateCreditCard, type DeleteCreditCard } from './credit-card-actions';
 import s from './credit-cards.module.css';
@@ -7,6 +8,33 @@ import CatalogCardFace from './catalog-card-face';
 import { catalogCardName } from '@/lib/card-catalog.mjs';
 import CardCatalogPicker from './card-catalog-picker';
 import WalletCreateModal from './wallet-create-modal';
+
+import bankStyle from './account-bank.module.css';
+import detail from './account-detail.module.css';
+import MovementsTable, { type PrivateMovement } from '@/app/privado/movements-table';
+import { accountMovements } from '@/lib/piggybank-policy.mjs';
+
+export const CreditCurrency = createContext<string | undefined>(undefined);
+const CreditNavigation = createContext<{ opened: string | null; setOpened: (id: string | null) => void } | null>(null);
+
+export function CreditCardView({ cards, children }: { cards: ReactNode; children: ReactNode }) {
+  const [opened, setOpened] = useWalletHistory("creditDetail");
+  const root = useRef<HTMLDivElement>(null);
+  const previous = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (opened) {
+      previous.current = opened;
+      root.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+      root.current?.scrollIntoView({ block: 'start' });
+    } else if (previous.current) {
+      root.current?.querySelector<HTMLElement>(`[data-account-card="${previous.current}"]`)?.focus();
+      previous.current = null;
+    }
+  }, [opened]);
+  return <CreditNavigation.Provider value={{ opened, setOpened }}>
+    <div ref={root}>{opened ? cards : children}</div>
+  </CreditNavigation.Provider>;
+}
 
 export type CreditCard = { id: string; name: string; bank_code?: string | null; credit_model?: string | null; credit_network?: string | null; currency?: string; credit_limit: string; opening_debt: string; last_four: string | null; debt: string; available: string };
 type Result = { success: boolean; message: string };
@@ -28,7 +56,12 @@ function PayCard({ card, accounts, today, pay, disabled, onBusy }: { card: Credi
 }
 
 
-export default function CreditCards({ cards, accounts, today, create, pay, update, remove, currency }: { cards: CreditCard[]; accounts: Account[]; today: string; create: Action; pay: Action; update: UpdateCreditCard; remove: DeleteCreditCard; currency?: string }) {
+export default function CreditCards({ cards, accounts, today, create, pay, update, remove, movements, demo = false }: { cards: CreditCard[]; accounts: Account[]; today: string; create: Action; pay: Action; update: UpdateCreditCard; remove: DeleteCreditCard; movements: PrivateMovement[]; demo?: boolean }) {
+  const currency = useContext(CreditCurrency);
+  const navigation = useContext(CreditNavigation);
+  if (!navigation) throw new Error('Falta la vista de navegación de tarjetas.');
+  const { opened, setOpened } = navigation;
+  const card = cards.find(item => item.id === opened);
   const id = useId();
   const grid = useRef<HTMLDivElement>(null);
   const [mutating, setMutating] = useState(false);
@@ -47,11 +80,30 @@ export default function CreditCards({ cards, accounts, today, create, pay, updat
   const [formOpen, setFormOpen] = useState(false);
   const [draftKey, setDraftKey] = useState(0);
   const [lastFour, setLastFour] = useState('');
+  if (card) return <div className={detail.detail}>
+    <button type="button" className={detail.back} onClick={() => setOpened(null)}>‹ Volver a las tarjetas</button>
+    <section className={`${detail.hero} ${bankStyle.palette}`} data-bank={card.bank_code || ''} aria-labelledby="account-detail-title">
+      <div className={detail.heroCopy}>
+        <span className={detail.bank}>Tarjeta de crédito · {card.currency || 'PEN'}</span>
+        <h1 id="account-detail-title" tabIndex={-1}>{card.name}</h1>
+        <span className={detail.balanceLabel}>Crédito disponible</span>
+        <strong className={detail.balance}>{money(card.available, card.currency)}</strong>
+        <div className={s.creditLegend}>
+          <span>Deuda actual <b>{money(card.debt, card.currency)}</b></span>
+          <span>Línea total <b>{money(card.credit_limit, card.currency)}</b></span>
+        </div>
+      </div>
+    </section>
+    <MovementsTable demo={demo} readOnly movements={accountMovements(movements, card.id)} accountContext={card.id} />
+  </div>;
   return <section className={s.workspace} data-credit-workspace aria-labelledby={id}>
     <div className={s.heading}><div><span className={s.creditIcon} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18m-13 5h3" /></svg></span><h2 id={id}>Tarjetas de crédito <span>{visibleCards.length}</span></h2></div><span className={s.creditTag}>Tu línea</span></div>
-    <div ref={grid} className={s.grid}>{visibleCards.map(card => <article className={s.card} key={card.id} aria-label={card.name}>
+    <div ref={grid} className={s.grid}>{visibleCards.map(card => <article className={s.card} key={card.id} aria-label={card.name} onClick={event => {
+      if (!creating && !mutating && event.target instanceof Element && !event.target.closest('button, details, form, [role="menu"]')) setOpened(card.id);
+    }}>
       <div className={s.cardArt}>
         <CatalogCardFace bank={card.bank_code} network={card.credit_network} model={card.credit_model} name={card.name} lastFour={card.last_four} />
+        <button type="button" className={s.openCard} data-account-card={card.id} aria-label={`Ver movimientos de ${card.name}`} disabled={creating || mutating} onClick={() => setOpened(card.id)}>Ver movimientos</button>
       </div>
       <div className={s.cardBody}>
         <div className={s.balanceRow}>

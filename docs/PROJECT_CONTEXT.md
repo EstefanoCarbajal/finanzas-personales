@@ -877,3 +877,31 @@ Este documento es el contexto persistente del proyecto, guardado en Git; no supo
 
 - Debajo de gastos por categoría, demo y privado muestran distribución y ranking de ingresos con filtros independientes de mes y moneda y los colores de sus categorías. El cálculo usa céntimos exactos y excluye gastos y transferencias; sin ingresos se muestra estado vacío. Sin cambios de persistencia.
 - Build, typecheck y cuatro pruebas locales de categorías aprobados. Sin QA nuevo de navegador; pendientes revisión visual, teclado, filtros y responsive en demo y sesión privada ficticia.
+
+## Detalle de tarjetas de crédito · 04/12/2026
+
+Desde Cuentas se puede abrir cada tarjeta de crédito y consultar disponible, deuda, línea e historial propio de compras y pagos, sin alcancías. Se comparte entre demo y privado. Build y typecheck aprobados. Pasaron 52 de 53 pruebas locales; falló la prueba de contraste de avatares. Pendiente revisión interactiva en navegador.
+
+Corrección del 04/12/2026. Cada tarjeta abre su historial desde Cuentas y Configuración al pulsar su imagen, sus cifras o Ver movimientos. En Chrome se verificó en la demo el clic sobre la imagen en ambas secciones, la ausencia de alcancías y el retorno del foco al botón. Build y typecheck aprobados. Pendiente comprobación privada con sesión ficticia.
+
+El detalle de crédito sustituye la vista completa de Cuentas o Configuración. El encabezado usa la paleta del banco y un fondo oscuro por defecto. En Chrome se comprobó la demo desde Cuentas a 390 px y desde Configuración a 1280 px: vista de origen retirada, título enfocado, fondo azul oscuro BCP con texto blanco, sin desbordamiento horizontal y retorno del foco a la tarjeta. Build y typecheck aprobados. Pendiente QA con sesión privada ficticia.
+
+El detalle de cuentas y tarjetas registra un paso en el historial del navegador. En Chrome con la demo se comprobó para Efectivo y la tarjeta BCP que Atrás devuelve a Cuentas, Adelante reabre el mismo detalle y el botón interno vuelve a la lista. Build y typecheck aprobados. Pendiente la prueba con sesión privada ficticia.
+
+## Inicio del mes en Resumen · 04/12/2026
+
+El usuario elige mes calendario (predeterminado) o el día de inicio entre 2 y 31. El período se nombra por el mes del cierre: enero con día 25 empieza el 25 de diciembre y termina el 24 de enero. En meses cortos se usa el último día disponible. Se aplica a las métricas, los gastos por categoría y la actividad de Resumen. Preferencia individual en privado y en memoria en demo. Migración 023 aplicada en la base exclusiva de pruebas con TLS. Build, typecheck, dos pruebas de períodos e integración de preferencias por usuario aprobados. Suite local: 54 de 55 aprobadas; persiste el fallo de contraste de avatares. Pendiente QA interactivo del selector.
+
+Rediseño del período: el Resumen muestra el rango activo y la acción Ajustar período. El editor permite elegir mes calendario o día de pago, anticipa las fechas y aplica la preferencia al guardar. Build, typecheck y dos pruebas de períodos aprobados. En Chrome, demo a 320, 390 y 1280 px: elección del día 25, vista previa, guardado con retorno del foco, vuelta a mes calendario y editor dentro del ancho disponible. Pendiente comprobación interactiva privada.
+
+El control mensual reúne las flechas de navegación, el rango visible y el editor de período que se despliega al pulsar el mes. En Chrome con la demo a 320 y 1280 px se verificaron navegación, editor dentro del control, guardado y retorno del foco. Build, typecheck y dos pruebas de períodos aprobados. Pendiente QA privado interactivo.
+
+## Modal del período del Resumen · 04/12/2026
+
+En demo y privado, las flechas recorren los meses y el botón central muestra el mes y su rango. Al pulsarlo se abre «Ajustar período». El usuario puede revisar las fechas para mes calendario o día de pago antes de guardar. Cancelar, Escape y el clic en el fondo descartan el borrador. El modal comparte el bloqueo durante el guardado y la gestión del foco con los demás formularios.
+
+Build y typecheck aprobados. La demo se comprobó en Chrome a 320, 390 y 1280 px. Pendiente repetir el flujo en sesión privada ficticia. La suite local mantiene el fallo previo de contraste del zorro.
+
+## Selector mensual cerrado · 04/12/2026
+
+El selector del Resumen presenta una ilustración de calendario con la paleta del avatar, el nombre del mes y las fechas con el año en una segunda línea. El calendario y las fechas abren «Ajustar período». Las flechas contiguas a la derecha recorren los meses. Demo y privado comparten la vista. Se revisó en Chrome en la demo a 320, 390 y 1280 px y con el tema oscuro a 390 px. Build, typecheck y dos pruebas de períodos aprobados. Pendiente revisión en sesión privada ficticia.

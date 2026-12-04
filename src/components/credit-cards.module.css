@@ -8,7 +8,7 @@
 .newCardTrigger{display:flex;width:100%;min-height:302px;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0;border:0;background:transparent;color:var(--theme-ink);font:inherit;cursor:pointer}.newCardTrigger strong{font-size:16px}.newCardTrigger:disabled{opacity:.5;cursor:default}.newCardTrigger:hover .addArt{transform:rotate(0) translateY(-3px)}
 @media(max-width:600px){.newCardTrigger{min-height:170px}}
 @media(prefers-reduced-motion:reduce){.newCardTrigger:hover .addArt{transform:rotate(-8deg)}}
-.cardArt { padding: 10px 10px 0; }
+.cardArt { position: relative; padding: 10px 10px 0; }
 .cardArt > div { max-height: 235px; }
 .balanceRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .balanceRow > div:first-child { display: grid; gap: 2px; min-width: 0; }
@@ -20,3 +20,10 @@
 .creditFields { display: grid; gap: 14px; padding-top: 16px; border-top: 1px solid var(--theme-line); }
 .amountPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .creditFields .note { margin: 0; }
+
+.openCard { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 8px; }
+.card { cursor: pointer; }
+
+.creditLegend { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: 16px; }
+.creditLegend span { display: grid; gap: 4px; }
+.creditLegend b { font-variant-numeric: tabular-nums; }

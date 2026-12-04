@@ -1,7 +1,9 @@
 'use client';
+import { useWalletHistory } from './use-wallet-history';
 
-import { cloneElement, isValidElement, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import AccountDetail, { type Piggybank, type PiggybankActions } from './account-detail';
+import { CreditCardView, CreditCurrency } from './credit-cards';
 import type { PrivateMovement } from '@/app/privado/movements-table';
 import { soles } from '@/lib/money.mjs';
 import { accountAllocation } from '@/lib/piggybank-policy.mjs';
@@ -40,7 +42,7 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
   const [orderMessage, setOrderMessage] = useState('');
   const orderSavingRef = useRef(false);
   const orderRef = useRef(accountOrder);
-  const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
+  const [selectedAccount, setSelectedAccount] = useWalletHistory("accountDetail");
   const container = useRef<HTMLDivElement>(null);
   const lastAccount = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -91,7 +93,6 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
   }
   const selectedTotals = currencyTotals[currency] || { cash: '0.00', debt: '0.00' };
   const selectedAvailable = availableByCurrency[currency] || '0.00';
-  const filteredCreditSection = isValidElement(creditSection) ? cloneElement(creditSection as ReactElement<{ currency?: string }>, { currency }) : creditSection;
   async function toggleSelection(id: string, selected: boolean) {
     const previous = accountsWithSelection.find(account => account.id === id)?.summary_selected ?? true;
     setSelectionOverrides(current => ({ ...current, [id]: selected }));
@@ -106,7 +107,7 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
   }
   const active = accounts.find(account => account.id === selectedAccount);
   if (active) return <div ref={container}><AccountDetail key={active.id} account={active} balance={balances[active.id] || '0.00'} movements={movements} banks={piggybanks.filter(bank => bank.account_id === active.id)} today={today} actions={piggybankActions} demo={demo} onBack={() => setSelectedAccount(null)} /></div>;
-  return <div ref={container} className={s.workspace}>
+  return <CreditCardView cards={creditSection}><div ref={container} className={s.workspace}>
     <WalletCreateModal open={creatingAccount} onClose={() => setCreatingAccount(false)} pending={accountPending} kind="account"><WalletCreateContext.Provider value={{ finish: () => setCreatingAccount(false), setPending: setAccountPending }}><div className={s.newAccountForm}>{accountForm}</div></WalletCreateContext.Provider></WalletCreateModal>
     <section className={w.wallet} aria-labelledby="wallet-title">
       <div className={w.heading}><div className={w.title}><span className={w.walletIcon}><AccountIcon /></span><h1 id="wallet-title">Tu billetera</h1></div><div className={w.currency} role="group" aria-label="Filtrar por moneda"><button type="button" className={currency === 'PEN' ? w.activeCurrency : ''} aria-pressed={currency === 'PEN'} onClick={() => setCurrency('PEN')}>PEN</button><span aria-hidden="true">·</span><button type="button" className={currency === 'USD' ? w.activeCurrency : ''} aria-pressed={currency === 'USD'} onClick={() => setCurrency('USD')}>USD</button></div></div>
@@ -125,9 +126,9 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
       {bankGroups.map((bank, index) => <div key={bank} data-bank={bank} className={`${w.bankGroup} ${bankStyle.palette}`}><div className={w.bankHeader}><h3 className={w.bankTitle}><span className={bankStyle.swatch} aria-hidden="true" />{bank}</h3>{reordering && bankGroups.length > 1 && <div className={w.bankOrder} aria-label={`Orden de ${bank}`}><button type="button" aria-label={`Subir ${bank}`} disabled={orderSaving || index === 0} onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index - 1]))}>↑</button><button type="button" aria-label={`Bajar ${bank}`} disabled={orderSaving || index === bankGroups.length - 1} onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index + 1]))}>↓</button></div>}</div><AccountCards accounts={visibleAccounts.filter(account => bankOf(account) === bank)} balances={balances} freeBalances={freeBalances} saveOrder={ids => saveGroupOrder(bank, ids)} toggleSummaryAccount={toggleSelection} renameAccount={renameAccount} removeAccount={removeAccount} reordering={reordering} onOpenAccount={id => { lastAccount.current = id; setSelectedAccount(id); }} /></div>)}
       <p className={s.orderNote} role="status" aria-live="polite">{orderSaving ? 'Guardando orden…' : orderMessage}</p>
       </section>
-      <div className={w.creditGroup}>{filteredCreditSection}</div>
+      <div className={w.creditGroup}><CreditCurrency.Provider value={currency}>{creditSection}</CreditCurrency.Provider></div>
       </div>
     </section>
 
-  </div>;
+  </div></CreditCardView>;
 }

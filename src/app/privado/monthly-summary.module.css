@@ -179,37 +179,6 @@
   margin-top:0;
   font-weight:750
 }
-.monthControl {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:5px;
-  background:#fff;
-  border:1px solid #e0e8de;
-  border-radius:12px;
-  flex-shrink:0
-}
-.monthControl span {
-  text-transform:capitalize;
-  min-width:138px;
-  text-align:center;
-  font-size:12px;
-  font-weight:650
-}
-.monthControl button {
-  display:grid;
-  place-items:center;
-  border:0;
-  border-radius:8px;
-  width:32px;
-  height:32px;
-  background:#f2f6ed;
-  color:#385c40;
-  font-size:24px
-}
-.monthControl button:disabled {
-  opacity:.3
-}
 .metrics {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -677,10 +646,6 @@
 .sectionHeading h2 {
   font-size:24px
 }
-.monthControl {
-  width:100%;
-  justify-content:space-between
-}
 .metrics {
   grid-template-columns:1fr 1fr;
   gap:10px
@@ -783,7 +748,7 @@ to {
 .heroCorner { font-size: 10px; letter-spacing: .08em; }
 .orbitNote { font-size: 12px; }
 .kicker { font-size: 11px; letter-spacing: .07em; }
-.monthControl span { font-size: 14px; min-width: 155px; }
+
 .metricLabel { font-size: 14px; }
 .metric small { font-size: 12px; line-height: 1.65; }
 .textLink { font-size: 13px; }
@@ -816,8 +781,7 @@ to {
 .cta{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-deep);box-shadow:0 3px 0 var(--theme-shade)}
 .cta:hover{box-shadow:0 5px 0 var(--theme-shade)}
 .spark,.orbitPlus{color:var(--theme-accent)}
-.monthControl,.metric,.card{border-color:var(--theme-line)}
-.monthControl button{background:var(--theme-soft);color:var(--theme-ink)}
+.metric,.card{border-color:var(--theme-line)}
 .metricLabel{color:var(--theme-ink)}
 .net:not(.negative){background:var(--theme-soft);border-color:var(--theme-line)}
 .net:not(.negative) .metricLabel>span{background:var(--theme-accent);color:var(--theme-deep)}
@@ -828,7 +792,7 @@ to {
 .insight>span,.empty>span{color:var(--theme-strong)}
 
 /* Dark palette, without changing component geometry. */
-:global([data-avatar-theme="tiger"]) :is(.monthControl,.metric,.card) { background:var(--theme-raised); color:var(--theme-ink); }
+:global([data-avatar-theme="tiger"]) :is(.metric,.card) { background:var(--theme-raised); color:var(--theme-ink); }
 :global([data-avatar-theme="tiger"]) .donut>div { background:var(--theme-raised); box-shadow:0 0 0 6px var(--theme-raised); }
 :global([data-avatar-theme="tiger"]) :is(.bar,.insight) { background:var(--theme-soft); }
 :global([data-avatar-theme="tiger"]) :is(.legend li,.activity li) { border-color:var(--theme-line); }
@@ -861,4 +825,125 @@ to {
   .hero .orbitInner { inset:25px; }
   .hero .spark { font-size:25px; top:4px; right:14px; }
   .heroAmount { padding-top:30px; }
+}
+
+.monthControl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 390px);
+  padding: 6px 9px 6px 6px;
+  border: 1px solid color-mix(in srgb, var(--theme-line) 75%, var(--theme-shade));
+  border-radius: 19px;
+  background: linear-gradient(110deg, var(--theme-soft), var(--theme-raised, var(--theme-surface)) 70%);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--theme-deep) 7%, transparent);
+}
+.monthControl button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--theme-ink);
+}
+.monthTrigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 8px;
+  border-radius: 13px;
+  text-align: start;
+  font: inherit;
+}
+.monthCalendar { flex: none; transform: rotate(-5deg); }
+.monthText { display: grid; min-width: 0; gap: 3px; line-height: 1.25; }
+.monthTitle { display: flex; align-items: center; gap: 6px; }
+.monthTitle strong { font-size: 17px; font-weight: 800; letter-spacing: -.025em; }
+.monthTitle strong::first-letter { text-transform: uppercase; }
+.monthText small { color: var(--theme-muted); font-size: 12px; font-weight: 600; }
+.monthTitle svg, .monthArrows svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.monthArrows {
+  flex: none;
+  display: flex;
+  position: relative;
+  border: 1px solid var(--theme-line);
+  border-radius: 14px;
+  background: var(--theme-raised, var(--theme-surface));
+}
+.monthArrows::after {
+  position: absolute;
+  content: '';
+  inset: 13px auto 13px 50%;
+  border-left: 1px solid var(--theme-line);
+  pointer-events: none;
+}
+.monthArrows button { display: grid; place-items: center; width: 44px; border-radius: 12px; }
+.monthArrows button:disabled { opacity: .32; }
+.periodEditor { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.periodEditor legend { padding: 0 0 10px; font-weight: 750; }
+.periodModes { display: grid; gap: 8px; }
+.periodModes label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid var(--theme-line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.periodModes label:has(:checked) { background: var(--theme-soft); border-color: var(--theme-strong); }
+.periodModes input { width: 18px; height: 18px; margin: 0; accent-color: var(--theme-strong); }
+.periodModes span, .preview div { display: grid; gap: 2px; }
+.periodEditor small { color: var(--theme-muted); font-size: 13px; }
+.dayField { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 750; }
+.dayField select, .periodActions button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--theme-line);
+  border-radius: 12px;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  font: inherit;
+  font-weight: 750;
+}
+.preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--theme-soft);
+}
+.preview svg { flex-shrink: 0; color: var(--theme-strong); }
+.periodError { margin: 0; color: var(--theme-error, #983e32); }
+.periodActions { display: flex; justify-content: flex-end; gap: 8px; }
+.periodActions .applyPeriod { background: var(--theme-accent); color: var(--theme-ink); border-color: var(--theme-shade); }
+.periodActions .applyPeriod:disabled { opacity: .55; }
+:global([data-avatar-theme="tiger"]) .applyPeriod { color: var(--theme-deep); }
+.monthControl button:focus-visible, .periodEditor :is(button, select):focus-visible, .periodModes label:has(:focus-visible) {
+  outline: 2px solid var(--theme-strong);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .monthControl button:hover:not(:disabled) { background: var(--theme-soft); filter: none; }
+  .periodActions button:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--theme-strong); }
+  .periodModes label:hover { border-color: var(--theme-strong); }
+}
+@media (max-width: 600px) {
+  .monthControl { width: 100%; }
+  .periodActions button { flex: auto; }
+}
+@media (max-width: 420px) {
+  .monthControl { gap: 2px; padding: 4px; }
+  .monthTrigger { gap: 6px; padding: 6px 3px; }
+  .monthCalendar { width: 32px; height: 36px; }
+  .monthTitle { gap: 4px; }
+  .monthTitle strong { font-size: 15px; }
 }
