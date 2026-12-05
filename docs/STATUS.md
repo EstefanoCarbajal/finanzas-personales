@@ -1078,3 +1078,17 @@ Compilación y typecheck aprobados. Pasaron 54 de 55 pruebas locales, incluidas 
 La ilustración de calendario, el mes destacado y el rango de fechas forman un solo botón. Los dos botones de navegación quedan agrupados a su derecha. La comprobación visual a 320 px llevó a mostrar el año solo junto al rango.
 
 Compilación y typecheck posterior aprobados, junto con las dos pruebas locales de períodos. En Chrome se revisaron capturas de la demo a 320 y 1280 px y del tema oscuro a 390 px. A los tres anchos se comprobaron botones de al menos 44 × 44 px, navegación anterior y siguiente, límite del mes actual, apertura con Enter y retorno del foco tras guardar el día 25. El rango actualizado queda dentro del ancho del selector. Pendiente revisar el resultado en sesión privada ficticia.
+
+## Período compartido entre secciones · 04/12/2026
+
+Los gráficos de categorías, el historial filtrado, la consulta de gasto presupuestado y el calendario y los totales de pagos usan el período financiero. Las secciones reciben el mes seleccionado en Resumen al navegar. El botón Hoy del calendario abre el período que contiene la fecha civil de hoy.
+
+Verificación nueva: compilación y typecheck posterior aprobados. Suite local 55/56. La regresión de categorías verifica ambos extremos del período y la exclusión de los días adyacentes. Único fallo: contraste histórico del avatar zorro. Pendientes navegación interactiva en demo y privado y ejecución de la consulta con fixture remoto.
+
+QA del 04/12/2026 en Chrome de escritorio (1366 × 900) sobre el build local. Se guardó el corte 25 y se eligió el mes anterior en Resumen. Ambos selectores de categorías, el filtro de Movimientos, el encabezado de Planificación y los extremos del calendario coincidieron con octubre en demo (25/09–24/10) y noviembre en privado (25/10–24/11). Volver al Resumen conservó el rango en ambos casos; también se comprobó tras recargar la página privada.
+
+Presupuesto ficticio de noviembre de 2026 en la base exclusiva de pruebas con TLS: S/ 100.00 de límite, gastos de S/ 10.25 el 25/10 y S/ 20.50 el 24/11. Se excluyeron S/ 40.00 del 24/10 y S/ 80.00 del 25/11. La consulta real y Planificación mostraron S/ 30.75; el historial filtrado mostró dos filas. La limpieza del usuario ficticio y sus datos finalizó correctamente.
+
+Contraste de avatares · 04/12/2026. Tras corregir el zorro, la misma prueba reveló el contraste insuficiente del oso. Se ajustaron ambos tonos oscuros. Pasaron las 56 pruebas locales con las aserciones existentes, el build y el typecheck posterior.
+
+Hidratación del período · 04/12/2026. Resumen, vista previa y calendario de pagos forman el rango con fechas civiles y separadores fijos en español. Se verificó el texto exacto del 24/11 al 23/12, meses completos y cambio de año en pruebas locales. En Chrome con la demo se comparó el rango del HTML inicial con el del componente interactivo y se abrió el editor sin errores de consola. Build, typecheck y 57/57 pruebas locales aprobados. La verificación de navegador corresponde al build de producción de la demo.

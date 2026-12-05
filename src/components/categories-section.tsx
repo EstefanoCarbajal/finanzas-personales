@@ -42,7 +42,7 @@ function CategoryEditor({ category, save, onClose, onSaved, onPending, onDelete,
   </form>;
 }
 
-export default function CategoriesSection({ categories, creation, editCategory, removeCategory, movements, currentMonth }: { categories: CategoryItem[]; creation: ReactNode; editCategory: EditCategory; removeCategory: RemoveCategory; movements: PrivateMovement[]; currentMonth: string }) {
+export default function CategoriesSection({ categories, creation, editCategory, removeCategory, movements }: { categories: CategoryItem[]; creation: ReactNode; editCategory: EditCategory; removeCategory: RemoveCategory; movements: PrivateMovement[] }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [removing, setRemoving] = useState<CategoryItem | null>(null);
   const [status, setStatus] = useState('');
@@ -78,5 +78,5 @@ export default function CategoriesSection({ categories, creation, editCategory, 
     })}</div>
     <p role="status" className={s.status}>{status}</p>
     {removing && <CategoryDeleteDialog category={removing} remove={removeCategory} onBusy={setSaving} onClose={() => setRemoving(null)} onRemoved={message => { deletedId.current = removing.id; closeEditor(removing.id); setRemoving(null); setStatus(message); }} />}
-  </section><CategoryInsights movements={movements} categories={categories} currentMonth={currentMonth} /></>;
+  </section><CategoryInsights movements={movements} categories={categories} /></>;
 }

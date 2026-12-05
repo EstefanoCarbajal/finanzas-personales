@@ -1,5 +1,6 @@
 'use client';
 
+import { useFinancialPeriod } from '@/components/financial-period';
 import { useEffect, useId, useRef, useState, useTransition, type CSSProperties, type ReactNode } from 'react';
 import { avatars, validAvatar } from '@/lib/avatars.mjs';
 import AnimalAvatar from './animal-avatar';
@@ -12,6 +13,7 @@ export default function ProfileMenu({ avatarId = 'koala', demo = false, saveAvat
   onSettings?: () => void; avatarId?: string; demo?: boolean; saveAvatarAction?: SaveAvatarAction; sessionAction?: ReactNode; onAvatarChange?: (id: string) => void;
 }) {
   const id = useId();
+  const { sectionHref } = useFinancialPeriod();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -71,7 +73,7 @@ export default function ProfileMenu({ avatarId = 'koala', demo = false, saveAvat
         <p className={`${s.feedback} ${error ? s.error : ''}`} role="status">{message}</p>
         {demo && <p className={s.demoNote}>Se reinicia al recargar</p>}
       </form>
-      <div className={s.settingsLink}>{onSettings ? <button type="button" onClick={() => { panel.current?.hidePopover(); onSettings(); }}>Configuración de mi cuenta <span aria-hidden="true">↗</span></button> : <a href="/privado?seccion=configuracion">Configuración de mi cuenta <span aria-hidden="true">↗</span></a>}</div>
+      <div className={s.settingsLink}>{onSettings ? <button type="button" onClick={() => { panel.current?.hidePopover(); onSettings(); }}>Configuración de mi cuenta <span aria-hidden="true">↗</span></button> : <a href={sectionHref('configuracion')}>Configuración de mi cuenta <span aria-hidden="true">↗</span></a>}</div>
       {sessionAction && <div className={s.sessionAction}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4H5v16h5m4-12 4 4-4 4M9 12h12" /></svg>{sessionAction}</div>}
     </div>
   </>;

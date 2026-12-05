@@ -1,4 +1,5 @@
 "use client";
+import { FinancialPeriodProvider } from '@/components/financial-period';
 import { useWalletHistory } from './use-wallet-history';
 
 import { validatePiggybankName, balanceAfterTopUp, remainingAfterRelease, accountAllocation, assertReservations, validatePiggybank } from "@/lib/piggybank-policy.mjs";
@@ -162,7 +163,7 @@ export default function Dashboard() {
       return { success: !error, message: error || 'Pago registrado en la demo.' };
     } catch { return { success: false, message: 'Revisa el importe y la fecha.' }; }
   }} />;
-  return <DashboardShell demo active={navigation.find(item => item.label === section)!.id} onNewMovement={() => setFormOpen(true)} onNavigate={id => { setSection(navigation.find(item => item.id === id)!.label); setNotice(""); }}>
+  return <FinancialPeriodProvider demo day={summaryDay} today="2026-11-11"><DashboardShell demo active={navigation.find(item => item.label === section)!.id} onNewMovement={() => setFormOpen(true)} onNavigate={id => { setSection(navigation.find(item => item.id === id)!.label); setNotice(""); }}>
       <div className="content">
         {section !== "Configuración" && section !== "Planificación" && section !== "Pagos futuros" && <>{section !== "Cuentas" && section !== "Categorías" && <div className="page-heading"><div>{(section !== "Resumen" && section !== "Movimientos") && <div className="eyebrow">TU DINERO, CON PROPÓSITO</div>}<h1>{section === "Resumen" ? "Tu resumen" : section}</h1>{(section !== "Resumen" && section !== "Movimientos") && <p>Reconoce tus avances cotidianos y suma puntos virtuales.</p>}</div></div>}
         <div className="demo-note">{(section === "Cuentas" || section === "Categorías" || section === "Resumen" || section === "Movimientos") ? "Datos de ejemplo · Los cambios se reinician al recargar." : "Estás explorando datos de ejemplo. Los cambios que hagas aquí solo viven en esta página y se reinician al recargar; nada se guarda en una cuenta ni en una base de datos."}</div>
@@ -216,5 +217,5 @@ export default function Dashboard() {
         <footer><span>Vista previa · Datos ficticios</span></footer>
       </div>
     <MovementModal open={formOpen} onClose={() => setFormOpen(false)} demo><DemoMovementForm onAdd={addMovement} accounts={accounts} categories={categories} modal /></MovementModal>
-  </DashboardShell>;
+  </DashboardShell></FinancialPeriodProvider>;
 }

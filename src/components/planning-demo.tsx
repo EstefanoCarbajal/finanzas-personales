@@ -1,5 +1,7 @@
 'use client';
 
+import { useFinancialPeriod } from '@/components/financial-period';
+import { summaryPeriod } from '@/lib/summary-period.mjs';
 import { useState, type ReactNode } from 'react';
 
 import { decimal, toCents } from '@/lib/money.mjs';
@@ -15,10 +17,12 @@ export default function PlanningDemo({ categories, accounts, movements, section 
 }) {
   const [paymentChanges, setPaymentChanges] = useState<Record<string, PlanningPayment | null>>({});
   const [changes, setChanges] = useState<Record<string, string | null>>({});
-  const month = '2026-11', today = '2026-11-11';
+  const { month, day } = useFinancialPeriod();
+  const today = '2026-11-11';
+  const { start, end } = summaryPeriod(month, day);
   const budgets = [{ id: 'expense-0', name: 'Alimentación', amount: '800.00' }, { id: 'expense-1', name: 'Transporte', amount: '250.00' }, { id: 'expense-3', name: 'Ocio', amount: '200.00' }].map(item => ({
     id: item.id, category_id: item.id, category_name: categories.find(c => c.id === item.id)?.name || item.name, amount: changes[item.id] ?? item.amount,
-    spent: decimal(movements.filter(m => m.kind === 'expense' && m.category_id === item.id && m.occurred_on.startsWith(month)).reduce((sum, m) => sum + toCents(m.amount), BigInt(0))),
+    spent: decimal(movements.filter(m => m.kind === 'expense' && m.category_id === item.id && m.occurred_on >= start && m.occurred_on <= end).reduce((sum, m) => sum + toCents(m.amount), BigInt(0))),
   })).filter(item => changes[item.id] !== null);
   const basePayments = [{ id: 'internet', automatic_at: '2026-11-15 14:00:00', automatic_time: '09:00', description: 'Internet de casa', amount: '99.00', due_on: '2026-11-15', account_name: 'Cuenta de ejemplo', category_name: 'Servicios' }, { id: 'music', description: 'Suscripción de música', amount: '20.90', due_on: '2026-11-20', account_name: 'Cuenta de ejemplo', category_name: 'Ocio' }];
   const payments: PlanningPayment[] = basePayments.map(payment => paymentChanges[payment.id] || { ...payment, account_id: accounts[0]?.id || '', category_id: categories.find(category => category.kind === 'expense' && category.name === payment.category_name)?.id || categories.find(category => category.kind === 'expense')?.id || '' }).filter(payment => paymentChanges[payment.id] !== null);

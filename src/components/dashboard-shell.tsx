@@ -1,5 +1,6 @@
 "use client";
 
+import { useFinancialPeriod } from '@/components/financial-period';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import styles from "./dashboard-shell.module.css";
 import ProfileMenu, { type SaveAvatarAction } from './profile-menu';
@@ -41,6 +42,7 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
   active: NavigationId; demo?: boolean; avatar?: string; saveAvatarAction?: SaveAvatarAction;
   onNavigate?: (section: NavigationId) => void; onNewMovement: () => void; sessionAction?: ReactNode; children: ReactNode;
 }) {
+  const { sectionHref } = useFinancialPeriod();
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(avatar);
@@ -60,7 +62,7 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
   function destination(id: NavigationId, content: ReactNode, className: string) {
     return onNavigate
       ? <button type="button" className={className} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={() => { onNavigate(id); close(); }}>{content}</button>
-      : <a className={className} href={`/privado?seccion=${id}`} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={close}>{content}</a>;
+      : <a className={className} href={sectionHref(id)} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={close}>{content}</a>;
   }
   function sidebar(mobile = false) {
     return <>

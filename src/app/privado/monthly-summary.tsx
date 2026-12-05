@@ -1,5 +1,6 @@
 'use client';
 
+import { useFinancialPeriod } from '@/components/financial-period';
 import type { CategoryItem } from '@/components/categories-section';
 import palette from '@/components/category-color.module.css';
 import { expenseCategoryColors, expenseGradient, neutralCategoryColor } from '@/lib/category-insights.mjs';
@@ -11,18 +12,15 @@ import { decimal, soles, toCents } from '@/lib/money.mjs';
 import type { PrivateMovement } from './movements-table';
 import s from './monthly-summary.module.css';
 
-import { currentSummaryMonth, shiftMonth, summaryPeriod } from '@/lib/summary-period.mjs';
-const rangeFormatter = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-function formatRange(start: string, end: string) {
-  return rangeFormatter.formatRange(new Date(start + 'T00:00:00Z'), new Date(end + 'T00:00:00Z'));
-}
+import { currentSummaryMonth, formatPeriodRange, shiftMonth, summaryPeriod } from '@/lib/summary-period.mjs';
 const monthName = (value: string, showYear = true) => new Intl.DateTimeFormat('es-PE', { month: 'long', year: showYear ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`));
 type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; today: string; initialDay: number; saveDay: (day: number) => Promise<{ success: boolean; message: string }>; balance: string; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
 
 export default function MonthlySummary({ categories, movements, today, initialDay, saveDay, balance, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
   const [day, setDay] = useState(initialDay);
   const currentMonth = currentSummaryMonth(today, day);
-  const [month, setMonth] = useState<string>(currentMonth);
+  const { selectedMonth, selectMonth, sectionHref } = useFinancialPeriod();
+  const month = selectedMonth ?? currentMonth;
   const { start, end } = summaryPeriod(month, day);
   const [savingDay, startSaveDay] = useTransition();
   const [dayError, setDayError] = useState('');
@@ -42,7 +40,7 @@ export default function MonthlySummary({ categories, movements, today, initialDa
         const result = await saveDay(next);
         if (!result.success) { setDayError(result.message); return; }
         setDay(next);
-        setMonth(currentSummaryMonth(today, next));
+        selectMonth(null);
         setEditing(false);
       } catch { setDayError('No se pudo guardar el inicio del mes. Inténtalo de nuevo.'); }
     });
@@ -126,14 +124,14 @@ export default function MonthlySummary({ categories, movements, today, initialDa
             </svg>
             <span className={s.monthText}>
               <span className={s.monthTitle}><strong>{monthName(month, false)}</strong><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></span>
-              <small aria-live="polite">{formatRange(start, end)}</small>
+              <small aria-live="polite">{formatPeriodRange(start, end)}</small>
             </span>
           </button>
           <div className={s.monthArrows}>
-            <button type="button" aria-label="Ver mes anterior" onClick={() => setMonth(value => shiftMonth(value, -1))}>
+            <button type="button" aria-label="Ver mes anterior" onClick={() => selectMonth(shiftMonth(month, -1))}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
             </button>
-            <button type="button" aria-label="Ver mes siguiente" disabled={month >= currentMonth} onClick={() => setMonth(value => shiftMonth(value, 1))}>
+            <button type="button" aria-label="Ver mes siguiente" disabled={month >= currentMonth} onClick={() => selectMonth(shiftMonth(month, 1))}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
             </button>
           </div>
@@ -152,7 +150,7 @@ export default function MonthlySummary({ categories, movements, today, initialDa
           {draft >= 29 && <small>En meses más cortos se usa el último día disponible.</small>}
           <div className={s.preview} aria-live="polite" aria-atomic="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18" /></svg>
-            <div><small>Resumen de {monthName(previewMonth)}</small><strong>{formatRange(preview.start, preview.end)}</strong></div>
+            <div><small>Resumen de {monthName(previewMonth)}</small><strong>{formatPeriodRange(preview.start, preview.end)}</strong></div>
           </div>
           {dayError && <p className={s.periodError} role="alert">{dayError}</p>}
           <div className={s.periodActions}>
@@ -171,7 +169,7 @@ export default function MonthlySummary({ categories, movements, today, initialDa
       <section className={s.card} aria-labelledby="expenses-title"><div className={s.cardHeading}><h2 id="expenses-title">Gastos por categoría</h2><span className={s.cardIcon} aria-hidden="true">◔</span></div>
         {totals.categories.length ? <><div className={s.chartArea}><div className={s.donut} style={{ background: `conic-gradient(${gradient})` }} role="img" aria-label={`Gastos del mes: ${soles(totals.expense)}. Distribución detallada a continuación.`}><div><span>Total gastado</span><strong>{soles(totals.expense)}</strong></div></div></div><ul className={s.legend}>{totals.categories.map(item => <li key={item.key}><span className={s.categoryName}><i style={{ background: item.color }} />{item.name}</span><strong>{soles(item.amount)}</strong><span>{item.share.toLocaleString('es-PE', { maximumFractionDigits: 1 })}%</span></li>)}</ul></> : <div className={s.empty}><span aria-hidden="true">◌</span><h3>Sin gastos este mes</h3></div>}
       </section>
-      <section className={s.card} aria-labelledby="recent-title"><div className={s.cardHeading}><h2 id="recent-title">Últimos movimientos</h2>{demo ? <button className={s.textLink} aria-label="Ver todos los movimientos" onClick={onViewMovements}>Ver todos ↗</button> : <a className={s.textLink} aria-label="Ver todos los movimientos" href="/privado?seccion=movimientos">Ver todos ↗</a>}</div>
+      <section className={s.card} aria-labelledby="recent-title"><div className={s.cardHeading}><h2 id="recent-title">Últimos movimientos</h2>{demo ? <button className={s.textLink} aria-label="Ver todos los movimientos" onClick={onViewMovements}>Ver todos ↗</button> : <a className={s.textLink} aria-label="Ver todos los movimientos" href={sectionHref('movimientos')}>Ver todos ↗</a>}</div>
         {totals.recent.length ? <ul className={s.activity}>{totals.recent.map(item => <li key={item.id}><span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">{item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}</span><div><strong>{item.description}</strong><small>{item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}{item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')} · {new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}</small></div><b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>{item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{soles(item.amount)}</b></li>)}</ul> : <div className={s.empty}><span aria-hidden="true">↔</span><h3>Sin movimientos este mes</h3><button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button></div>}
       </section>
     </div>

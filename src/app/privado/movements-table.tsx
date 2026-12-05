@@ -1,5 +1,7 @@
 'use client';
 
+import { useFinancialPeriod } from '@/components/financial-period';
+import { currentSummaryMonth } from '@/lib/summary-period.mjs';
 import { useActionState, useEffect, useMemo, useRef, useState } from 'react';
 import { soles } from '@/lib/money.mjs';
 import s from '@/components/movements.module.css';
@@ -22,7 +24,9 @@ export default function MovementsTable({ movements, demo = false, accounts = [],
   const [exportError, setExportError] = useState('');
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
-  const [month, setMonth] = useState('all');
+  const { day, currentMonth, selectedMonth } = useFinancialPeriod();
+  const initialMonth = selectedMonth ?? (day > 1 ? currentMonth : null);
+  const [month, setMonth] = useState(initialMonth ?? 'all');
   const [editing, setEditing] = useState<PrivateMovement | null>(null);
   const [removing, setRemoving] = useState<PrivateMovement | null>(null);
   const editDialog = useRef<HTMLDialogElement>(null);
@@ -31,11 +35,11 @@ export default function MovementsTable({ movements, demo = false, accounts = [],
   useEffect(() => { if (editing) editDialog.current?.showModal(); }, [editing]);
   useEffect(() => { if (removing) removeDialog.current?.showModal(); }, [removing]);
   useEffect(() => { if (removeState.success) { removeDialog.current?.close(); setRemoving(null); } }, [removeState.success]);
-  const months = useMemo(() => [...new Set(movements.map(m => m.occurred_on.slice(0, 7)))].sort().reverse(), [movements]);
+  const months = useMemo(() => [...new Set([...(initialMonth ? [initialMonth] : []), ...movements.map(m => currentSummaryMonth(m.occurred_on, day))])].sort().reverse(), [movements, initialMonth, day]);
   const filtered = useMemo(() => movements.filter(m => {
     const text = `${m.description} ${m.account_name} ${m.destination_name || ''} ${m.category_name || ''}`.toLocaleLowerCase('es-PE');
-    return text.includes(query.trim().toLocaleLowerCase('es-PE')) && (kind === 'all' || kind === m.kind) && (month === 'all' || m.occurred_on.startsWith(month));
-  }).sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)), [movements, query, kind, month]);
+    return text.includes(query.trim().toLocaleLowerCase('es-PE')) && (kind === 'all' || kind === m.kind) && (month === 'all' || currentSummaryMonth(m.occurred_on, day) === month);
+  }).sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)), [movements, query, kind, month, day]);
   const hasFilters = !!query || kind !== 'all' || month !== 'all';
   function resetFilters() { setQuery(''); setKind('all'); setMonth('all'); }
   async function exportExcel() {

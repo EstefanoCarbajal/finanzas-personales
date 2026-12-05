@@ -48,3 +48,11 @@ test('ingresos se agrupan con precisión por categoría, mes y moneda sin inclui
   assert.equal(colors.get('name:Sueldo'), colors.get('salary'));
   assert.equal(colors.has('expense'), false);
 });
+
+test('enero con corte el 25 incluye el 25 de diciembre y el 24 de enero', () => {
+  const dates = ['2026-12-24', '2026-12-25', '2027-01-24', '2027-01-25'];
+  const rows = dates.map((occurred_on, i) => ({
+    occurred_on, kind: 'expense', amount: String(2 ** i) + '.00', currency: 'PEN',
+  }));
+  assert.equal(categoryInsights(rows, '2027-01', 'PEN', 'expense', 25).total, 600n);
+});

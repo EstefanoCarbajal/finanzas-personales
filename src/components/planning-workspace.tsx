@@ -1,5 +1,7 @@
 'use client';
 
+import { useFinancialPeriod } from '@/components/financial-period';
+import { summaryPeriod } from '@/lib/summary-period.mjs';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { decimal, soles, toCents } from '@/lib/money.mjs';
 import { paymentTotals } from '@/lib/payment-totals.mjs';
@@ -29,7 +31,9 @@ export default function PlanningWorkspace({ budgets, payments, categories, month
   section?: 'planificacion' | 'pagos'; goals?: ReactNode;
   processPayment?: (id: string, mode: 'paid' | 'cancel') => Promise<PlanningResult>;
 }) {
-  const [calendarMonth, setCalendarMonth] = useState(today.slice(0, 7));
+  const { day } = useFinancialPeriod();
+  const [calendarMonth, setCalendarMonth] = useState(month);
+  const { start, end } = summaryPeriod(calendarMonth, day);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{ id: string; mode: 'paid' | 'cancel' } | null>(null);
   const [pending, setPending] = useState(false);
@@ -39,7 +43,7 @@ export default function PlanningWorkspace({ budgets, payments, categories, month
   const confirmationBack = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (confirmation) confirmationBack.current?.focus(); }, [confirmation]);
   const monthPayments = payments
-    .filter(payment => payment.due_on?.startsWith(`${calendarMonth}-`))
+    .filter(payment => payment.due_on && payment.due_on >= start && payment.due_on <= end)
     .sort((a, b) => (a.due_on ?? '').localeCompare(b.due_on ?? ''));
   const undatedPayments = payments.filter(payment => !payment.due_on);
   const datedPayments = selectedDate ? monthPayments.filter(payment => payment.due_on === selectedDate) : monthPayments;
@@ -114,7 +118,7 @@ export default function PlanningWorkspace({ budgets, payments, categories, month
     {section === 'pagos' && <section className={s.agenda} id="agenda-pagos" aria-labelledby="agenda-heading" aria-busy={pending}>
       <header className={s.sectionHeading}><div><span className={s.sectionIcon}><CalendarIcon /></span><h2 id="agenda-heading" tabIndex={-1} ref={agendaHeading}>Pagos futuros</h2><span className={s.count}>{datedPayments.length + undatedPayments.length}</span></div>{paymentForm}</header>
       <p role="status" className={`${s.message} ${message?.success ? s.success : ''}`}>{message?.message}</p>
-      <PaymentCalendar payments={monthPayments} today={today} month={calendarMonth} selected={selectedDate} disabled={pending} onSelect={selectDate} onMonthChange={selectMonth} />
+      <PaymentCalendar day={day} payments={monthPayments} today={today} month={calendarMonth} selected={selectedDate} disabled={pending} onSelect={selectDate} onMonthChange={selectMonth} />
       {selectedDate && <h3>{dateLabel(selectedDate, { day:'numeric', month:'long' })}</h3>}
       <div className={s.paymentList}>
         {datedPayments.map(renderPayment)}

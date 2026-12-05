@@ -22,3 +22,16 @@ export function summaryPeriod(month, day) {
   last.setUTCDate(last.getUTCDate() - 1);
   return { start, end: last.toISOString().slice(0, 10) };
 }
+
+const shortMonths = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'set.', 'oct.', 'nov.', 'dic.'];
+
+// Civil dates and literal separators keep server and browser output identical across ICU versions.
+export function formatPeriodRange(start, end, includeYear = true) {
+  const [firstYear, firstMonth, firstDay] = start.split('-').map(Number);
+  const [lastYear, lastMonth, lastDay] = end.split('-').map(Number);
+  let first = String(firstDay);
+  if (firstMonth !== lastMonth || firstYear !== lastYear) first += ' de ' + shortMonths[firstMonth - 1];
+  if (includeYear && firstYear !== lastYear) first += ' de ' + firstYear;
+  const last = lastDay + ' de ' + shortMonths[lastMonth - 1];
+  return first + ' – ' + last + (includeYear ? ' de ' + lastYear : '');
+}

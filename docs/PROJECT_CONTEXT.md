@@ -905,3 +905,15 @@ Build y typecheck aprobados. La demo se comprobó en Chrome a 320, 390 y 1280 px
 ## Selector mensual cerrado · 04/12/2026
 
 El selector del Resumen presenta una ilustración de calendario con la paleta del avatar, el nombre del mes y las fechas con el año en una segunda línea. El calendario y las fechas abren «Ajustar período». Las flechas contiguas a la derecha recorren los meses. Demo y privado comparten la vista. Se revisó en Chrome en la demo a 320, 390 y 1280 px y con el tema oscuro a 390 px. Build, typecheck y dos pruebas de períodos aprobados. Pendiente revisión en sesión privada ficticia.
+
+## Período compartido · 04/12/2026
+
+El mes y el día de corte elegidos en Resumen se aplican al historial y su CSV, gastos e ingresos por categoría, gasto de los presupuestos y agenda de pagos. Los presupuestos siguen identificados por su mes de cierre. La agenda conserva los pagos sin vencimiento en su grupo propio. La demo conserva el mes en memoria y la navegación privada transporta el mes elegido en la URL.
+
+Build y typecheck aprobados. Pasaron 55 de 56 pruebas locales, incluida la nueva regresión del corte entre diciembre y enero. Persiste el fallo conocido de contraste del zorro. Pendientes QA interactivo y comprobación de presupuestos en la base de pruebas.
+
+El 04/12/2026 se verificó en Chrome que el corte del día 25 y el mes anterior elegido en Resumen se conservan al navegar por Categorías, Movimientos, Planificación, Pagos futuros y volver. Se comprobó en demo y en privado con identidad ficticia, incluida la recarga privada. En la base exclusiva de pruebas con TLS, un presupuesto de noviembre de S/ 100.00 mostró S/ 30.75 de gasto tanto en la consulta como en pantalla. Fixture eliminado al terminar.
+
+El 04/12/2026 se oscureció el tono principal de los temas zorro y oso. El contraste con su acento alcanza 4,90:1 y 4,67:1 respectivamente. Compilación, typecheck y 56 pruebas locales aprobados.
+
+Hidratación del período · 04/12/2026. Resumen, vista previa y calendario de pagos forman el rango con fechas civiles y separadores fijos en español. Se verificó el texto exacto del 24/11 al 23/12, meses completos y cambio de año en pruebas locales. En Chrome con la demo se comparó el rango del HTML inicial con el del componente interactivo y se abrió el editor sin errores de consola. Build, typecheck y 57/57 pruebas locales aprobados. La verificación de navegador corresponde al build de producción de la demo.

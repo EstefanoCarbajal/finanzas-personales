@@ -1,3 +1,4 @@
+import { summaryPeriod } from './summary-period.mjs';
 import { toCents } from './money.mjs';
 import { categoryToneFor } from './category-icons.mjs';
 
@@ -32,11 +33,12 @@ export function expenseGradient(groups) {
 }
 
 /** Aggregate movements of one type, currency and civil month using integer cents. */
-export function categoryInsights(movements, month, currency, kind = 'expense') {
+export function categoryInsights(movements, month, currency, kind = 'expense', day = 1) {
+  const { start, end } = summaryPeriod(month, day);
   const groups = new Map();
   let total = 0n, count = 0;
   for (const movement of movements) {
-    if (movement.kind !== kind || (movement.currency || 'PEN') !== currency || !movement.occurred_on.startsWith(month + '-')) continue;
+    if (movement.kind !== kind || (movement.currency || 'PEN') !== currency || movement.occurred_on < start || movement.occurred_on > end) continue;
     const amount = toCents(movement.amount);
     const name = movement.category_name || 'Sin categoría';
     const key = movement.category_id || `name:${name}`;
