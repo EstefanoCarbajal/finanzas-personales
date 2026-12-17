@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryInsights, categoryColorsFor, expenseCategoryColors, expenseGradient, previousMonth, ratioPercent } from '../src/lib/category-insights.mjs';
+import { categoryInsights, categorySlices, categoryColorsFor, expenseCategoryColors, expenseGradient, previousMonth, ratioPercent, summaryCategories } from '../src/lib/category-insights.mjs';
 
 test('gastos por categoría conservan precisión, mes y moneda', () => {
   const movement = (overrides = {}) => ({ kind: 'expense', currency: 'PEN', occurred_on: '2026-11-12', category_id: 'food', category_name: 'Comida', amount: '0.10', ...overrides });
@@ -55,4 +55,42 @@ test('enero con corte el 25 incluye el 25 de diciembre y el 24 de enero', () => 
     occurred_on, kind: 'expense', amount: String(2 ** i) + '.00', currency: 'PEN',
   }));
   assert.equal(categoryInsights(rows, '2027-01', 'PEN', 'expense', 25).total, 600n);
+});
+
+test('el detalle conserva solo movimientos de la categoría, período, moneda y tipo elegidos', () => {
+  const base = { kind: 'income', category_id: 'one', category_name: 'Ventas', occurred_on: '2026-12-25', amount: '0.10' };
+  const rows = [base, { ...base, amount: '0.20' }, { ...base, kind: 'transfer' }, { ...base, currency: 'USD' },
+    { ...base, occurred_on: '2027-01-25' }, { ...base, category_id: 'two' }, { ...base, kind: 'expense' }];
+  const data = categoryInsights(rows, '2027-01', 'PEN', 'income', 25);
+  assert.deepEqual(data.groups[0].movements, rows.slice(0, 2));
+  assert.equal(data.groups[0].amount, 30n);
+  assert.equal(data.total, 40n);
+});
+
+test('los segmentos cubren el anillo sin acumular el redondeo de las etiquetas', () => {
+  const slices = categorySlices(Array(3).fill({ amount: 1n }), 3n);
+  assert.equal(slices[0].start, 0);
+  assert.equal(slices[0].end, slices[1].start);
+  assert.equal(slices[2].share, 33.33);
+  assert.equal(slices[2].end, 1);
+  assert.deepEqual(categorySlices([], 0n), []);
+  assert.equal(categorySlices([{ amount: 7n }], 7n)[0].end, 1);
+  const tiny = categorySlices([{ amount: 999999n }, { amount: 1n }], 1000000n)[1];
+  assert.equal(tiny.share, 0);
+  assert.ok(tiny.end > tiny.start);
+});
+
+test('Resumen conserva seis categorías o reúne las menores con sus movimientos y céntimos', () => {
+  const rows = Array.from({ length: 8 }, (_, i) => ({
+    id: i, kind: 'expense', category_id: String(i), category_name: 'Grupo ' + i,
+    amount: '0.0' + (8 - i), occurred_on: '2026-11-10',
+  }));
+  const { groups, total } = categoryInsights(rows, '2026-11', 'PEN');
+  assert.deepEqual(summaryCategories(groups.slice(0, 6)), groups.slice(0, 6));
+  const compact = summaryCategories(groups);
+  assert.equal(compact.length, 6);
+  assert.equal(compact[5].amount, 6n);
+  assert.deepEqual(compact[5].movements, rows.slice(5));
+  assert.equal(compact.reduce((sum, group) => sum + group.amount, 0n), total);
+  assert.equal(groups.length, 8);
 });

@@ -1,3 +1,36 @@
+## Gráficos interactivos de Categorías · 17/12/2026
+
+- Gastos e Ingresos muestran un anillo SVG y un ranking de barras con los iconos y colores del catálogo. Cada gráfico conserva sus propios selectores de mes y moneda. Se respeta el día de corte y se indica el intervalo cuando difiere del mes natural.
+- Al pasar el puntero por el gráfico o enfocar una fila se resaltan ambos y el centro muestra el importe y el porcentaje de la categoría. Pulsar un segmento o una fila abre sus movimientos. Pulsar el centro abre todos los del período, tipo y moneda del gráfico. El detalle es de consulta, ordenado por fecha descendente.
+- Los importes y las sumas se mantienen en céntimos enteros. Los límites de los sectores se calculan a partir del acumulado, independientemente del redondeo de las etiquetas. Las animaciones comienzan al entrar en pantalla y respetan el movimiento reducido.
+- Se comparte la vista en demo y privado sin nuevas consultas ni cambios de esquema. Compilación, tipos, 64 pruebas locales y comprobaciones en Chrome realizadas. Quedan pendientes dispositivo físico y lector de pantalla, con el alcance detallado en STATUS.
+
+## Categorías compactas · 17/12/2026
+
+- En demo y privado, Gastos e Ingresos agrupan etiquetas de color con icono y nombre. Cada grupo indica su total y permite expandir o reducir el catálogo. Se muestran hasta seis por grupo en escritorio y cuatro hasta 780 px. Las categorías recién creadas o trasladadas se muestran en el grupo de destino.
+- Al pulsar una etiqueta se abre el editor. Alta y edición comparten los campos y la vista previa del icono en un diálogo nativo. Se reutiliza la confirmación de eliminación. El formulario de alta conserva el borrador al cerrar manualmente y se reinicia al guardar. Los gráficos y sus filtros permanecen en la página.
+- Se mantiene el catálogo de iconos y colores y el guardado existente. Sin cambios de esquema ni de reglas financieras. Las medidas y las pruebas en demo y con usuario privado ficticio se detallan en STATUS.
+
+## Tareas sin fecha y tablero Kanban · 17/12/2026
+
+- Al crear, «Sin fecha» guarda la tarea sin asignarla a un día. La lista pasa a Pendientes para mostrarla y mantiene la opción para altas consecutivas. Se puede volver a elegir un día con el calendario o el selector. El editor permite programarla después. Las tareas sin fecha aparecen en el tablero y en los filtros generales, fuera del progreso diario.
+- «Ver tablero» lleva al final de Mis tareas. El tablero reúne todas las fechas y muestra Por hacer, En curso y Cumplidas. Se cambia de estado con arrastre o selector. En móvil se arrastra desde el asa y se puede soltar en la franja inferior. Se mantiene el orden automático dentro de las columnas. No se cambia la fecha al mover una tarea.
+- La migración 026 conserva las tareas anteriores y añade el indicador de trabajo en curso. La base impide que una tarea esté a la vez en curso y cumplida. Marcar en la lista actualiza el tablero y reabrir devuelve la tarjeta a Por hacer. Demo conserva los cambios en memoria. Persistencia, animaciones y pruebas se detallan en STATUS.
+
+## Calendario de Mis tareas · 17/12/2026
+
+- La sección abre en Hoy, con la fecha civil de Lima en privado y el 11/11/2026 en la demo. El calendario usa meses naturales y semanas de lunes a domingo. En pantallas pequeñas se puede alternar entre semana y mes. Un punto indica tareas abiertas, el rojo identifica atrasos y la marca de verificación indica un día completo.
+- Hoy y el día elegido muestran tanto pendientes como hechas. El progreso y el confeti corresponden a ese día. Pendientes reúne todas las abiertas, incluidas las que no tienen fecha. Próximas muestra las abiertas posteriores a hoy. Estas dos vistas, Todas y Hechas mantienen el progreso global. Dentro de cada estado se ordena por fecha, con las tareas sin fecha al inicio y las destacadas primero para la misma fecha.
+- Se crea para el día elegido, para mañana en Próximas y para hoy en las demás vistas generales. El selector permite cambiar de día y el editor permite cambiar o quitar la fecha. La migración 025 añade una fecha opcional sin modificar las tareas anteriores. Se conserva el aislamiento por usuario y la demo en memoria.
+- Se verificaron filtros, fechas y persistencia con pruebas y en Chrome. El detalle de las comprobaciones y los límites figuran en STATUS.
+
+## Mis tareas · 17/12/2026
+
+- En «Construye tu futuro», entre Pagos futuros y Hábitos y recompensas, «Mis tareas» abre una lista personal independiente del mes financiero. Se pueden añadir, editar, destacar, completar, reabrir y eliminar tareas con confirmación. Las pendientes aparecen primero y la estrella da prioridad dentro de cada grupo. El progreso corresponde a toda la lista incluso al filtrar.
+- La vista comparte tema y avatar con el perfil. La barra y el avatar acompañan cada avance. Al completar la lista aparece confeti breve. Con movimiento reducido se conserva la confirmación mediante texto, porcentaje y marcas. Las tareas no generan movimientos ni puntos de hábitos.
+- En privado, `/privado?seccion=tareas` usa la migración 024 y una acción autenticada. Cada tarea pertenece al usuario de la sesión y su UUID evita duplicados al reintentar el alta. La demo usa ejemplos en memoria que se restablecen al recargar.
+- Compilación, tipos, pruebas locales, integración específica y revisión en Chrome realizadas. El alcance y los pendientes figuran en STATUS. Sin publicación.
+
 ## Cuenta o tarjeta por banco en pagos futuros · 25/11/2026
 
 - «Añadir pago futuro» comparte con «Pagar con» los grupos de cuentas y tarjetas de crédito ordenados por banco. Se muestran banco, nombre y moneda, con «Sin banco» cuando falta la entidad. El selector de pagos futuros sigue limitando las opciones a la moneda elegida.

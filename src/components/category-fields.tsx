@@ -17,7 +17,7 @@ const choices = [{ id: 'auto', label: 'Automático' }, ...categoryColors];
 export function CategoryColorPicker({ color, onChange }: { color: string; onChange: (value: string) => void }) {
   return <fieldset className={s.picker}>
     <legend>Color del icono <span className={palette.selectedName}>{choices.find(item => item.id === color)?.label}</span></legend>
-    <div className={palette.choices}>{choices.map(item =>
+    <div className={`${palette.choices} ${s.colors}`}>{choices.map(item =>
       <label key={item.id} className={palette.choice} title={item.label}>
         <input type="radio" name="color" value={item.id} checked={color === item.id} onChange={() => onChange(item.id)} aria-label={item.label} />
         <span className={`${palette.dot} ${palette.tone}`} data-tone={item.id} aria-hidden="true" />
@@ -26,17 +26,34 @@ export function CategoryColorPicker({ color, onChange }: { color: string; onChan
   </fieldset>;
 }
 
+export function CategoryInputs({ name, onNameChange, kind, onKindChange, icon, onIconChange, color, onColorChange, editing = false }: {
+  name: string; onNameChange: (value: string) => void;
+  kind: string; onKindChange: (value: string) => void;
+  icon: string; onIconChange: (value: string) => void;
+  color: string; onColorChange: (value: string) => void; editing?: boolean;
+}) {
+  return <>
+    <div className={s.identity}>
+      <span key={icon} className={`${s.preview} ${palette.tone}`} data-tone={categoryToneFor({ icon, color })}><CategoryIcon id={icon} /></span>
+      <label className={s.nameLabel}>Nombre
+        <input name="name" aria-label={editing ? 'Nuevo nombre de categoría' : 'Nombre de la categoría'} required maxLength={80}
+          value={name} onChange={event => onNameChange(event.target.value)} placeholder="Ej. Mascotas" />
+      </label>
+    </div>
+    <CategoryKindPicker kind={kind} onChange={onKindChange} />
+    <CategoryIconPicker icon={icon} color={color} onChange={onIconChange} />
+    <CategoryColorPicker color={color} onChange={onColorChange} />
+  </>;
+}
+
 export default function CategoryFields({ name, onNameChange, kind = 'expense', onKindChange, icon = 'tag', onIconChange, pending = false, message = '', success = false }: {
   name: string; onNameChange: (value: string) => void; kind?: string; onKindChange?: (value: string) => void; icon?: string; onIconChange?: (value: string) => void; pending?: boolean; message?: string; success?: boolean;
 }) {
   const [color, setColor] = useState('auto');
-  return <div className={s.creation}><fieldset disabled={pending} className={s.createFields}>
-    <div className={s.previewTile}><span className={`${s.largeIcon} ${palette.tone}`} data-tone={categoryToneFor({ icon, color })}><CategoryIcon id={icon} /></span><strong>{name.trim() || 'Tu nueva categoría'}</strong><small>{kind === 'income' ? 'Ingreso' : 'Gasto'}</small></div>
-    <div className={s.createControls}><CategoryKindPicker kind={kind} onChange={value => onKindChange?.(value)} />
-      <label className={s.nameLabel}>Nombre<input name="name" aria-label="Nombre de la categoría" required maxLength={80} value={name} onChange={event => onNameChange(event.target.value)} placeholder="Ej. Mascotas" /></label>
-      <CategoryIconPicker icon={icon} color={color} onChange={value => onIconChange?.(value)} />
-      <CategoryColorPicker color={color} onChange={setColor} />
-      <button className={s.save}>{pending ? 'Creando…' : 'Crear categoría'}<span aria-hidden="true">+</span></button>
-    </div>
-  </fieldset><p role="status" className={`${s.message} ${success ? s.success : ''}`}>{message}</p></div>;
+  return <fieldset disabled={pending} className={s.fields}>
+    <CategoryInputs name={name} onNameChange={onNameChange} kind={kind} onKindChange={value => onKindChange?.(value)}
+      icon={icon} onIconChange={value => onIconChange?.(value)} color={color} onColorChange={setColor} />
+    <p role="status" className={`${s.message} ${success ? s.success : ''}`}>{message}</p>
+    <button className={s.save}>{pending ? 'Creando…' : 'Crear categoría'}<span aria-hidden="true">+</span></button>
+  </fieldset>;
 }

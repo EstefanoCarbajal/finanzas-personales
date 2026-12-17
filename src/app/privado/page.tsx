@@ -29,6 +29,9 @@ import SummaryWithRegistration from './summary-with-registration';
 import PlanningPanel from './planning-panel';
 import GoalsPanel from './goals-panel';
 import HabitsRewards from './habits-rewards';
+import TaskList from '@/components/task-list';
+import { readTasks } from '@/lib/tasks.mjs';
+import { saveTask } from './task-actions';
 import PrivateDashboardShell from './private-dashboard-shell';
 import AccountsWorkspace from '@/components/accounts-workspace';
 import CategoriesSection from '@/components/categories-section';
@@ -37,7 +40,7 @@ import { updateAvatar, updateBalanceHidden, updateSummaryStartDay } from './prof
 import { updateAccountOrder, editCategory, removeCategory, editAccount, removeAccount, toggleAccountSummary } from './actions';
 
 export const dynamic = 'force-dynamic';
-const sections = ['resumen', 'movimientos', 'cuentas', 'categorias', 'planificacion', 'pagos', 'habitos', 'configuracion'] as const;
+const sections = ['resumen', 'movimientos', 'cuentas', 'categorias', 'planificacion', 'pagos', 'tareas', 'habitos', 'configuracion'] as const;
 type Section = typeof sections[number];
 
 export default async function PrivatePage({ searchParams }: { searchParams: Promise<{ seccion?: string | string[]; mes?: string }> }) {
@@ -67,6 +70,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
 
   return <FinancialPeriodProvider day={summaryDay} today={today} initialMonth={selectedMonth}><PrivateDashboardShell active={section} avatar={avatar} saveAvatarAction={updateAvatar} accounts={data.accounts} categories={data.categories} today={today} requestId={randomUUID()} sessionAction={<form action={signOut}><button type="submit">Cerrar sesión</button></form>}>
       <div className="content">
+        {section === 'tareas' && <TaskList today={today} tasks={await readTasks(db(), user.id)} save={saveTask} />}
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
           <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balance={data.totals.balance} />

@@ -1,3 +1,40 @@
+## Gráficos interactivos de Categorías · 17/12/2026
+
+- Se integraron distribución y ranking en una tarjeta animada por tipo. El diálogo de detalle reutiliza los movimientos filtrados y permite consultar una categoría o todo el gráfico. Los filtros de mes y moneda son independientes.
+- En Chrome local se probaron en demo el resaltado sincronizado, los importes, la apertura desde el centro, un sector y una fila, teclado, retorno de foco, Escape, botón de cierre y clic exterior. También se verificaron cambios de mes y moneda, límite del mes actual, estados vacíos, tema Tigre, animación al entrar en pantalla y movimiento reducido. Sin desbordamiento horizontal de página observado a 320, 390, 1024, 1280 y 1440 px. Se probaron toques emulados sobre un sector y una fila.
+- En privado se usó una cuenta temporal con tres movimientos ficticios en la base de pruebas. Se contrastaron los totales de ambos tipos y el detalle de dos gastos y un ingreso, incluido el orden por fecha. Se eliminó la cuenta de prueba con sus datos.
+- Pasaron `npm run build`, `npm run typecheck`, `npm test` (64/64) y `git diff --check`. Dos pruebas locales nuevas cubren el filtrado del detalle y la precisión de los sectores. No se ejecutó la suite general de integración. Sin migraciones, publicación ni datos reales. Pendientes dispositivo físico y lector de pantalla.
+
+## Categorías compactas · 17/12/2026
+
+- Se sustituyeron las tarjetas por etiquetas agrupadas con recuentos y expansión por grupo. La creación y la edición usan un diálogo con previsualización y conservan las opciones de iconos y colores. Se compactó el aviso de demo en esta sección.
+- Medición en Chrome con las siete categorías de ejemplo, sin abrir formularios. La altura de la sección que contiene el título y los grupos pasó de 513 a 212 px a 1440 px y de 780 a 355 px a 390 px, con cuatro gastos visibles en móvil y los restantes en «Ver más». Sin desbordamiento de página observado a 320, 390, 1024 y 1440 px.
+- En demo se comprobó expandir y reducir, seleccionar icono y color, duplicado con datos conservados, borrador al cerrar el alta, cambio de grupo, edición sin perder mes ni moneda, cancelación y confirmación de borrado, rechazo de categoría en uso, teclado, retorno de foco, Escape y cierre exterior. También se revisaron el tema oscuro, movimiento reducido, un nombre de 80 caracteres y el reinicio de la demo.
+- En sesión privada ficticia se comprobó el error de duplicado, alta y edición de nombre, icono y color, persistencia tras recarga y eliminación con recarga. Se limpió la cuenta temporal. Compilación, typecheck y 62/62 pruebas locales aprobados. Sin migraciones, ejecución de la suite de integración general, publicación ni datos reales. Pendientes pruebas en dispositivo físico y lector de pantalla.
+
+## Tareas sin fecha y tablero Kanban · 17/12/2026
+
+- Se añadió «Sin fecha» al alta y «Ver tablero» al encabezado. Las tres columnas comparten estado con la lista y el calendario. El arrastre muestra una vista previa, resalta el destino y anima la colocación. Hay selector por tarjeta, cancelación con Escape, destinos inferiores en móvil y compatibilidad con movimiento reducido.
+- Migración 026 aplicada con TLS solo en la base de pruebas. La integración específica comprobó estados, coherencia en SQL, fechas opcionales y aislamiento de dos usuarios ficticios con limpieza. Build, typecheck y 62/62 pruebas locales aprobados. Sin ejecución conjunta de la integración general.
+- En Chrome se probó el alta sin fecha, el acceso al tablero, los cambios de columna con ratón, selector y teclado, la cancelación y la sincronización con la lista. Se revisaron los temas koala y tigre y anchos de 320, 390, 950, 1152 y 1440 px. Se ajustaron el formulario a ancho intermedio y la posición de la tarjeta junto a los bordes en móvil. Arrastre táctil emulado a 390 px y cambio con movimiento reducido verificados.
+- En privado, alta sin fecha, arrastre a En curso y Cumplidas, persistencia entre recargas y reapertura desde la lista verificados. Se simuló un fallo de red, se comprobó la reversión de la tarjeta y se repitió con éxito el cambio de estado. Usuario temporal eliminado. Pendientes pruebas en móvil físico y con lector de pantalla. Sin publicación ni datos reales.
+
+## Calendario de Mis tareas · 17/12/2026
+
+- Migración 025 aplicada con TLS exclusivamente en la base autorizada de pruebas. Las tareas existentes quedan sin fecha. Se incorporaron el calendario, la fecha al crear y editar, los filtros Hoy y Próximas, los indicadores de atraso y la celebración al completar un día.
+- Compilación, typecheck y 61/61 pruebas locales aprobados. La integración específica de tareas pasó con dos usuarios ficticios y comprobó fecha opcional, alta, edición, fecha bisiesta, quitar fecha, aislamiento, reenvío, reapertura y limpieza. La integración general no se repitió.
+- En Chrome local se comprobó la demo a 1440, 390 y 320 px sin desbordamiento horizontal en las vistas medidas. Se revisaron el modo oscuro, movimiento reducido, navegación semanal y mensual, flechas de teclado al cruzar de mes, filtros, edición y alta para otro año y confeti al completar el día con otras tareas futuras.
+- En privado se detectó que el selector nativo podía recibir una fecha antes de estar lista la interacción. Se deshabilitó durante esa carga. En la repetición con usuario ficticio se verificaron la creación para el 29/02/2028, la recarga en Hoy, Próximas, reprogramación al pasado y estado de atraso, quitar fecha y recargar, asignar a hoy y completar a 390 px con otra recarga. Se eliminaron las identidades temporales.
+- Pendientes de revisión en dispositivo táctil físico, lector de pantalla y cambio de día con la página abierta. Sin publicación ni datos financieros reales.
+
+## Mis tareas · 17/12/2026
+
+- Se añadió la sección compartida de demo y privado con alta rápida, filtros, prioridad, edición, eliminación confirmada y finalización reversible. La barra, el avatar y la celebración de lista completa respetan la preferencia de movimiento reducido.
+- Migración 024 aplicada con TLS únicamente en la base de pruebas autorizada. Integración específica aprobada con dos identidades ficticias, comprobando aislamiento de lectura y cambios, reenvío de alta, reapertura, eliminación y limpieza en cascada. Se incorporó al comando general de integración, que no se ejecutó en conjunto.
+- Build, typecheck y 59/59 pruebas locales aprobados en Node 26.13.0. La primera ejecución detectó el acceso a la propiedad execute antes de validar el título en una prueba sin conexión. Se adelantó la validación y se repitieron las pruebas con éxito.
+- Chrome local en demo a 1440, 390 y 320 px, sin desbordamiento horizontal en las vistas medidas. Se revisaron colores de koala y tigre, teclado, Escape y devolución de foco, texto largo, filtros, completar y reabrir, edición, cancelación y eliminación, confeti, movimiento reducido, navegación y recarga.
+- Con identidad privada ficticia se verificaron lista vacía, alta, estrella, completar, recarga con persistencia, edición, reapertura y eliminación con recarga. En móvil se simuló un fallo de red en el alta y se comprobó el aviso de espera, la conservación del texto y el reintento correcto. Se limpiaron las identidades temporales. Quedan pendientes los demás temas, dispositivos táctiles físicos y pruebas con lector de pantalla. Sin publicación ni uso de datos financieros reales.
+
 ## Cuenta o tarjeta por banco en pagos futuros · 25/11/2026
 
 - En Chrome con la demo se verificaron las etiquetas y grupos del modal, el ID de la tarjeta, PEN y USD sin cuentas, y la selección al volver a PEN. Se comprobó el selector de Nuevo movimiento después de compartir el componente y el ancho de ambos modales a 1440, 390 y 320 px. Build y typecheck aprobados. La vista se comparte con privado y el QA de navegador se hizo en demo.

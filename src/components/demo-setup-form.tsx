@@ -36,8 +36,8 @@ export default function DemoSetupForm(props: SetupProps) {
     setName('');
     if (!category) {
       setBank(''); setCurrency('PEN'); setOpeningBalance('');
-      modal?.finish();
     }
+    modal?.finish();
     setFeedback({ message: category ? 'Categoría creada.' : 'Cuenta creada.', success: true });
   }
   return <form onSubmit={submit}><AccountSetupFields category={category} name={name} onNameChange={setName} currency={currency} onCurrencyChange={setCurrency} bank={bank} onBankChange={setBank} openingBalance={openingBalance} onOpeningBalanceChange={setOpeningBalance} kind={kind} onKindChange={setKind} icon={icon} onIconChange={setIcon} message={feedback.message} success={feedback.success} /></form>;

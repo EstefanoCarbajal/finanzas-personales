@@ -3,12 +3,13 @@
 import { useFinancialPeriod } from '@/components/financial-period';
 import type { CategoryItem } from '@/components/categories-section';
 import palette from '@/components/category-color.module.css';
-import { expenseCategoryColors, expenseGradient, neutralCategoryColor } from '@/lib/category-insights.mjs';
+import { SummaryDistribution, formatChartAmount } from '@/components/category-insights';
+import { categoryInsights, ratioPercent } from '@/lib/category-insights.mjs';
 import SelectedAvatar from '@/components/selected-avatar';
 import HistoryCategoryIcon from '@/components/history-category-icon';
 import MovementModal from '@/components/movement-modal';
 import { useMemo, useState, useTransition } from 'react';
-import { decimal, soles, toCents } from '@/lib/money.mjs';
+import { soles, toCents } from '@/lib/money.mjs';
 import type { PrivateMovement } from './movements-table';
 import s from './monthly-summary.module.css';
 
@@ -59,39 +60,19 @@ export default function MonthlySummary({ categories, movements, today, initialDa
       } catch { setBalanceHidden(!next); setVisibilityError('No pudimos guardar la preferencia. Inténtalo de nuevo.'); }
     });
   }
+  const [kind, setKind] = useState<'expense' | 'income'>('expense');
+  const [selectedCurrency, setSelectedCurrency] = useState('PEN');
+  const hasDollars = movements.some(movement => movement.currency === 'USD');
+  const currency = hasDollars ? selectedCurrency : 'PEN';
   const totals = useMemo(() => {
-    let income = BigInt(0), expense = BigInt(0);
-    const colors = expenseCategoryColors(categories);
-    const byCategory = new Map<string, { key: string; name: string; amount: bigint; color: string }>();
-    const activity = movements.filter(m => m.occurred_on >= start && m.occurred_on <= end);
-    for (const movement of activity) {
-      const amount = toCents(movement.amount);
-      if (movement.kind === 'income') income += amount;
-      else if (movement.kind === 'expense') {
-        expense += amount;
-        const name = movement.category_name || 'Otros';
-        const key = movement.category_id || `name:${name}`;
-        const group = byCategory.get(key) ?? { key, name, amount: BigInt(0), color: colors.get(key) ?? neutralCategoryColor };
-        group.amount += amount;
-        byCategory.set(key, group);
-      }
-    }
-    const sorted = [...byCategory.values()].sort((a, b) => a.amount > b.amount ? -1 : a.amount < b.amount ? 1 : 0);
-    const grouped = sorted.length > 6 ? [...sorted.slice(0, 5), {
-      key: 'summary:others', name: 'Otras categorías', color: neutralCategoryColor,
-      amount: sorted.slice(5).reduce((sum, item) => sum + item.amount, BigInt(0)),
-    }] : sorted;
-    const scale = income > expense ? income : expense;
-    return {
-      income: decimal(income), expense: decimal(expense), net: decimal(income - expense),
-      incomeShare: scale ? Number(income * BigInt(10000) / scale) / 100 : 0,
-      expenseShare: scale ? Number(expense * BigInt(10000) / scale) / 100 : 0,
-      positive: income >= expense,
-      categories: grouped.map(({ name, amount, color, key }) => ({ name, color, key, amount: decimal(amount), share: expense ? Number(amount * BigInt(10000) / expense) / 100 : 0 })),
-      recent: [...activity].sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)).slice(0, 4),
-    };
-  }, [movements, categories, start, end]);
-  const gradient = expenseGradient(totals.categories);
+    const income = categoryInsights(movements, month, currency, 'income', day);
+    const expense = categoryInsights(movements, month, currency, 'expense', day);
+    const recent = movements.filter(m => (m.currency || 'PEN') === currency && m.occurred_on >= start && m.occurred_on <= end)
+      .sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)).slice(0, 4);
+    return { income, expense, recent };
+  }, [movements, month, currency, day, start, end]);
+  const net = totals.income.total - totals.expense.total;
+  const largest = net >= 0 ? totals.income.total : totals.expense.total;
   return <div className={`${s.summary} ${palette.scope}`}>
     <section className={s.hero} aria-labelledby="balance-title">
       <div className={s.heroCopy}>
@@ -111,7 +92,13 @@ export default function MonthlySummary({ categories, movements, today, initialDa
     </section>
     <section aria-labelledby="month-title">
       <div className={s.sectionHeading}>
-        <h2 id="month-title">Resumen mensual</h2>
+        <div className={s.monthHeading}>
+          <h2 id="month-title">Resumen mensual</h2>
+          {hasDollars && <div className={s.currency} role="group" aria-label="Moneda del resumen mensual">
+            {['PEN', 'USD'].map(code => <button type="button" key={code} aria-pressed={code === currency}
+              onClick={() => setSelectedCurrency(code)}>{code}</button>)}
+          </div>}
+        </div>
         <div className={s.monthControl} role="group" aria-label="Navegación mensual">
           <button type="button" className={s.monthTrigger} title="Ajustar período" aria-haspopup="dialog" aria-expanded={editing} aria-label={`Ajustar período de ${monthName(month)}`} onClick={openEditor}>
             <svg className={s.monthCalendar} width="44" height="46" viewBox="0 0 44 46" fill="none" aria-hidden="true">
@@ -160,17 +147,38 @@ export default function MonthlySummary({ categories, movements, today, initialDa
         </fieldset>
       </MovementModal>
       <div className={s.metrics}>
-        <article className={s.metric}><div className={s.metricLabel}><span className={s.inIcon} aria-hidden="true">↙</span>Ingresos</div><strong>{soles(totals.income)}</strong><div className={s.bar}><i style={{ width: `${totals.incomeShare}%` }} /></div></article>
-        <article className={`${s.metric} ${s.expenseMetric}`}><div className={s.metricLabel}><span className={s.outIcon} aria-hidden="true">↗</span>Gastos</div><strong>{soles(totals.expense)}</strong><div className={`${s.bar} ${s.expenseBar}`}><i style={{ width: `${totals.expenseShare}%` }} /></div></article>
-        <article className={`${s.metric} ${s.net} ${!totals.positive ? s.negative : ''}`}><div className={s.metricLabel}><span aria-hidden="true">✧</span>Balance</div><strong>{soles(totals.net)}</strong><small>Ingresos − gastos</small><span className={s.netDecoration} aria-hidden="true">{totals.positive ? '↗' : '↘'}</span></article>
+        {(['income', 'expense'] as const).map(type => {
+          const isIncome = type === 'income';
+          const label = isIncome ? 'Ingresos' : 'Gastos';
+          const amount = formatChartAmount(totals[type].total, currency);
+          return <button type="button" key={type} className={`${s.metric} ${!isIncome ? s.expenseMetric : ''}`}
+            aria-controls="summary-distribution" aria-pressed={kind === type}
+            aria-label={`Ver ${label.toLowerCase()} por categoría, ${amount}`} onClick={() => setKind(type)}>
+            <span className={s.metricLabel}>
+              <span className={isIncome ? s.inIcon : s.outIcon} aria-hidden="true">{isIncome ? '↙' : '↗'}</span>
+              {label}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10 3a9 9 0 1 0 11 11H10ZM14 3v7h7a9 9 0 0 0-7-7Z" />
+              </svg>
+            </span>
+            <strong>{amount}</strong>
+            <span className={s.bar} aria-hidden="true">
+              <i key={month + currency + day} style={{ width: ratioPercent(totals[type].total, largest) + '%' }} />
+            </span>
+          </button>;
+        })}
+        <article className={`${s.metric} ${s.net} ${net < 0 ? s.negative : ''}`}>
+          <div className={s.metricLabel}><span aria-hidden="true">✧</span>Balance</div>
+          <strong>{formatChartAmount(net, currency)}</strong>
+          <span className={s.netDecoration} aria-hidden="true">{net >= 0 ? '↗' : '↘'}</span>
+        </article>
       </div>
     </section>
     <div className={s.details}>
-      <section className={s.card} aria-labelledby="expenses-title"><div className={s.cardHeading}><h2 id="expenses-title">Gastos por categoría</h2><span className={s.cardIcon} aria-hidden="true">◔</span></div>
-        {totals.categories.length ? <><div className={s.chartArea}><div className={s.donut} style={{ background: `conic-gradient(${gradient})` }} role="img" aria-label={`Gastos del mes: ${soles(totals.expense)}. Distribución detallada a continuación.`}><div><span>Total gastado</span><strong>{soles(totals.expense)}</strong></div></div></div><ul className={s.legend}>{totals.categories.map(item => <li key={item.key}><span className={s.categoryName}><i style={{ background: item.color }} />{item.name}</span><strong>{soles(item.amount)}</strong><span>{item.share.toLocaleString('es-PE', { maximumFractionDigits: 1 })}%</span></li>)}</ul></> : <div className={s.empty}><span aria-hidden="true">◌</span><h3>Sin gastos este mes</h3></div>}
-      </section>
+      <SummaryDistribution categories={categories} kind={kind} onChange={setKind} currency={currency}
+        data={totals[kind]} periodLabel={formatPeriodRange(start, end)} />
       <section className={s.card} aria-labelledby="recent-title"><div className={s.cardHeading}><h2 id="recent-title">Últimos movimientos</h2>{demo ? <button className={s.textLink} aria-label="Ver todos los movimientos" onClick={onViewMovements}>Ver todos ↗</button> : <a className={s.textLink} aria-label="Ver todos los movimientos" href={sectionHref('movimientos')}>Ver todos ↗</a>}</div>
-        {totals.recent.length ? <ul className={s.activity}>{totals.recent.map(item => <li key={item.id}><span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">{item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}</span><div><strong>{item.description}</strong><small>{item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}{item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')} · {new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}</small></div><b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>{item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{soles(item.amount)}</b></li>)}</ul> : <div className={s.empty}><span aria-hidden="true">↔</span><h3>Sin movimientos este mes</h3><button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button></div>}
+        {totals.recent.length ? <ul className={s.activity}>{totals.recent.map(item => <li key={item.id}><span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">{item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}</span><div><strong>{item.description}</strong><small>{item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}{item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')} · {new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}</small></div><b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>{item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{formatChartAmount(toCents(item.amount), currency)}</b></li>)}</ul> : <div className={s.empty}><span aria-hidden="true">↔</span><h3>Sin movimientos este mes</h3><button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button></div>}
       </section>
     </div>
   </div>;

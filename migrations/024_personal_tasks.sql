@@ -1,0 +1,12 @@
+CREATE TABLE personal_tasks (
+  user_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  title VARCHAR(120) CHARACTER SET utf8mb4 NOT NULL,
+  important BOOLEAN NOT NULL DEFAULT FALSE,
+  done BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (user_id, id),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT chk_task_title CHECK (CHAR_LENGTH(TRIM(title)) > 0),
+  CONSTRAINT chk_task_flags CHECK (important IN (0, 1) AND done IN (0, 1))
+) ENGINE=InnoDB;

@@ -10,6 +10,7 @@ import type { MovementAccount } from "./movement-fields";
 import SettingsWorkspace from "./settings-workspace";
 import { useState, useRef } from "react";
 import DashboardShell, { navigation } from "./dashboard-shell";
+import TaskList, { applyTaskChange, type Task } from "./task-list";
 import MonthlySummary from "@/app/privado/monthly-summary";
 import HabitsDemo from "./habits-demo";
 import MovementsWorkspace from "./movements-workspace";
@@ -28,7 +29,7 @@ import PlanningDemo from "./planning-demo";
 
 const exampleGoals: SavingsGoal[] = [{ id: 'example-travel', name: 'Un viaje para recordar', target_amount: '1200.00', saved: '480.00', target_on: null, account_id: 'example', account_name: 'Ahorro ilustrativo' }];
 
-type Section = "Resumen" | "Movimientos" | "Cuentas" | "Categorías" | "Planificación" | "Pagos futuros" | "Hábitos y recompensas" | "Configuración";
+type Section = typeof navigation[number]["label"];
 type Movement = { id: number; name: string; category: string; amount: number; date: string; kind?: string; categoryId?: string; accountId?: string; destinationId?: string | null; account?: string; destination?: string | null };
 
 const initial: Movement[] = [
@@ -41,6 +42,19 @@ const money = (cents: number) => new Intl.NumberFormat("es-PE", { style: "curren
 
 
 export default function Dashboard() {
+  const [tasks, setTasks] = useState<Task[]>([
+    { id: 'budget', title: 'Revisar el presupuesto de la semana', important: true, done: false, due_on: '2026-11-11' },
+    { id: 'trip', title: 'Separar dinero para el viaje', important: false, done: false, in_progress: true, due_on: '2026-11-11' },
+    { id: 'book', title: 'Leer un capítulo antes de dormir', important: false, done: false, due_on: '2026-11-11' },
+    { id: 'bills', title: 'Organizar los recibos del mes', important: false, done: true, due_on: '2026-11-11' },
+    { id: 'walk', title: 'Salir a caminar con Luna', important: false, done: true, due_on: '2026-11-11' },
+    { id: 'plan', title: 'Preparar la lista de compras', important: false, done: false, in_progress: true, due_on: '2026-11-10' },
+    { id: 'plants', title: 'Regar las plantas', important: false, done: true, due_on: '2026-11-08' },
+    { id: 'dentist', title: 'Confirmar la cita del dentista', important: true, done: false, due_on: '2026-11-12' },
+    { id: 'bike', title: 'Salir en bici con amigos', important: false, done: false, due_on: '2026-11-15' },
+    { id: 'class', title: 'Inscribirme en el taller', important: false, done: false, in_progress: true, due_on: '2026-11-20' },
+    { id: 'photos', title: 'Organizar las fotos del viaje', important: false, done: false, due_on: null },
+  ]);
   const [summaryDay, setSummaryDay] = useState(1);
   const [demoBalanceHidden, setDemoBalanceHidden] = useState(false);
   const [demoGoals, setDemoGoals] = useState(exampleGoals);
@@ -165,8 +179,12 @@ export default function Dashboard() {
   }} />;
   return <FinancialPeriodProvider demo day={summaryDay} today="2026-11-11"><DashboardShell demo active={navigation.find(item => item.label === section)!.id} onNewMovement={() => setFormOpen(true)} onNavigate={id => { setSection(navigation.find(item => item.id === id)!.label); setNotice(""); }}>
       <div className="content">
-        {section !== "Configuración" && section !== "Planificación" && section !== "Pagos futuros" && <>{section !== "Cuentas" && section !== "Categorías" && <div className="page-heading"><div>{(section !== "Resumen" && section !== "Movimientos") && <div className="eyebrow">TU DINERO, CON PROPÓSITO</div>}<h1>{section === "Resumen" ? "Tu resumen" : section}</h1>{(section !== "Resumen" && section !== "Movimientos") && <p>Reconoce tus avances cotidianos y suma puntos virtuales.</p>}</div></div>}
-        <div className="demo-note">{(section === "Cuentas" || section === "Categorías" || section === "Resumen" || section === "Movimientos") ? "Datos de ejemplo · Los cambios se reinician al recargar." : "Estás explorando datos de ejemplo. Los cambios que hagas aquí solo viven en esta página y se reinician al recargar; nada se guarda en una cuenta ni en una base de datos."}</div>
+        {section === "Mis tareas" && <TaskList demo today="2026-11-11" tasks={tasks} save={async change => {
+          setTasks(current => applyTaskChange(current, change));
+          return '';
+        }} />}
+        {section !== "Configuración" && section !== "Planificación" && section !== "Pagos futuros" && section !== "Mis tareas" && section !== "Categorías" && <>{section !== "Cuentas" && <div className="page-heading"><div>{(section !== "Resumen" && section !== "Movimientos") && <div className="eyebrow">TU DINERO, CON PROPÓSITO</div>}<h1>{section === "Resumen" ? "Tu resumen" : section}</h1>{(section !== "Resumen" && section !== "Movimientos") && <p>Reconoce tus avances cotidianos y suma puntos virtuales.</p>}</div></div>}
+        <div className="demo-note">{(section === "Cuentas" || section === "Resumen" || section === "Movimientos") ? "Datos de ejemplo · Los cambios se reinician al recargar." : "Estás explorando datos de ejemplo. Los cambios que hagas aquí solo viven en esta página y se reinician al recargar; nada se guarda en una cuenta ni en una base de datos."}</div>
         <p className="notice" role="status">{notice}</p>
         </>}
         {section === "Configuración" && <SettingsWorkspace demo creditCards={cardWorkspace} />}

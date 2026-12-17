@@ -4,6 +4,7 @@
 .surface { padding:27px 30px 24px; background:radial-gradient(ellipse at 0 0,#edf6dc80,transparent 50%),#fffefa; }
 .heading { display:flex; align-items:center; gap:13px; margin-bottom:20px; }
 .headingCopy { flex:1; min-width:0; }
+.dialog[data-variant=insights] .heading h2 { overflow-wrap:anywhere; }
 .mark { position:relative; flex:0 0 48px; height:48px; }
 .mark>svg { display:block; border-radius:16px; transform:rotate(-7deg); }
 .mark>span { position:absolute; right:-5px; bottom:-3px; display:grid; place-items:center; width:22px; height:22px; border-radius:50%; border:2px solid #fffefa; background:#244d3d; color:#ddf5ad; font-size:17px; font-weight:700; }
@@ -97,3 +98,7 @@
 .dialog[data-variant=payment] .surface { background:var(--theme-surface); }
 .dialog[data-variant=payment] .heading { margin-bottom:14px; }
 .dialog[data-variant=payment] .close:hover:not(:disabled) { background:var(--theme-line); }
+.dialog[data-variant=category] { width:min(540px,calc(100% - 16px)); }
+.dialog[data-variant=category] .surface { padding:clamp(16px,4vw,24px); }
+.dialog[data-variant=category] .heading { margin-bottom:12px; }
+.dialog[data-variant=category] .heading h2 { font-size:clamp(20px,5vw,24px); }

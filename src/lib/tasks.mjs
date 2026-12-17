@@ -1,0 +1,59 @@
+import { stageFlags, validTaskDate } from './task-calendar.mjs';
+
+export class TaskError extends Error {}
+
+export function taskTitle(value) {
+  const title = typeof value === 'string' ? value.trim() : '';
+  if (!title || title.length > 120 || /[\u0000-\u001f]/.test(title)) {
+    throw new TaskError('Escribe una tarea de hasta 120 caracteres.');
+  }
+  return title;
+}
+
+export async function readTasks(pool, userId) {
+  const [rows] = await pool.execute(
+    'SELECT id, title, important, done, in_progress, due_on FROM personal_tasks WHERE user_id = ? ORDER BY created_at DESC, id',
+    [userId]
+  );
+  return rows.map(row => ({ ...row, important: Boolean(row.important), done: Boolean(row.done), in_progress: Boolean(row.in_progress) }));
+}
+
+export async function changeTask(pool, userId, change) {
+  const { id, type, value } = change ?? {};
+  if (typeof id !== 'string' || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id)) {
+    throw new TaskError('Identificador de tarea inválido.');
+  }
+
+  if ((type === 'create' || type === 'edit') && !validTaskDate(change.due_on)) {
+    throw new TaskError('Elige una fecha válida o deja la tarea sin fecha.');
+  }
+
+  // The client UUID doubles as a request ID. A retry cannot overwrite an edited task.
+  if (type === 'create') {
+    const title = taskTitle(value);
+    await pool.execute(
+      'INSERT INTO personal_tasks (user_id, id, title, due_on) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id',
+      [userId, id, title, change.due_on]
+    );
+    return;
+  }
+
+  const owner = [userId, id];
+  let result;
+  if (type === 'delete') {
+    [result] = await pool.execute('DELETE FROM personal_tasks WHERE user_id = ? AND id = ?', owner);
+  } else if (type === 'edit') {
+    const title = taskTitle(value);
+    [result] = await pool.execute('UPDATE personal_tasks SET title = ?, due_on = ? WHERE user_id = ? AND id = ?', [title, change.due_on, ...owner]);
+  } else if (type === 'stage') {
+    const flags = stageFlags(value);
+    if (!flags) throw new TaskError('Elige un estado válido.');
+    [result] = await pool.execute('UPDATE personal_tasks SET done = ?, in_progress = ? WHERE user_id = ? AND id = ?',
+      [flags.done, flags.in_progress, ...owner]);
+  } else if (type === 'important' && typeof value === 'boolean') {
+    [result] = await pool.execute('UPDATE personal_tasks SET important = ? WHERE user_id = ? AND id = ?', [value, ...owner]);
+  } else {
+    throw new TaskError('Cambio de tarea inválido.');
+  }
+  if (!result.affectedRows) throw new TaskError('La tarea ya no está disponible. Recarga la lista.');
+}

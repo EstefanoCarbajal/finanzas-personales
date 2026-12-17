@@ -2,7 +2,7 @@
   --deep:#123f34;
   --quiet:#667d72;
   display:grid;
-  gap:30px;
+  gap:18px;
   margin-top:28px;
   font-variant-numeric:tabular-nums
 }
@@ -179,6 +179,10 @@
   margin-top:0;
   font-weight:750
 }
+.monthHeading { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.currency { display:flex; gap:2px; padding:3px; border:1px solid var(--theme-line); border-radius:14px; background:var(--theme-raised,#fff); }
+.currency button { padding:0 10px; border:0; border-radius:10px; background:transparent; color:var(--theme-ink); font-size:12px; font-weight:850; min-height:36px; }
+.currency button[aria-pressed=true] { background:var(--theme-strong); color:var(--theme-raised,#fff); }
 .metrics {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -188,7 +192,11 @@
   position:relative;
   overflow:hidden;
   min-width:0;
-  padding:21px 23px;
+  padding:15px 19px;
+  text-align:start;
+  font:inherit;
+  color:var(--theme-ink);
+  box-shadow:0 3px 0 color-mix(in srgb,var(--theme-line) 55%,transparent);
   border:1px solid #e1e8df;
   border-radius:20px;
   background:#fff
@@ -224,34 +232,41 @@
 }
 .metric>strong {
   display:block;
-  font-size:clamp(23px,2.6vw,32px);
+  font-size:clamp(22px,2.3vw,30px);
+  font-weight:900;
   letter-spacing:-1.2px;
-  margin:17px 0;
+  margin:8px 0 10px;
   overflow-wrap:anywhere
 }
-.metric small {
-  display:block;
-  color:var(--quiet);
-  font-size:10px;
-  line-height:1.7
+.metricLabel svg { margin-inline-start:auto; color:var(--theme-muted); }
+.metrics .metric[aria-pressed=true] {
+  border-color:color-mix(in srgb,var(--mark) 58%,var(--theme-line));
+  box-shadow:0 3px 0 color-mix(in srgb,var(--mark) 45%,var(--theme-line));
 }
+.metric[aria-pressed=true] svg { color:var(--mark); }
+.metric[aria-pressed] { --mark:var(--theme-income,#437d36); }
+.metric.expenseMetric { --mark:var(--theme-expense); }
 .bar {
-  height:5px;
+  display:block;
+  height:7px;
   border-radius:99px;
-  background:#f0f4ec;
-  margin:0 0 10px;
-  overflow:hidden
+  background:var(--theme-surface);
+  overflow:hidden;
 }
 .bar i {
   display:block;
-  background:#98c76d;
   height:100%;
   border-radius:inherit;
-  transition:width .4s
+  background:linear-gradient(90deg,#a6dc84,#55b46a);
+  transform-origin:left;
 }
-.expenseBar i {
-  background:var(--theme-expenseBar)
+.expenseMetric .bar i { background:linear-gradient(90deg,#ffa58c,var(--theme-expenseBar)); }
+@media (prefers-reduced-motion:no-preference) {
+  .bar i { animation:fillBar .7s cubic-bezier(.22,.7,.16,1); transition:width .4s; }
+  .metricLabel svg { transition:transform .3s; }
+  .metric[aria-pressed]:hover svg { transform:rotate(20deg) scale(1.13); }
 }
+@keyframes fillBar { from { transform:scaleX(0); } }
 .net {
   background:#e9f3cf;
   border-color:#dce9be
@@ -264,15 +279,11 @@
   position:relative;
   z-index:1
 }
-.net small {
-  max-width:90%;
-  color:#4e673a
-}
 .netDecoration {
   position:absolute;
   bottom:-15px;
   right:2px;
-  font-size:120px;
+  font-size:95px;
   color:#c7dc9e70;
   line-height:1;
   pointer-events:none
@@ -281,15 +292,12 @@
   background:var(--theme-expenseBg);
   border-color:var(--theme-expenseEdge)
 }
-.negative small {
-  color:var(--theme-expense)
-}
 .negative .netDecoration {
   color:color-mix(in srgb,var(--theme-expense) 20%,transparent)
 }
 .details {
   display:grid;
-  grid-template-columns:1fr 1.18fr;
+  grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
   gap:20px;
   align-items:stretch
 }
@@ -297,12 +305,14 @@
   background:#fff;
   border:1px solid #e1e8df;
   border-radius:22px;
-  padding:25px;
+  padding:16px 19px 10px;
+  box-shadow:0 3px 0 color-mix(in srgb,var(--theme-line) 55%,transparent);
   min-width:0;
   display:flex;
   flex-direction:column
 }
 .cardHeading {
+  min-height:42px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -312,10 +322,6 @@
   font-size:18px;
   letter-spacing:-.5px;
   margin-top:0
-}
-.cardIcon {
-  font-size:27px;
-  color:#78976b
 }
 .textLink {
   flex-shrink:0;
@@ -330,85 +336,19 @@
 .textLink:hover {
   text-decoration:underline
 }
-.chartArea {
-  display:grid;
-  place-items:center;
-  padding:24px 0
-}
-.donut {
-  width:185px;
-  height:185px;
-  border-radius:50%;
-  padding:20px;
-  transform:rotate(-90deg)
-}
-.donut>div {
-  width:100%;
-  height:100%;
-  border-radius:50%;
-  background:#fff;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  transform:rotate(90deg);
-  box-shadow:0 0 0 6px #fff
-}
-.donut span,.donut small {
-  font-size:10px;
-  color:var(--quiet)
-}
-.donut strong {
-  font-size:23px;
-  letter-spacing:-.8px;
-  margin:8px 0
-}
-.legend {
-  list-style:none;
-  padding:0;
-  margin:0
-}
-.legend li {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) auto 44px;
-  gap:10px;
-  align-items:center;
-  padding:10px 0;
-  border-top:1px solid #eff2ec;
-  font-size:11px
-}
-.legend li>span:last-child {
-  text-align:right;
-  color:var(--quiet);
-  font-size:10px
-}
-.categoryName {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  overflow-wrap:anywhere
-}
-.categoryName i {
-  flex-shrink:0;
-  width:8px;
-  height:8px;
-  border-radius:3px
-}
-.legend strong {
-  font-weight:600
-}
 .activity {
   list-style:none;
-  margin:20px 0 24px;
+  margin:6px 0 0;
   padding:0
 }
 .activity li {
   display:flex;
   align-items:center;
   gap:11px;
-  padding:18px 0;
+  padding:8px 0;
   border-bottom:1px solid #eef2ea
 }
+.activity li:last-child { border:0; }
 .activityIcon {
   display:grid;
   place-items:center;
@@ -429,7 +369,7 @@
 }
 .activity small {
   display:block;
-  margin-top:6px;
+  margin-top:2px;
   color:var(--quiet);
   font-size:10px;
   line-height:1.5
@@ -472,9 +412,9 @@
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  padding:38px 16px;
+  padding:16px;
   text-align:center;
-  min-height:265px
+  min-height:138px
 }
 .empty>span {
   font-size:42px;
@@ -501,10 +441,6 @@
 .orbit {
   margin-right:35px
 }
-.card {
-  padding:28px
-}
-
 }
 
 @media(max-width:1150px) {
@@ -529,15 +465,6 @@
 }
 .heroAmount {
   font-size:44px
-}
-.metric {
-  padding:18px
-}
-.details {
-  grid-template-columns:1fr 1.1fr
-}
-.card {
-  padding:20px
 }
 .cardHeading .kicker {
   font-size:8px;
@@ -570,9 +497,7 @@
 .spark {
   font-size:30px
 }
-.details {
-  grid-template-columns:1fr
-}
+
 .metrics {
   gap:10px
 }
@@ -589,9 +514,12 @@
 
 }
 
+@media(max-width:1020px) and (min-width:901px), (max-width:749px) {
+  .details { grid-template-columns:minmax(0,1fr); gap:16px; }
+}
 @media(max-width:600px) {
   .summary {
-  gap:24px;
+  gap:16px;
   margin-top:23px
 }
 .hero {
@@ -647,11 +575,11 @@
   font-size:24px
 }
 .metrics {
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:10px
 }
 .metric {
-  padding:17px 14px;
+  padding:12px;
   border-radius:17px
 }
 .metricLabel {
@@ -667,29 +595,30 @@
 .metric>strong {
   font-size:clamp(18px,5vw,26px);
   letter-spacing:-.7px;
-  margin:15px 0
-}
-.metric small {
-  font-size:9px
+  margin:7px 0 9px
 }
 .net {
   grid-column:1/-1;
-  min-height:140px
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px
 }
 .net>strong {
-  font-size:30px;
-  margin:12px 0
+  font-size:clamp(19px,5.5vw,25px);
+  margin:0
 }
 .netDecoration {
-  right:16px;
-  bottom:0
+  right:2px;
+  bottom:-12px;
+  font-size:74px
 }
 .details {
   grid-template-columns:1fr;
   gap:16px
 }
 .card {
-  padding:22px 19px
+  padding:12px 14px 6px
 }
 .cardHeading h2 {
   font-size:17px
@@ -698,21 +627,12 @@
   font-size:8px;
   letter-spacing:.8px
 }
-.activity li {
-  padding:17px 0
-}
+
 .activity b {
   font-size:12px
 }
 .cta {
   font-size:11px
-}
-.donut {
-  width:190px;
-  height:190px
-}
-.legend li {
-  padding:12px 0
 }
 
 }
@@ -749,12 +669,8 @@ to {
 .orbitNote { font-size: 12px; }
 .kicker { font-size: 11px; letter-spacing: .07em; }
 
-.metricLabel { font-size: 14px; }
-.metric small { font-size: 12px; line-height: 1.65; }
+.metricLabel { font-size: 14px; font-weight: 800; }
 .textLink { font-size: 13px; }
-.donut span, .donut small { font-size: 12px; }
-.legend li { font-size: 13px; }
-.legend li>span:last-child { font-size: 12px; }
 .activity strong { font-size: 14px; }
 .activity small { font-size: 12px; line-height: 1.6; }
 .activity b { font-size: 13px; }
@@ -768,7 +684,6 @@ to {
   .hero p, .cta { font-size: 13px; }
   .heroCorner { font-size: 9px; }
   .metricLabel { font-size: 12px; }
-  .metric small { font-size: 11px; }
   .activity b { font-size: 12px; }
   .activity strong { font-size: 13px; }
   .cardHeading .kicker { font-size: 10px; letter-spacing: .04em; }
@@ -785,23 +700,20 @@ to {
 .metricLabel{color:var(--theme-ink)}
 .net:not(.negative){background:var(--theme-soft);border-color:var(--theme-line)}
 .net:not(.negative) .metricLabel>span{background:var(--theme-accent);color:var(--theme-deep)}
-.net:not(.negative) small{color:var(--theme-muted)}
 .net:not(.negative) .netDecoration{color:color-mix(in srgb,var(--theme-shade) 35%,transparent)}
-.textLink,.cardIcon{color:var(--theme-strong)}
+.textLink{color:var(--theme-strong)}
 .insight{background:var(--theme-soft);border-color:var(--theme-line)}
 .insight>span,.empty>span{color:var(--theme-strong)}
 
 /* Dark palette, without changing component geometry. */
 :global([data-avatar-theme="tiger"]) :is(.metric,.card) { background:var(--theme-raised); color:var(--theme-ink); }
-:global([data-avatar-theme="tiger"]) .donut>div { background:var(--theme-raised); box-shadow:0 0 0 6px var(--theme-raised); }
 :global([data-avatar-theme="tiger"]) :is(.bar,.insight) { background:var(--theme-soft); }
-:global([data-avatar-theme="tiger"]) :is(.legend li,.activity li) { border-color:var(--theme-line); }
+:global([data-avatar-theme="tiger"]) .activity li { border-color:var(--theme-line); }
 :global([data-avatar-theme="tiger"]) .inIcon { background:var(--theme-incomeBg); color:var(--theme-income); }
 :global([data-avatar-theme="tiger"]) .outIcon { background:var(--theme-expenseBg); color:var(--theme-expense); }
 :global([data-avatar-theme="tiger"]) .transferIcon { background:var(--theme-transferBg); color:var(--theme-transfer); }
 :global([data-avatar-theme="tiger"]) .incomeAmount { color:var(--theme-income); }
 :global([data-avatar-theme="tiger"]) .negative { background:var(--theme-expenseBg); border-color:var(--theme-line); }
-:global([data-avatar-theme="tiger"]) .negative small { color:var(--theme-expense); }
 :global([data-avatar-theme="tiger"]) .negative .metricLabel>span { background:var(--theme-expenseBg); color:var(--theme-expense); }
 :global([data-avatar-theme="tiger"]) .insight strong { color:var(--theme-ink); }
 

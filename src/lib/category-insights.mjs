@@ -42,11 +42,24 @@ export function categoryInsights(movements, month, currency, kind = 'expense', d
     const amount = toCents(movement.amount);
     const name = movement.category_name || 'Sin categoría';
     const key = movement.category_id || `name:${name}`;
-    const group = groups.get(key) || { key, name, amount: 0n, count: 0 };
-    group.amount += amount; group.count++; groups.set(key, group);
+    const group = groups.get(key) || { key, name, amount: 0n, count: 0, movements: [] };
+    group.amount += amount;
+    group.count++;
+    group.movements.push(movement);
+    groups.set(key, group);
     total += amount; count++;
   }
   return { total, count, groups: [...groups.values()].sort((a, b) => a.amount === b.amount ? a.name.localeCompare(b.name, 'es') : a.amount > b.amount ? -1 : 1) };
+}
+
+export function summaryCategories(groups) {
+  if (groups.length <= 6) return groups;
+  const rest = groups.slice(5);
+  const movements = rest.flatMap(group => group.movements);
+  return [...groups.slice(0, 5), {
+    key: 'summary:others', name: 'Otras categorías', movements, count: movements.length,
+    amount: rest.reduce((sum, group) => sum + group.amount, 0n),
+  }];
 }
 
 export function previousMonth(month) {
@@ -56,4 +69,17 @@ export function previousMonth(month) {
 
 export function ratioPercent(value, total) {
   return total ? Number((value * 10000n + total / 2n) / total) / 100 : 0;
+}
+
+// Round cumulative positions only for drawing. Rounded labels may not sum to 100.
+export function categorySlices(groups, total) {
+  if (!total) return [];
+  let cumulative = 0n;
+  let end = 0;
+  return groups.map(group => {
+    const start = end;
+    cumulative += group.amount;
+    end = Number(cumulative * 100000000n / total) / 100000000;
+    return { ...group, start, end, share: ratioPercent(group.amount, total) };
+  });
 }

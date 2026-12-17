@@ -15,6 +15,7 @@ export const navigation = [
   { id: "categorias", label: "Categorías" },
   { id: "planificacion", label: "Planificación" },
   { id: "pagos", label: "Pagos futuros" },
+  { id: "tareas", label: "Mis tareas" },
   { id: "habitos", label: "Hábitos y recompensas" },
   { id: "configuracion", label: "Configuración" },
 ] as const;
@@ -28,6 +29,7 @@ function Icon({ name }: { name: string }) {
     categorias: <><path d="m20 13-7 7a2 2 0 0 1-3 0l-7-7V4h9l8 7a1.5 1.5 0 0 1 0 2Z" /><circle cx="7.5" cy="8" r="1" /></>,
     planificacion: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18m-14 5h3m4 0h3" /></>,
     pagos: <><rect x="3" y="4" width="18" height="17" rx="3" /><path d="M7 2v4m10-4v4M3 10h18m-13 5 3 3 5-5" /></>,
+    tareas: <path d="m3 6 2 2 3-4m3 2h10M3 13l2 2 3-4m3 2h10M3 20l2 2 3-4m3 2h10" />,
     habitos: <><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z" /></>,
     configuracion: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" /></>,
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
