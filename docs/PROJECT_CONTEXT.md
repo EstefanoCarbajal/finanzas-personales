@@ -988,3 +988,7 @@ Hidratación del período · 04/12/2026. Resumen, vista previa y calendario de p
 ## 18/12/2026 · Alta exclusiva del administrador
 
 Se retiraron el registro público de /login y su acción de servidor. Configuración → Usuarios conserva el alta con permisos de administrador y contraseña actual. Compilación local y 69 pruebas unitarias correctas, incluida la denegación a usuarios sin permisos. Sin cambios en MySQL. Pendiente comprobar publicación y flujo privado en Hostinger.
+
+## 18/12/2026 · Privacidad de Finanzas
+
+Solo cuentas autorizadas. /demo exige sesión como /privado. /login sin enlace a la demo. Meta robots y X-Robots-Tag con noindex solo en esta aplicación. Se permite el rastreo para que se lea noindex. Compilación y 69 pruebas correctas. En producción local sin sesión se verificaron redirecciones 307 y cabeceras. Pendiente verificar Hostinger y la retirada de resultados previos.

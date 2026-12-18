@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { databaseConfigured } from '@/server/db';
 import AnimalAvatar from '@/components/animal-avatar';
 import LoginForm from './login-form';
@@ -39,10 +38,8 @@ export default function LoginPage() {
         <div className={styles.cardTopline}><span className={styles.cardEyebrow}>TU ESPACIO PERSONAL</span><span className={styles.secure}><span /> Privado</span></div>
         <h2>Tu dinero,<br /><span>tu espacio.</span></h2>
         <p className={styles.cardLead}>Inicia sesión con tu correo y contraseña.</p>
-        {!enabled && <p className={styles.demoNote}>El acceso privado está pendiente de configuración. Mientras tanto puedes explorar la demo con datos ficticios.</p>}
+        {!enabled && <p className={styles.demoNote}>El acceso privado está pendiente de configuración.</p>}
         <LoginForm enabled={enabled} />
-        <div className={styles.divider}><span>o</span></div>
-        <Link className={styles.demoLink} href="/demo"><span>Explorar la demo</span><span aria-hidden="true">↗</span></Link>
       </section>
     </section>
     <div className={styles.footer}>Hecho para avanzar <span>•</span> PEN · America/Lima</div>

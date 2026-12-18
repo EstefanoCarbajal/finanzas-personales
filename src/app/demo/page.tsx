@@ -1,2 +1,6 @@
+import { requireUser } from '@/server/auth';
 import Dashboard from '@/components/dashboard';
-export default function DemoPage() { return <Dashboard />; }
+export default async function DemoPage() {
+  await requireUser();
+  return <Dashboard />;
+}
