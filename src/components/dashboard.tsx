@@ -17,17 +17,13 @@ import MovementsWorkspace from "./movements-workspace";
 import MovementsTable from "@/app/privado/movements-table";
 import DemoMovementForm, { demoAccounts, demoCategories, type DemoMovementDraft } from "./demo-movement-form";
 import AccountsDemo from "./accounts-demo";
-import CategoriesDemo from "./categories-demo";
+import CategoriesDemo, { useDemoBudgets } from "./categories-demo";
 import MovementModal from "./movement-modal";
 import { totals, toCents, decimal } from "@/lib/money.mjs";
 import { validCategoryIcon } from "@/lib/category-icons.mjs";
-import { validateGoalEdit } from "@/lib/goal-edit-policy.mjs";
-import GoalsWorkspace, { SavingsGoalCard, type SavingsGoal } from "./goals-workspace";
-import GoalCreateForm from "./goal-create-form";
+import GoalsDemo, { exampleGoals } from "./goals-demo";
 import SummaryGoal from "./summary-goal";
 import PlanningDemo from "./planning-demo";
-
-const exampleGoals: SavingsGoal[] = [{ id: 'example-travel', name: 'Un viaje para recordar', target_amount: '1200.00', saved: '480.00', target_on: null, account_id: 'example', account_name: 'Ahorro ilustrativo' }];
 
 type Section = typeof navigation[number]["label"];
 type Movement = { id: number; name: string; category: string; amount: number; date: string; kind?: string; categoryId?: string; accountId?: string; destinationId?: string | null; account?: string; destination?: string | null };
@@ -59,7 +55,8 @@ export default function Dashboard() {
   const [demoBalanceHidden, setDemoBalanceHidden] = useState(false);
   const [demoGoals, setDemoGoals] = useState(exampleGoals);
   const [historySection, setSection] = useWalletHistory("demoSection");
-  const section: Section = navigation.find(item => item.label === historySection)?.label ?? "Resumen";
+  const section: Section = navigation.find(item => item.label === historySection || (item.id === "metas" && ["Planificación", "Metas de ahorro", "Hábitos y recompensas"].includes(historySection ?? "")))?.label ?? "Resumen";
+  const budgets = useDemoBudgets();
   const [movements, setMovements] = useState(initial);
   const [accounts, setAccounts] = useState<MovementAccount[]>([...demoAccounts, { id: 'credit-demo', name: 'BCP Visa Infinite Sapphire LATAM Pass · 2026', bank_code: 'BCP', credit_network: 'Visa', credit_model: 'Infinite Sapphire LATAM Pass', account_type: 'credit', credit_limit: '5000.00', opening_debt: '0.00', last_four: '2026' }]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; kind: string; icon?: string | null; color?: string | null }>>(demoCategories);
@@ -183,14 +180,17 @@ export default function Dashboard() {
           setTasks(current => applyTaskChange(current, change));
           return '';
         }} />}
-        {section !== "Configuración" && section !== "Planificación" && section !== "Pagos futuros" && section !== "Mis tareas" && section !== "Categorías" && <>{section !== "Cuentas" && <div className="page-heading"><div>{(section !== "Resumen" && section !== "Movimientos") && <div className="eyebrow">TU DINERO, CON PROPÓSITO</div>}<h1>{section === "Resumen" ? "Tu resumen" : section}</h1>{(section !== "Resumen" && section !== "Movimientos") && <p>Reconoce tus avances cotidianos y suma puntos virtuales.</p>}</div></div>}
+        {section !== "Configuración" && section !== "Metas y hábitos" && section !== "Pagos futuros" && section !== "Mis tareas" && section !== "Categorías" && <>{section !== "Cuentas" && <div className="page-heading"><div>{(section !== "Resumen" && section !== "Movimientos") && <div className="eyebrow">TU DINERO, CON PROPÓSITO</div>}<h1>{section === "Resumen" ? "Tu resumen" : section}</h1>{(section !== "Resumen" && section !== "Movimientos") && <p>Reconoce tus avances cotidianos y suma puntos virtuales.</p>}</div></div>}
         <div className="demo-note">{(section === "Cuentas" || section === "Resumen" || section === "Movimientos") ? "Datos de ejemplo · Los cambios se reinician al recargar." : "Estás explorando datos de ejemplo. Los cambios que hagas aquí solo viven en esta página y se reinician al recargar; nada se guarda en una cuenta ni en una base de datos."}</div>
         <p className="notice" role="status">{notice}</p>
         </>}
         {section === "Configuración" && <SettingsWorkspace demo creditCards={cardWorkspace} />}
         {section === "Resumen" && <>
           <MonthlySummary categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} today="2026-11-11" initialDay={summaryDay} saveDay={async day => { setSummaryDay(day); return { success: true, message: "" }; }} balance={accountTotals.balance} demo onRegister={() => setFormOpen(true)} onViewMovements={() => setSection("Movimientos")} movements={sharedMovements} />
-          <SummaryGoal demo goal={demoGoals[0]} onOpen={() => setSection("Planificación")} />
+          <SummaryGoal demo goal={demoGoals[0]} onOpen={() => {
+            setSection("Metas y hábitos");
+            requestAnimationFrame(() => document.getElementById("goals-heading")?.focus());
+          }} />
         </>}
 
         {section === "Movimientos" && <MovementsWorkspace><MovementsTable movements={sharedMovements} demo /></MovementsWorkspace>}
@@ -202,35 +202,33 @@ export default function Dashboard() {
           setAccounts(current => current.map(account => account.id === id ? { ...account, name: trimmed, bank_code: bank } : account));
           return { success: true, message: 'Cuenta actualizada en la demo.' };
         }} removeAccount={async id => {
+          if (demoGoals.some(goal => goal.account_id === id)) return { success: false, message: 'Esta cuenta tiene metas de ahorro asociadas.' };
           if (piggybanks.some(bank => bank.account_id === id)) return { success: false, message: 'Libera sus alcancías antes de eliminar esta cuenta.' };
           if (sharedMovements.some(movement => movement.account_id === id || movement.destination_id === id)) return { success: false, message: 'Esta cuenta tiene movimientos asociados y no se puede eliminar.' };
           setAccounts(current => current.filter(account => account.id !== id));
           return { success: true, message: 'Cuenta eliminada en la demo.' };
         }} onAddAccount={(name, currency = 'PEN', bank = 'BCP', openingBalance = '0.00') => setAccounts(current => [...current, { id: crypto.randomUUID(), name, currency, bank_code: bank, opening_balance: openingBalance || '0.00', summary_selected: true }])} />}
-        {section === "Categorías" && <CategoriesDemo categories={categories} movements={sharedMovements} editCategory={async (id, input) => {
+        {section === "Categorías" && <CategoriesDemo budgets={budgets} categories={categories} movements={sharedMovements} editCategory={async (id, input) => {
           const category = categories.find(item => item.id === id), name = input.name.trim();
           if (!category) return { success: false, message: 'La categoría ya no está disponible.' };
           if (!name || name.length > 80 || !['income', 'expense'].includes(input.kind) || !validCategoryIcon(input.icon)) return { success: false, message: 'Revisa el nombre, tipo e icono.' };
           if (categories.some(item => item.id !== id && item.kind === input.kind && item.name.localeCompare(name, 'es', { sensitivity: 'base' }) === 0)) return { success: false, message: 'Ya tienes una categoría con ese nombre y tipo.' };
-          if (input.kind !== category.kind && sharedMovements.some(movement => movement.category_id === id)) return { success: false, message: 'Esta categoría está en uso. Puedes cambiar nombre e icono, pero conserva su tipo.' };
+          if (input.kind !== category.kind && (budgets.limits.some(limit => limit.category_id === id) || sharedMovements.some(movement => movement.category_id === id))) return { success: false, message: 'Esta categoría está en uso. Puedes cambiar nombre e icono, pero conserva su tipo.' };
           setCategories(current => current.map(item => item.id === id ? { ...item, ...input, name, color: input.color === 'auto' ? null : input.color } : item));
           return { success: true, message: 'Categoría actualizada en la demo.' };
         }} removeCategory={async id => {
           if (!categories.some(item => item.id === id)) return { success: false, message: 'La categoría ya no está disponible.' };
+          if (budgets.limits.some(limit => limit.category_id === id)) return { success: false, message: 'Esta categoría tiene presupuestos asociados.' };
           if (sharedMovements.some(movement => movement.category_id === id)) return { success: false, message: 'Esta categoría tiene movimientos asociados y no se puede eliminar.' };
           setCategories(current => current.filter(item => item.id !== id));
           return { success: true, message: 'Categoría eliminada en la demo.' };
         }} onAddCategory={(name, kind, icon, color) => setCategories(current => [...current, { id: crypto.randomUUID(), name, kind, icon, color }])} />}
 
-        {(section === "Planificación" || section === "Pagos futuros") && <PlanningDemo section={section === "Pagos futuros" ? 'pagos' : 'planificacion'} categories={categories} accounts={accounts} movements={sharedMovements} goals={<div id="metas"><GoalsWorkspace goals={demoGoals} demo creation={<GoalCreateForm accounts={cashAccounts} today="2026-11-11" />}>{demoGoals.map(goal => <SavingsGoalCard key={goal.id} goal={goal} demo today="2026-11-11" manage={async (id, mode, input) => {
-          const existing = demoGoals.find(goal => goal.id === id);
-          if (!existing) return { success: false, message: 'La meta ya no está disponible.' };
-          if (mode === 'delete') { setDemoGoals(current => current.filter(goal => goal.id !== id)); return { success: true, message: 'Meta eliminada en la demo.' }; }
-          try { const value = validateGoalEdit(input, '2026-11-11', existing.target_on); setDemoGoals(current => current.map(goal => goal.id === id ? { ...goal, ...value } : goal)); return { success: true, message: 'Meta actualizada en la demo.' }; }
-          catch (error) { return { success: false, message: error instanceof Error ? error.message : 'Revisa los datos.' }; }
-        }} />)}</GoalsWorkspace></div>} />}
+        {section === "Metas y hábitos" && <HabitsDemo>
+          <GoalsDemo goals={demoGoals} setGoals={setDemoGoals} accounts={cashAccounts} onTransfer={addMovement} />
+        </HabitsDemo>}
+        {section === "Pagos futuros" && <PlanningDemo categories={categories} accounts={accounts} />}
 
-        {section === "Hábitos y recompensas" && <HabitsDemo />}
 
         <footer><span>Vista previa · Datos ficticios</span></footer>
       </div>

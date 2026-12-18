@@ -7,7 +7,7 @@ import type { PlanningResult } from './planning-workspace';
 import s from './planning-workspace.module.css';
 
 export type ManageGoal = (id: string, mode: 'edit' | 'delete', input?: { name: string; target_amount: string; target_on: string | null }) => Promise<PlanningResult>;
-export default function GoalControls({ goal, manage, demo, today }: { goal: SavingsGoal; manage: ManageGoal; demo: boolean; today: string }) {
+export default function GoalControls({ goal, manage, demo, today, onSuccess }: { goal: SavingsGoal; manage: ManageGoal; demo: boolean; today: string; onSuccess: (message: string) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuRoot = useRef<HTMLDivElement>(null);
@@ -43,7 +43,8 @@ export default function GoalControls({ goal, manage, demo, today }: { goal: Savi
       setResult(response);
       if (response.success) {
         setMode(null);
-        if (mode === 'delete') document.getElementById('goal-heading')?.focus({ preventScroll: true });
+        onSuccess(response.message);
+        if (mode === 'delete') requestAnimationFrame(() => document.getElementById('goals-heading')?.focus({ preventScroll: true }));
       }
     } catch { setResult({ success: false, message: 'No pudimos guardar el cambio. Conservamos tus datos para reintentar.' }); }
     finally { busy.current = false; setPending(false); }
@@ -62,10 +63,9 @@ export default function GoalControls({ goal, manage, demo, today }: { goal: Savi
       <button ref={trigger} type="button" className={s.budgetOptionsTrigger} aria-label={'Opciones de la meta ' + goal.name} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuOpen ? menuId : undefined} onClick={() => setMenuOpen(current => !current)}><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="10" cy="16" r="1.8" /></svg></button>
       {menuOpen && <div ref={menu} id={menuId} role="menu" aria-label={'Opciones de la meta ' + goal.name} className={s.budgetOptionsMenu}><button type="button" role="menuitem" onClick={() => choose('edit')}>Editar</button><button type="button" role="menuitem" className={s.budgetDeleteOption} onClick={() => choose('delete')}>Eliminar</button></div>}
     </div>
-    {!mode && result && <p role="status">{result.message}</p>}
     <MovementModal open={!!mode} onClose={() => { if (!busy.current) setMode(null); }} pending={pending} demo={demo} heading={mode === 'delete' ? '¿Eliminar meta?' : 'Editar meta'}>
       <form className={s.budgetEditor} onSubmit={event => { event.preventDefault(); submit(); }}><p className={s.budgetEditorCategory}>{goal.name}</p>
-        {mode === 'edit' ? <fieldset disabled={pending} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 16, minWidth: 0 }}><label>Nombre<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label><label>Objetivo (PEN)<input ref={input} required inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value.replace(',', '.'))} disabled={pending} /></label><label>Fecha objetivo (opcional)<input type="date" value={date} onChange={event => setDate(event.target.value)} min={goal.target_on && goal.target_on < today ? goal.target_on : today} max="9999-12-31" /></label><p>Cuenta de ahorro: {goal.account_name}</p></fieldset> : <p>Se eliminará esta meta de tu lista. Los aportes y transferencias se conservan; el dinero sigue en su cuenta.</p>}
+        {mode === 'edit' ? <fieldset disabled={pending} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 16, minWidth: 0 }}><label>Nombre<input required maxLength={100} value={name} onChange={event => setName(event.target.value)} /></label><label>Objetivo (PEN)<input ref={input} required inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value.replace(',', '.'))} disabled={pending} /></label><label>Fecha objetivo (opcional)<input type="date" value={date} onChange={event => setDate(event.target.value)} min={goal.target_on && goal.target_on < today ? goal.target_on : today} max="9999-12-31" /></label><p>Cuenta de ahorro · {goal.account_name}</p></fieldset> : <p>Se eliminará esta meta de tu lista. Los aportes y transferencias se conservan y el dinero sigue en su cuenta.</p>}
         {result && !result.success && <p role="alert" className={s.budgetEditorError}>{result.message}</p>}
         <div className={s.budgetActions}><button ref={cancel} type="button" className={s.quietButton} disabled={pending} onClick={() => setMode(null)}>{mode === 'delete' ? 'Conservar meta' : 'Cancelar'}</button><button type="submit" className={s.button} disabled={pending}>{pending ? 'Guardando…' : mode === 'delete' ? 'Sí, eliminar' : 'Guardar cambios'}</button></div>
       </form>

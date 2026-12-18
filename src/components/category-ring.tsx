@@ -7,7 +7,7 @@ export type Segment = {
   amountLabel: string; shareLabel: string; count: number;
 };
 
-export function segmentStyle(segment: Segment): CSSProperties {
+export function segmentStyle(segment: Pick<Segment, 'tone'>): CSSProperties {
   return { '--tone': `var(--category-${segment.tone})` } as CSSProperties;
 }
 

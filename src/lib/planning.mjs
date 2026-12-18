@@ -1,3 +1,4 @@
+import { monthlyBudgets } from './monthly-budgets.mjs';
 import { summaryPeriod } from './summary-period.mjs';
 import { paymentDates } from './payment-schedule.mjs';
 import { validatePaymentEdit } from './payment-edit-policy.mjs';
@@ -89,22 +90,30 @@ export async function cancelPayment(pool, userId, paymentId) {
   if (!result.affectedRows) throw new PlanningInputError('Este pago ya fue procesado o no está disponible.');
 }
 
-export async function readPlanning(pool, userId, month, day = 1) {
-  const { start, end } = summaryPeriod(month, day);
-  const monthStart = `${month}-01`;
-  const [budgets] = await pool.execute(`SELECT b.id, b.category_id, c.name AS category_name, b.month_start, b.amount,
-    COALESCE(SUM(CASE WHEN m.kind = 'expense' THEN m.amount ELSE 0 END), 0.00) AS spent
+export async function readBudgetLimits(pool, userId) {
+  const [limits] = await pool.execute(`SELECT b.id, b.category_id, c.name AS category_name, b.month_start, b.amount
     FROM budgets b JOIN categories c ON c.id = b.category_id AND c.user_id = b.user_id
-    LEFT JOIN movements m ON m.user_id = b.user_id AND m.category_id = b.category_id AND m.kind = 'expense'
-      AND m.occurred_on BETWEEN ? AND ?
-    WHERE b.user_id = ? AND b.month_start = ? GROUP BY b.id, b.category_id, c.name, b.month_start, b.amount ORDER BY c.name`, [start, end, userId, monthStart]);
+    WHERE b.user_id = ? ORDER BY c.name`, [userId]);
+  return limits;
+}
+
+export async function readScheduledPayments(pool, userId) {
   const [payments] = await pool.execute(`SELECT p.id, p.account_id, p.category_id, p.description, p.amount, p.due_on, p.status, p.paid_on, p.automatic_at,
     DATE_FORMAT(DATE_SUB(p.automatic_at, INTERVAL 5 HOUR), '%H:%i') AS automatic_time,
     a.name AS account_name, a.currency, c.name AS category_name FROM scheduled_payments p
     JOIN accounts a ON a.id = p.account_id AND a.user_id = p.user_id
     JOIN categories c ON c.id = p.category_id AND c.user_id = p.user_id
     WHERE p.user_id = ? AND p.status = 'scheduled' ORDER BY p.due_on IS NULL, p.due_on, p.created_at`, [userId]);
-  return { budgets, payments };
+  return payments;
+}
+
+export async function readPlanning(pool, userId, month, day = 1) {
+  const limits = await readBudgetLimits(pool, userId);
+  const { start, end } = summaryPeriod(month, day);
+  const [expenses] = await pool.execute(`SELECT category_id, amount, kind, currency, occurred_on FROM movements
+    WHERE user_id = ? AND kind = 'expense' AND occurred_on BETWEEN ? AND ?`, [userId, start, end]);
+  const budgets = monthlyBudgets(limits, expenses, month, day).map(({ used, movements, ...budget }) => ({ ...budget, spent: decimal(used) }));
+  return { budgets, payments: await readScheduledPayments(pool, userId) };
 }
 
 // Lima has a fixed UTC-05:00 offset; stored execution timestamps are UTC.

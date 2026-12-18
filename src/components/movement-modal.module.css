@@ -102,3 +102,7 @@
 .dialog[data-variant=category] .surface { padding:clamp(16px,4vw,24px); }
 .dialog[data-variant=category] .heading { margin-bottom:12px; }
 .dialog[data-variant=category] .heading h2 { font-size:clamp(20px,5vw,24px); }
+
+.dialog[data-variant=goal] { width:min(830px,calc(100% - 24px)); }
+.dialog[data-variant=goal] .surface { background:var(--theme-raised,#fff); padding:clamp(16px,3vw,26px); }
+.dialog[data-variant=goal] .heading { margin-bottom:16px; }

@@ -225,6 +225,9 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
       </div>
       <Summit pulse={pulse} />
     </div>
+    <TaskBoard tasks={list} today={today} when={when} pending={pending}
+      move={(id, value) => submit({ type: 'stage', id, value }, true)} />
+    {fromBoard && error && <p role="alert" className={s.boardError}>{error}</p>}
     <div className={s.agenda}>
       <TaskCalendar tasks={list} today={today} selected={selected} select={selectDate} pending={pending} />
       <div className={s.column}>
@@ -292,9 +295,6 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
         </div>}
       </div>
     </div>
-    <TaskBoard tasks={list} today={today} when={when} pending={pending}
-      move={(id, value) => submit({ type: 'stage', id, value }, true)} />
-    {fromBoard && error && <p role="alert" className={s.boardError}>{error}</p>}
     <div role="status" className={pending && !editing ? s.saving : s.sr}>
       {pending ? 'Guardando…' : (finished ? '¡Lo lograste! ' : '') + done + ' de ' + scope.length + ' tareas completadas.'}
     </div>

@@ -28,7 +28,7 @@ export default function MovementForm({ accounts, categories, today, requestId, m
       <p className={`${s.message} ${state.success ? s.success : s.error}`} role="status">{modal && state.success ? '' : state.message}</p>
       <button disabled={pending || !accounts.length} className={s.save}>{pending ? 'Guardando…' : editingMovement ? 'Guardar cambios' : modal ? `Guardar ${kind === 'income' ? 'ingreso' : kind === 'transfer' ? 'transferencia' : 'gasto'}` : 'Guardar movimiento'} <span aria-hidden="true">{pending ? '· · ·' : '✓'}</span></button>
       {editingMovement && <button type="button" className={s.cancel} onClick={onCancel} disabled={pending}>Cancelar</button>}
-      {!modal && <p className={s.formFoot}>Los pagos futuros se organizan en Planificación.</p>}
+      {!modal && <p className={s.formFoot}>Programa tus pagos en Pagos futuros.</p>}
     </fieldset>
   </form>;
 }

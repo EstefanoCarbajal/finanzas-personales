@@ -24,7 +24,7 @@ export function formatChartAmount(amount: bigint, currency: string) {
   return currency === 'USD' ? formatted.replace(/^S\//, '$') : formatted;
 }
 
-const monthLabel = (month: string, size: 'short' | 'long' = 'long') => new Intl.DateTimeFormat('es-PE', {
+export const monthLabel = (month: string, size: 'short' | 'long' = 'long') => new Intl.DateTimeFormat('es-PE', {
   month: size, year: 'numeric', timeZone: 'UTC',
 }).format(new Date(month + '-01T12:00:00Z'));
 const dayLabel = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -37,6 +37,26 @@ function Chevron({ back = false }: { back?: boolean }) {
 
 export default function CategoryInsights(props: ChartProps) {
   return <><CategoryChart {...props} kind="expense" /><CategoryChart {...props} kind="income" /></>;
+}
+
+export function CategoryMonth({ label, month, setMonth, periodLabel }: {
+  label: string; month: string; setMonth: (month: string) => void; periodLabel: string;
+}) {
+  const { currentMonth } = useFinancialPeriod();
+  return <div className={s.month}>
+    <button type="button" aria-label={`Mes anterior de ${label}`} disabled={month <= '0002-01'} onClick={() => setMonth(shiftMonth(month, -1))}><Chevron back /></button>
+    <label title={periodLabel}>
+      <span>{monthLabel(month)}</span>
+      <span className={s.compactMonth}>{monthLabel(month, 'short')}</span>
+      <input aria-label={`Mes de ${label}`} type="month" value={month} min="0002-01" max={currentMonth}
+        onChange={event => { if (event.target.value && event.target.validity.valid) setMonth(event.target.value); }}
+        onClick={event => { if ('showPicker' in event.currentTarget) { event.preventDefault(); event.currentTarget.showPicker(); } }}
+        onKeyDown={event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.showPicker?.(); }
+        }} />
+    </label>
+    <button type="button" aria-label={`Mes siguiente de ${label}`} disabled={month >= currentMonth} onClick={() => setMonth(shiftMonth(month, 1))}><Chevron /></button>
+  </div>;
 }
 
 function CategoryChart({ movements, categories, kind }: ChartProps & { kind: Kind }) {
@@ -60,20 +80,7 @@ function CategoryChart({ movements, categories, kind }: ChartProps & { kind: Kin
         {title} por categoría
       </h2>
       <div className={s.filters}>
-        <div className={s.month}>
-          <button type="button" aria-label={`Mes anterior de ${label}`} disabled={month <= '0002-01'} onClick={() => setMonth(shiftMonth(month, -1))}><Chevron back /></button>
-          <label title={periodLabel}>
-            <span>{monthLabel(month)}</span>
-            <span className={s.compactMonth}>{monthLabel(month, 'short')}</span>
-            <input aria-label={`Mes de ${label}`} type="month" value={month} min="0002-01" max={period.currentMonth}
-              onChange={event => { if (event.target.value && event.target.validity.valid) setMonth(event.target.value); }}
-              onClick={event => { if ('showPicker' in event.currentTarget) { event.preventDefault(); event.currentTarget.showPicker(); } }}
-              onKeyDown={event => {
-                if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.showPicker?.(); }
-              }} />
-          </label>
-          <button type="button" aria-label={`Mes siguiente de ${label}`} disabled={month >= period.currentMonth} onClick={() => setMonth(shiftMonth(month, 1))}><Chevron /></button>
-        </div>
+        <CategoryMonth label={label} month={month} setMonth={setMonth} periodLabel={periodLabel} />
         <div className={s.currency} role="group" aria-label={`Moneda de los ${label}`}>
           {['PEN', 'USD'].map(item => <button type="button" key={item} aria-pressed={currency === item} onClick={() => setCurrency(item)}>{item}</button>)}
         </div>
@@ -198,8 +205,10 @@ function ChartBody({ groups, count, total, currency, period, kind, compact }: {
   </div>;
 }
 
-function Details({ groups, selected, period, total, currency }: {
-  groups: Breakdown[]; selected?: Breakdown; period: string; total: string; currency: string;
+type DetailGroup = Pick<Breakdown, 'key' | 'name' | 'tone' | 'icon' | 'shareLabel' | 'movements'>;
+
+export function Details({ groups, selected, period, total, currency }: {
+  groups: DetailGroup[]; selected?: DetailGroup; period: string; total: string; currency: string;
 }) {
   const rows = groups.flatMap(group => group.movements.map(movement => ({ movement, group })))
     .sort((a, b) => b.movement.occurred_on.localeCompare(a.movement.occurred_on));

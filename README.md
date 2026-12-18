@@ -13,9 +13,10 @@ La aplicación se ejecuta localmente y dispone de acceso privado con persistenci
 | Resumen | Saldo acumulado, métricas mensuales, categorías, actividad y registro en modal. | Datos ficticios y registro en memoria. |
 | Movimientos | Ingresos, gastos, transferencias, búsqueda, filtros y CSV. | Simulación en memoria con filtros y CSV. |
 | Cuentas y categorías | Creación, nombres de cuenta editables y bajas sin vínculos; categorías con nombre/tipo/icono editables y eliminación sin movimientos/presupuestos/pagos. Tipo conservado si la categoría está en uso. | Altas, edición y bajas sin uso en memoria hasta recargar. |
-| Planificación | Presupuestos mensuales; programar, confirmar o cancelar pagos. | Presupuestos y pagos ilustrativos; sin confirmación persistente. |
-| Metas y ahorro | Metas con cuenta de ahorro y aportes mediante transferencias. | Meta ilustrativa sin vínculo a cuentas. |
-| Hábitos y recompensas | Hábitos iniciales/personalizados, puntos diarios y canjes con límite semanal. | Marcas, creación y canjes simulados. |
+| Categorías · Tus presupuestos | Límites mensuales en soles, avisos y detalle de gastos por categoría. | Alta, edición y eliminación en memoria hasta recargar. |
+| Pagos futuros | Programar, confirmar o cancelar pagos. | Pagos ilustrativos sin confirmación persistente. |
+| Metas y hábitos · Ahorro | Avance por meta, fecha opcional y vista previa del aporte antes de transferir entre cuentas. | Dos ejemplos, creación, edición, eliminación y aportes simulados en memoria. |
+| Metas y hábitos · Rutina y recompensas | Hábitos iniciales/personalizados, puntos diarios y canjes con límite semanal. | Marcas, creación y canjes simulados. |
 | Perfil | Seis avatares originales y temas, guardados por usuario en MySQL. | Selección solo en memoria. |
 
 Hay registro desde el login. No hay verificación de correo ni recuperación automática de contraseña; respaldo/restauración y preparación para producción siguen pendientes.
@@ -31,7 +32,7 @@ npm ci
 npm run dev
 ```
 
-Abrir [la demo](http://localhost:3000/demo) sin credenciales o [el acceso privado](http://localhost:3000/login) con configuración de base. `/` redirige a `/privado`, que exige sesión. Las seis secciones privadas usan `?seccion=resumen|movimientos|cuentas|planificacion|metas|habitos`; la demo navega mediante estado React.
+Abrir [la demo](http://localhost:3000/demo) sin credenciales o [el acceso privado](http://localhost:3000/login) con configuración de base. `/` redirige a `/privado`, que exige sesión. La navegación privada usa `?seccion=resumen|movimientos|cuentas|categorias|metas|pagos|tareas|configuracion`. Los enlaces anteriores con `seccion=planificacion` o `seccion=habitos` también abren Metas y hábitos. La demo navega en memoria.
 
 Para compilar y ejecutar el build:
 

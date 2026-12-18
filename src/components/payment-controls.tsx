@@ -7,7 +7,7 @@ import s from './planning-workspace.module.css';
 
 export type PaymentEdit = { description: string; amount: string; due_on: string; account_id: string; category_id: string; payment_mode: string; automatic_time: string };
 export type ManagePayment = (id: string, mode: 'edit' | 'delete', input?: PaymentEdit) => Promise<PlanningResult>;
-export default function PaymentControls({ payment, manage, demo, accounts, categories, today }: { payment: PlanningPayment; manage: ManagePayment; demo: boolean; accounts: { id: string; name: string; currency?: string; account_type?: string }[]; categories: PlanningCategory[]; today: string }) {
+export default function PaymentControls({ payment, manage, demo, accounts, categories, today, disabled }: { payment: PlanningPayment; disabled: boolean; manage: ManagePayment; demo: boolean; accounts: { id: string; name: string; currency?: string; account_type?: string }[]; categories: PlanningCategory[]; today: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuRoot = useRef<HTMLDivElement>(null);
@@ -43,7 +43,6 @@ export default function PaymentControls({ payment, manage, demo, accounts, categ
       setResult(response);
       if (response.success) {
         setMode(null);
-        if (mode === 'delete') document.getElementById('payment-heading')?.focus({ preventScroll: true });
       }
     } catch { setResult({ success: false, message: 'No pudimos guardar el cambio. Conservamos tus datos para reintentar.' }); }
     finally { busy.current = false; setPending(false); }
@@ -59,10 +58,9 @@ export default function PaymentControls({ payment, manage, demo, accounts, categ
         items[next]?.focus();
       } else if (!menuOpen && event.key === 'ArrowDown') { event.preventDefault(); setMenuOpen(true); }
     }}>
-      <button ref={trigger} type="button" className={s.budgetOptionsTrigger} aria-label={'Opciones del pago futuro de ' + payment.description} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuOpen ? menuId : undefined} onClick={() => setMenuOpen(current => !current)}><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="10" cy="16" r="1.8" /></svg></button>
+      <button ref={trigger} disabled={disabled} type="button" className={s.budgetOptionsTrigger} aria-label={'Opciones del pago futuro de ' + payment.description} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuOpen ? menuId : undefined} onClick={() => setMenuOpen(current => !current)}><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="10" cy="16" r="1.8" /></svg></button>
       {menuOpen && <div ref={menu} id={menuId} role="menu" aria-label={'Opciones del pago futuro de ' + payment.description} className={s.budgetOptionsMenu}><button type="button" role="menuitem" onClick={() => choose('edit')}>Editar</button><button type="button" role="menuitem" className={s.budgetDeleteOption} onClick={() => choose('delete')}>Eliminar</button></div>}
     </div>
-    {!mode && result && <p role="status">{result.message}</p>}
     <MovementModal open={!!mode} onClose={() => { if (!busy.current) setMode(null); }} pending={pending} demo={demo} heading={mode === 'delete' ? '¿Eliminar pago futuro?' : 'Editar pago futuro'}>
       <form className={s.budgetEditor} onSubmit={event => { event.preventDefault(); submit(); }}><p className={s.budgetEditorCategory}>{payment.description}</p>
         {mode === 'edit' ? <fieldset disabled={pending} className={s.paymentEditFields}>

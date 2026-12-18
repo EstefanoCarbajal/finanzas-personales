@@ -7,7 +7,7 @@
 
 .navigation{display:block;margin:28px 0 0;overflow:visible;flex-shrink:0}
 .groupLabel{margin:0 13px 11px;color:#a9c3b4;font-size:9px;font-weight:800;letter-spacing:1.7px}
-.navigation>div[data-section="planificacion"] .groupLabel{margin-top:24px}
+.navigation>div[data-section="metas"] .groupLabel{margin-top:24px}
 .navItem{display:flex;align-items:center;gap:12px;width:100%;min-height:61px;margin:5px 0;padding:10px 12px;border:1px solid transparent;border-radius:15px;background:transparent;color:#c9ddcf;text-align:left;text-decoration:none;transition:background .18s,color .18s,transform .18s}
 .navItem:hover{background:#ffffff0b;color:#fff;filter:none;transform:translateX(3px)}
 .navIcon{display:grid;place-items:center;flex:0 0 33px;height:33px;border-radius:10px;background:#ffffff08}

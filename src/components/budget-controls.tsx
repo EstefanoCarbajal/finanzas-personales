@@ -2,11 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import MovementModal from './movement-modal';
-import type { PlanningBudget, PlanningResult } from './planning-workspace';
+import type { PlanningResult } from './planning-workspace';
 import s from './planning-workspace.module.css';
 
 export type ManageBudget = (id: string, mode: 'edit' | 'delete', amount?: string) => Promise<PlanningResult>;
-export default function BudgetControls({ budget, manage, demo }: { budget: PlanningBudget; manage: ManageBudget; demo: boolean }) {
+export default function BudgetControls({ budget, manage, demo, onSuccess }: { budget: { id: string; category_name: string; amount: string }; manage: ManageBudget; demo: boolean; onSuccess: (message: string) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuRoot = useRef<HTMLDivElement>(null);
@@ -40,7 +40,8 @@ export default function BudgetControls({ budget, manage, demo }: { budget: Plann
       setResult(response);
       if (response.success) {
         setMode(null);
-        if (mode === 'delete') document.getElementById('budget-heading')?.focus({ preventScroll: true });
+        onSuccess(response.message);
+        if (mode === 'delete') requestAnimationFrame(() => document.getElementById('budget-heading')?.focus({ preventScroll: true }));
       }
     } catch { setResult({ success: false, message: 'No pudimos guardar el cambio. Conservamos tus datos para reintentar.' }); }
     finally { busy.current = false; setPending(false); }
@@ -59,10 +60,9 @@ export default function BudgetControls({ budget, manage, demo }: { budget: Plann
       <button ref={trigger} type="button" className={s.budgetOptionsTrigger} aria-label={'Opciones del presupuesto de ' + budget.category_name} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuOpen ? menuId : undefined} onClick={() => setMenuOpen(current => !current)}><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="10" cy="4" r="1.8" /><circle cx="10" cy="10" r="1.8" /><circle cx="10" cy="16" r="1.8" /></svg></button>
       {menuOpen && <div ref={menu} id={menuId} role="menu" aria-label={'Opciones del presupuesto de ' + budget.category_name} className={s.budgetOptionsMenu}><button type="button" role="menuitem" onClick={() => choose('edit')}>Editar</button><button type="button" role="menuitem" className={s.budgetDeleteOption} onClick={() => choose('delete')}>Eliminar</button></div>}
     </div>
-    {!mode && result && <p role="status">{result.message}</p>}
     <MovementModal open={!!mode} onClose={() => { if (!busy.current) setMode(null); }} pending={pending} demo={demo} heading={mode === 'delete' ? '¿Eliminar presupuesto?' : 'Editar presupuesto'}>
       <form className={s.budgetEditor} onSubmit={event => { event.preventDefault(); submit(); }}><p className={s.budgetEditorCategory}>{budget.category_name}</p>
-        {mode === 'edit' ? <label>Nuevo límite (PEN)<input ref={input} required inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value.replace(',', '.'))} disabled={pending} /></label> : <p>Se eliminará este presupuesto del mes. Los gastos registrados se conservan.</p>}
+        {mode === 'edit' ? <label>Nuevo límite (PEN)<input ref={input} required maxLength={14} inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value.replace(',', '.'))} disabled={pending} /></label> : <p>Se eliminará este presupuesto del mes. Los gastos registrados se conservan.</p>}
         {result && !result.success && <p role="alert" className={s.budgetEditorError}>{result.message}</p>}
         <div className={s.budgetActions}><button ref={cancel} type="button" className={s.quietButton} disabled={pending} onClick={() => setMode(null)}>{mode === 'delete' ? 'Conservar presupuesto' : 'Cancelar'}</button><button type="submit" className={s.button} disabled={pending}>{pending ? 'Guardando…' : mode === 'delete' ? 'Sí, eliminar' : 'Guardar cambios'}</button></div>
       </form>

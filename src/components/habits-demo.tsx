@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import HabitsBoard, { HabitTile, RewardTile, shiftHabitDay, type HabitData, type Reward } from './habits-board';
-import s from './habits-board.module.css';
+import { useState, type ReactNode } from 'react';
+import HabitsBoard, { shiftHabitDay, type HabitData } from './habits-board';
+import type { DialogAction } from './use-action-dialog';
 
 const today = '2026-11-11';
 const names = ['Tomé agua', 'Alcancé mis pasos diarios', 'Leí mis páginas', 'Ahorré hoy', 'Comí saludable'];
@@ -13,36 +13,40 @@ const initial: HabitData = {
   points: 80, earned: 80, spent: 0, redeemedThisWeek: false,
 };
 
-export default function HabitsDemo() {
+export default function HabitsDemo({ children }: { children: ReactNode }) {
   const [data, setData] = useState(initial);
-  const [day, setDay] = useState(today);
-  const [notice, setNotice] = useState('');
-  function complete(id: string) {
-    setData(current => current.history.some(h => h.habit_id === id && h.completed_on === day) ? current : { ...current, history: [...current.history, { habit_id: id, completed_on: day, points: 10 }], points: current.points + 10, earned: current.earned + 10 });
-    setNotice('¡Un paso más! Sumaste 10 puntos de ejemplo.');
+  const complete: DialogAction = async (_, form) => {
+    const id = String(form.get('habit_id')), day = String(form.get('day'));
+    if (data.history.some(h => h.habit_id === id && h.completed_on === day)) return { success: false, message: 'Ya registraste este hábito.' };
+    setData(current => ({
+      ...current, history: [...current.history, { habit_id: id, completed_on: day, points: 10 }],
+      points: current.points + 10, earned: current.earned + 10,
+    }));
+    return { success: true, message: '¡Hábito cumplido! Sumaste 10 puntos.' };
+  };
+  const redeem: DialogAction = async (_, form) => {
+    const reward = data.rewards.find(item => item.id === form.get('reward_id'));
+    if (!reward || data.redeemedThisWeek || data.points < reward.cost_points) return { success: false, message: 'Canje no disponible.' };
+    setData(current => ({ ...current, points: current.points - reward.cost_points, spent: current.spent + reward.cost_points, redeemedThisWeek: true }));
+    return { success: true, message: 'Recompensa canjeada en la demo.' };
+  };
+  function create(kind: 'habit' | 'reward'): DialogAction {
+    return async (_, form) => {
+      const name = String(form.get('name') || '').trim();
+      const cost = Number(form.get('cost_points'));
+      if (!name || name.length > (kind === 'habit' ? 80 : 100)) return { success: false, message: 'Escribe un nombre válido.' };
+      if (kind === 'reward' && (!Number.isInteger(cost) || cost < 10 || cost > 999999)) return { success: false, message: 'Elige entre 10 y 999 999 puntos.' };
+      const entries = kind === 'habit' ? data.habits : data.rewards;
+      if (entries.some(item => item.name.toLocaleLowerCase('es-PE') === name.toLocaleLowerCase('es-PE'))) {
+        return { success: false, message: 'Ya tienes un elemento con ese nombre en la demo.' };
+      }
+      const id = crypto.randomUUID();
+      setData(current => kind === 'habit'
+        ? { ...current, habits: [...current.habits, { id, name }] }
+        : { ...current, rewards: [...current.rewards, { id, name, cost_points: cost }].sort((a, b) => a.cost_points - b.cost_points) });
+      return { success: true, message: kind === 'habit' ? 'Hábito añadido a la demo.' : 'Recompensa añadida a la demo.' };
+    };
   }
-  function redeem(reward: Reward) {
-    setData(current => current.redeemedThisWeek || current.points < reward.cost_points ? current : { ...current, points: current.points - reward.cost_points, spent: current.spent + reward.cost_points, redeemedThisWeek: true });
-    setNotice(`Canje de ejemplo: ${reward.name}. ¡Disfrútalo!`);
-  }
-  function create(event: FormEvent<HTMLFormElement>, kind: 'habit' | 'reward') {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const input = new FormData(form);
-    const name = String(input.get('name') || '').trim();
-    const cost = Number(input.get('cost_points'));
-    if (!name || name.length > (kind === 'habit' ? 80 : 100) || (kind === 'reward' && (!Number.isInteger(cost) || cost < 10 || cost > 999999))) return;
-    const entries = kind === 'habit' ? data.habits : data.rewards;
-    if (entries.some(item => item.name.toLocaleLowerCase('es-PE') === name.toLocaleLowerCase('es-PE'))) { setNotice('Ya tienes un elemento con ese nombre en la demo.'); return; }
-    const id = crypto.randomUUID();
-    setData(current => kind === 'habit' ? { ...current, habits: [...current.habits, { id, name }] } : { ...current, rewards: [...current.rewards, { id, name, cost_points: cost }] });
-    setNotice(kind === 'habit' ? 'Hábito añadido a la demo.' : 'Recompensa añadida a la demo.');
-    form.reset();
-  }
-  return <HabitsBoard data={data} today={today} day={day} onDayChange={setDay} notice={notice}
-    renderHabit={(habit, completed, index) => <HabitTile key={habit.id} habit={habit} completed={completed} index={index} action={<button className={s.actionButton} onClick={() => complete(habit.id)} aria-label={`Marcar ${habit.name} como cumplido, sumar 10 puntos`}>Lo cumplí · +10</button>} />}
-    renderReward={(reward, index) => <RewardTile key={reward.id} reward={reward} points={data.points} index={index} action={<button className={s.actionButton} aria-label={`Canjear ${reward.name}`} disabled={data.redeemedThisWeek || data.points < reward.cost_points} onClick={() => redeem(reward)}>{data.redeemedThisWeek ? 'Canje semanal usado' : data.points < reward.cost_points ? `Te faltan ${reward.cost_points - data.points} pts` : 'Disfrutar mi recompensa →'}</button>} />}
-    habitForm={<form onSubmit={event => create(event, 'habit')} className={s.createForm}><label>Nombre del hábito<input name="name" required maxLength={80} placeholder="Ej. Practiqué guitarra" /></label><button className={s.actionButton}>Añadir hábito</button><p>Solo para explorar: hoy y los seis días anteriores. Los cambios se reinician al salir de esta sección o recargar.</p></form>}
-    rewardForm={<form onSubmit={event => create(event, 'reward')} className={`${s.createForm} ${s.rewardForm}`}><label>Nombre de recompensa<input name="name" required maxLength={100} placeholder="Ej. Tarde de películas" /></label><label>Cuesta (puntos)<input name="cost_points" type="number" min="10" max="999999" step="1" required placeholder="60" /></label><button className={s.actionButton}>Crear recompensa</button><p>Recompensas de ejemplo. Un canje por semana; nada se guarda al salir de esta sección o recargar.</p></form>}
-  />;
+  return <HabitsBoard demo data={data} today={today} goals={children} createHabit={create('habit')}
+    createReward={create('reward')} complete={complete} redeem={redeem} />;
 }

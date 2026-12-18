@@ -138,7 +138,7 @@ export async function removeCategory(categoryId: string) {
   return { success: true, message: 'Categoría eliminada.' };
 }
 
-export async function addBudget(_previous: { message: string; success: boolean }, form: FormData) {
+export async function addBudget(form: FormData) {
   const user = await requireUser();
   try { await saveBudget(db(), user.id, Object.fromEntries(form)); }
   catch (error) { return { message: error instanceof PlanningInputError ? error.message : 'No pudimos guardar el presupuesto.', success: false }; }

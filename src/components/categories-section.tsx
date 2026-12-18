@@ -7,6 +7,7 @@ import { CategoryInputs } from './category-fields';
 import CategoryDeleteDialog from './category-delete-dialog';
 import MovementModal from './movement-modal';
 import { WalletCreateContext } from './wallet-create-modal';
+import CategoryBudgets, { type BudgetProps } from './category-budgets';
 import CategoryInsights from './category-insights';
 import type { PrivateMovement } from '@/app/privado/movements-table';
 import s from './categories.module.css';
@@ -62,8 +63,8 @@ const groups = [
   { kind: 'income', label: 'Ingresos', arrow: '↙' },
 ];
 
-export default function CategoriesSection({ categories, creation, editCategory, removeCategory, movements, demo = false }: {
-  categories: CategoryItem[]; creation: ReactNode; editCategory: EditCategory;
+export default function CategoriesSection({ budgets, categories, creation, editCategory, removeCategory, movements, demo = false }: {
+  budgets: BudgetProps; categories: CategoryItem[]; creation: ReactNode; editCategory: EditCategory;
   removeCategory: RemoveCategory; movements: PrivateMovement[]; demo?: boolean;
 }) {
   const [editing, setEditing] = useState<CategoryItem | null>(null);
@@ -176,6 +177,7 @@ export default function CategoriesSection({ categories, creation, editCategory, 
       {editing && removing && <CategoryDeleteDialog category={editing} remove={removeCategory} onBusy={setSaving}
         onClose={() => setRemoving(false)} onRemoved={closeEditor} />}
     </section>
+    <CategoryBudgets {...budgets} categories={categories} movements={movements} demo={demo} />
     <CategoryInsights movements={movements} categories={categories} />
   </>;
 }

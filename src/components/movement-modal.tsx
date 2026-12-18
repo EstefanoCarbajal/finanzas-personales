@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import s from './movement-modal.module.css';
 
 export default function MovementModal({ open, onClose, pending = false, demo = false, heading = 'Nuevo movimiento', variant, children }: {
-  open: boolean; onClose: () => void; pending?: boolean; demo?: boolean; heading?: string; variant?: 'payment' | 'period' | 'category' | 'insights'; children: ReactNode;
+  open: boolean; onClose: () => void; pending?: boolean; demo?: boolean; heading?: string; variant?: 'payment' | 'period' | 'category' | 'insights' | 'goal'; children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
@@ -18,7 +18,7 @@ export default function MovementModal({ open, onClose, pending = false, demo = f
     const overflow = document.body.style.overflow;
     node.showModal();
     if (variant === 'insights') node.scrollTop = 0;
-    if (variant === 'category') node.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+    if (variant === 'category' || variant === 'goal') node.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
     document.body.style.overflow = 'hidden';
     return () => {
       node.close();

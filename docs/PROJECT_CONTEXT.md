@@ -1,3 +1,37 @@
+## Metas y hábitos · 17/12/2026
+
+- La barra lateral tiene una sola opción «Metas y hábitos» (`metas`) para el registro diario, las metas de ahorro y los premios. La página privada acepta también los enlaces anteriores con `seccion=habitos` y `seccion=planificacion`. Resumen lleva al bloque de ahorro. La demo reconoce las etiquetas anteriores de navegación.
+- El resumen incluye la fecha elegida, la proporción de hábitos cumplidos, los puntos de ese día, el avatar y el saldo de puntos con sus acumulados. Los últimos siete días indican actividad. Las metas comparten fila con la rutina cuando hay espacio. En pantallas estrechas se apilan y hay accesos directos a ahorro y premios.
+- Crear hábitos y premios usa diálogos con borrador. Antes del canje se muestra el costo, el saldo posterior y el uso del canje semanal. Los puntos siguen siendo virtuales e independientes del ahorro. Los aportes mantienen las transferencias entre cuentas y las acciones de servidor existentes. En demo, salir de la vista reinicia los hábitos y premios mientras las metas duran hasta recargar.
+- Validación local, demo compilada y prueba privada con identidad ficticia detalladas en STATUS. Sin cambios del esquema, publicación ni datos financieros reales.
+
+## Pagos futuros · 17/12/2026
+
+- La agenda y el calendario se ven en paralelo en escritorio y se apilan en pantallas estrechas. La cabecera y el botón «Nuevo pago» siguen el estilo de Categorías y Metas de ahorro. El calendario incluye el avatar elegido y el total del período por moneda. Cada tarjeta destaca el vencimiento y comparte el color de su categoría con las marcas del calendario.
+- Al elegir una fecha se filtra la agenda y se muestra el total del día. El resumen del calendario sigue mostrando el mes completo. Los pagos sin vencimiento conservan su grupo y subtotal, y el combinado incluye el mes completo y los pagos sin fecha. Guardar un pago con fecha o cambiar su vencimiento abre el período correspondiente según el inicio de mes configurado.
+- En demo se pueden editar y quitar tres ejemplos en memoria hasta salir de la sección. Crear, confirmar y cancelar pagos sigue disponible en el espacio privado. La vista conserva las operaciones de servidor y los cálculos monetarios existentes.
+- Se verificaron compilación, tipos, pruebas locales y flujos de demo y privados con datos ficticios en Chrome. STATUS detalla la cobertura y las pruebas pendientes.
+
+## Mis tareas · 18/12/2026
+
+El tablero aparece antes de la agenda en el orden de lectura y navegación. Compilación, comprobación de tipos y 69 pruebas locales aprobadas. Pendiente revisión visual en navegador.
+
+## Metas de ahorro · 17/12/2026
+
+- Tras trasladar los presupuestos a Categorías, Metas de ahorro sustituye a Planificación en la navegación y el título. Resumen abre la sección `metas`. Los enlaces privados con `seccion=planificacion` y el ancla `#metas` siguen funcionando. Pagos futuros conserva la agenda independiente.
+- Las tarjetas muestran el avatar elegido en un paisaje, un anillo de progreso y una barra con marcas de avance. Los iconos y colores se deducen del nombre y del estado sin guardar preferencias nuevas. Se muestran cuenta, fecha, ahorro, objetivo e importe pendiente. Al superar el objetivo se mantiene el ahorro completo con el avance visual al 100 %.
+- «Nueva meta» conserva las sugerencias y la vista previa. «Aportar» muestra el resultado de sumar el importe antes de confirmar. Cerrar manualmente conserva el borrador. Los errores conservan el importe y el identificador del aporte, que se renueva tras el éxito. En privado se conservan las acciones y la transferencia transaccional existente.
+- La demo incluye dos metas con avance inicial ilustrativo y simula el alta, cambios, baja y aportes entre cuentas en soles. Los nuevos aportes aparecen como transferencias en memoria hasta recargar. Los avances de ejemplo no añaden movimientos iniciales al historial.
+- Se verificaron compilación, tipos, pruebas locales, integración de metas y flujos en Chrome con datos ficticios. STATUS detalla alcance y pendientes. Sin migraciones ni publicación.
+
+## Presupuestos en Categorías · 17/12/2026
+
+- «Tus presupuestos» se ubica entre el catálogo y los gráficos, en demo y privado. Planificación conserva las metas. Pagos futuros mantiene su sección independiente.
+- El panel abre en el mes del contexto financiero. Su selector cambia únicamente el período de los presupuestos y respeta el día de corte. Cada tarjeta muestra el icono y el color de la categoría, el porcentaje utilizado, el disponible o exceso y el gasto frente al límite. «Gastado» abre los movimientos del cálculo cuando los hay. Los avisos distinguen el 80 %, el límite alcanzado y el exceso.
+- Los límites están expresados en PEN. El cálculo anterior incluía gastos en dólares como si fueran soles. Ahora se reutiliza la agrupación de Gastos por categoría para sumar únicamente gastos en PEN del período, en céntimos enteros. Los movimientos y límites guardados se conservan.
+- En privado se leen los límites del usuario autenticado al abrir Categorías y los pagos al abrir Pagos futuros. Se mantienen las operaciones de guardado, ajuste y eliminación por propietario. En demo se pueden crear, ajustar y borrar límites por mes en memoria hasta recargar. Se impide eliminar o cambiar de tipo una categoría con presupuesto.
+- Compilación, tipos, pruebas locales, integración específica y revisión en Chrome con datos ficticios. El alcance y los pendientes figuran en STATUS. Sin migraciones ni publicación.
+
 ## Gráficos interactivos de Categorías · 17/12/2026
 
 - Gastos e Ingresos muestran un anillo SVG y un ranking de barras con los iconos y colores del catálogo. Cada gráfico conserva sus propios selectores de mes y moneda. Se respeta el día de corte y se indica el intervalo cuando difiere del mes natural.

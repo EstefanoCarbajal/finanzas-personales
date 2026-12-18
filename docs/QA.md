@@ -136,9 +136,10 @@ La lista es un **plan de pruebas**, no un resultado aprobado. Ejecutar con ident
 | Modal | Abrir desde Resumen sin navegar; gasto con coma decimal actualiza resumen al guardar. Error conserva datos; cierre manual conserva borrador; éxito cierra y limpia descripción/importe manteniendo selecciones. Durante guardado, controles/cierre bloqueados. Escape/cierre exterior devuelven foco y liberan scroll cuando no se está guardando. |
 | Movimientos | Registrar tipos y combinar filtros; transferencia no cambia ingresos/gastos; error conserva valores, éxito limpia solo descripción/importe. CSV refleja filtros y balance de selección excluye transferencias. |
 | Cuentas/categorías | Crear cuenta con cero, duplicado con mensaje y nombre conservado, categorías por tipo y uso al registrar. Tras transferencia cambian saldos individuales y se conserva total; comprobar persistencia tras recargar. |
-| Planificación | Desde fixture limpio: presupuesto S/ 120 y pago futuro S/ 25,75 no alteran saldo hasta confirmar. Confirmar genera un solo gasto y deja S/ 94,25 de presupuesto; segundo intento no duplica. Cancelar otro pago no crea gasto. |
-| Metas | Meta S/ 500 y aporte S/ 25,50 entre cuentas distintas: avance 5%, transferencia visible e ingresos/gastos intactos. Reenvío duplicado rechazado; barra limitada al 100% al alcanzar objetivo. |
-| Hábitos | Marca suma 10 una vez por día; hoy y seis días anteriores admitidos, fuera del intervalo rechazado. Crear hábito/premio, comprobar saldo insuficiente y un canje por semana ISO; puntos e historial persisten. |
+| Categorías · Tus presupuestos | Con identidad ficticia, crear un límite de S/ 120. Revisar que el mes sea independiente de los gráficos y que un gasto en USD no reduzca el disponible en soles. Comprobar los avisos al 80 %, al alcanzar el límite y al superarlo. Revisar el detalle de Gastado. |
+| Pagos futuros | Programar S/ 25,75 en la categoría anterior sin alterar saldo. Confirmar genera un solo gasto y deja S/ 94,25 de presupuesto si no hay otros gastos en soles. Un segundo intento no duplica el gasto. Cancelar otro pago no crea gasto. |
+| Metas y hábitos · Ahorro | Comprobar una sola opción en el menú. Abrir desde Resumen y desde los enlaces anteriores de Planificación y Hábitos. Crear una meta de S/ 500. Previsualizar y confirmar un aporte de S/ 25,50 entre cuentas distintas. Comprobar 5 % visible, S/ 474,50 pendientes, transferencia única e ingresos y gastos intactos. Revisar la recarga, un objetivo inferior al ahorro, el indicador al 100 % y la conservación de la transferencia al borrar la meta. |
+| Metas y hábitos · Rutina y recompensas | Comprobar saltos a metas y premios en móvil, cierre con borrador, error por duplicado y confirmación del canje con saldo previsto. Aportar sin cambiar los puntos. Cada marca suma 10 una vez por día, hoy y seis días anteriores admitidos, fuera del intervalo rechazado. Crear hábito/premio, comprobar saldo insuficiente y un canje por semana ISO; puntos e historial persisten. |
 | Perfil y temas | Seis avatares: vista previa sin aplicar no cambia tema; aplicar persiste al navegar/recargar. Otra identidad conserva elección independiente. Comprobar espera/error, teclado, movimiento reducido y logout desde el menú. |
 | Acceso | Anónimo redirige; logout revoca acceso y volver a privado exige login. No confundir esta repetición tras rediseños con el resultado inicial aprobado. |
 
@@ -155,7 +156,7 @@ Estos escenarios constan aprobados en STATUS del 11–13/11; no se reejecutaron 
 - Seis temas aplicables y conservados al navegar, modal adopta paleta, cierre sin confirmar conserva tema anterior y recarga restaura koala. Menú revisado a 1440 × 1000, 390 × 844 y 320 × 568, sin errores de consola registrados.
 - Navegación móvil, teclado/Escape y retorno de foco; vistas de resumen/cuentas simplificadas sin desbordamiento. CSV de transferencia descargado e inspeccionado con sus filtros.
 
-La demo no prueba persistencia privada. Planificación y metas son ilustrativas; hábitos se reinicia al salir de sección y todos los datos demo al recargar. No introducir información real.
+La demo no prueba persistencia privada. Metas de ahorro permite crear, editar, eliminar y simular aportes en memoria. Hábitos se reinicia al salir de sección y todos los datos de la demo al recargar. No introducir información real.
 
 ## Pendientes externos y de producción
 

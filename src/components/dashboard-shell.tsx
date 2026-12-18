@@ -13,10 +13,9 @@ export const navigation = [
   { id: "movimientos", label: "Movimientos" },
   { id: "cuentas", label: "Cuentas" },
   { id: "categorias", label: "Categorías" },
-  { id: "planificacion", label: "Planificación" },
+  { id: "metas", label: "Metas y hábitos" },
   { id: "pagos", label: "Pagos futuros" },
   { id: "tareas", label: "Mis tareas" },
-  { id: "habitos", label: "Hábitos y recompensas" },
   { id: "configuracion", label: "Configuración" },
 ] as const;
 export type NavigationId = typeof navigation[number]["id"];
@@ -27,10 +26,9 @@ function Icon({ name }: { name: string }) {
     movimientos: <><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></>,
     cuentas: <><rect x="3" y="5" width="18" height="15" rx="3" /><path d="M3 9h18m-6 5h3M7 5V3h10" /></>,
     categorias: <><path d="m20 13-7 7a2 2 0 0 1-3 0l-7-7V4h9l8 7a1.5 1.5 0 0 1 0 2Z" /><circle cx="7.5" cy="8" r="1" /></>,
-    planificacion: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18m-14 5h3m4 0h3" /></>,
+    metas: <><path d="M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 5-5m0 0V4l3-2v3h3l-3 3Z" /></>,
     pagos: <><rect x="3" y="4" width="18" height="17" rx="3" /><path d="M7 2v4m10-4v4M3 10h18m-13 5 3 3 5-5" /></>,
     tareas: <path d="m3 6 2 2 3-4m3 2h10M3 13l2 2 3-4m3 2h10M3 20l2 2 3-4m3 2h10" />,
-    habitos: <><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z" /></>,
     configuracion: <><path d="M4 7h16M4 17h16" /><circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" /></>,
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
     plus: <path d="M12 5v14M5 12h14" />,
@@ -71,7 +69,7 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
       <div className={styles.brandRow}><a className={styles.brand} href={demo ? "/demo" : "/privado"} aria-label="Finanzas personales, inicio"><SelectedAvatar width={48} height={48} /><span>finanzas<span className={styles.brandSub}>PERSONALES</span></span></a>{mobile && <button type="button" className={styles.closeButton} aria-label="Cerrar menú" onClick={close}><Icon name="close" /></button>}</div>
       <nav className={styles.navigation} aria-label="Navegación principal">
         <p className={styles.groupLabel}>TU DÍA A DÍA</p>
-        {navigation.map(item => <div key={item.id} data-section={item.id}>{item.id === "configuracion" && <p className={styles.groupLabel}>MI CUENTA</p>}{item.id === "planificacion" && <p className={styles.groupLabel}>CONSTRUYE TU FUTURO</p>}{destination(item.id, <><span className={styles.navIcon}><Icon name={item.id} /></span><span className={styles.navCopy}><strong>{item.label}</strong></span><span className={styles.activeDot} /></>, `${styles.navItem} ${active === item.id ? styles.active : ""}`)}</div>)}
+        {navigation.map(item => <div key={item.id} data-section={item.id}>{item.id === "configuracion" && <p className={styles.groupLabel}>MI CUENTA</p>}{item.id === "metas" && <p className={styles.groupLabel}>CONSTRUYE TU FUTURO</p>}{destination(item.id, <><span className={styles.navIcon}><Icon name={item.id} /></span><span className={styles.navCopy}><strong>{item.label}</strong></span><span className={styles.activeDot} /></>, `${styles.navItem} ${active === item.id ? styles.active : ""}`)}</div>)}
       </nav>
       <div className={styles.encouragement}><span className={styles.sparkle} aria-hidden="true">✦</span><span className={styles.cardEyebrow}>A TU PROPIO RITMO</span><h2>Pequeños pasos.<br />Grandes posibilidades.</h2><p>Tu próxima meta empieza con una decisión de hoy.</p></div>
     </>;
