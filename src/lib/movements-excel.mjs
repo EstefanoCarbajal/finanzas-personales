@@ -1,4 +1,4 @@
-import ExcelJS from 'exceljs';
+import ExcelJS from 'exceljs/dist/exceljs.bare.min.js';
 
 /** Text cells are explicitly strings, never formulas; money becomes numeric only for Excel output. */
 export async function movementsExcel(movements) {
