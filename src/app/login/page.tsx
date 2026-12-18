@@ -38,7 +38,7 @@ export default function LoginPage() {
       <section className={styles.card}>
         <div className={styles.cardTopline}><span className={styles.cardEyebrow}>TU ESPACIO PERSONAL</span><span className={styles.secure}><span /> Privado</span></div>
         <h2>Tu dinero,<br /><span>tu espacio.</span></h2>
-        <p className={styles.cardLead}>Inicia sesión o crea tu cuenta.</p>
+        <p className={styles.cardLead}>Inicia sesión con tu correo y contraseña.</p>
         {!enabled && <p className={styles.demoNote}>El acceso privado está pendiente de configuración. Mientras tanto puedes explorar la demo con datos ficticios.</p>}
         <LoginForm enabled={enabled} />
         <div className={styles.divider}><span>o</span></div>

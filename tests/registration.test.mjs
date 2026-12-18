@@ -1,12 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRegistration } from '../src/lib/registration.mjs';
+import { createManagedUser } from '../src/lib/user-management.mjs';
 
-test('registro valida correo y contraseñas', () => {
-  const input = { email: '  NUEVO@example.invalid ', password: 'contraseña-segura-123', confirmPassword: 'contraseña-segura-123' };
-  assert.equal(validateRegistration(input).email, 'nuevo@example.invalid');
-  assert.throws(() => validateRegistration({ ...input, email: 'incorrecto' }), /correo/);
-  assert.throws(() => validateRegistration({ ...input, password: 'corta' }), /12/);
-  assert.throws(() => validateRegistration({ ...input, confirmPassword: 'otra' }), /coinciden/);
-  assert.throws(() => validateRegistration({ ...input, password: 'a'.repeat(129) }), /128/);
+test('un usuario sin permisos de administrador no puede dar de alta a otro', async () => {
+  const connection = {
+    async beginTransaction() {},
+    async execute(sql) {
+      assert.match(sql, /^SELECT user_id FROM user_admins/);
+      return [[]];
+    },
+    async rollback() {},
+    release() {},
+  };
+  const pool = { async getConnection() { return connection; } };
+  await assert.rejects(createManagedUser(pool, 'usuario', 'sesion', {
+    email: 'test@example.invalid', password: 'clave-ficticia', confirmPassword: 'clave-ficticia', currentPassword: 'actual'
+  }), /Solo el administrador/);
 });

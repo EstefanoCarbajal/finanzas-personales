@@ -984,3 +984,7 @@ El 04/12/2026 se verificó en Chrome que el corte del día 25 y el mes anterior 
 El 04/12/2026 se oscureció el tono principal de los temas zorro y oso. El contraste con su acento alcanza 4,90:1 y 4,67:1 respectivamente. Compilación, typecheck y 56 pruebas locales aprobados.
 
 Hidratación del período · 04/12/2026. Resumen, vista previa y calendario de pagos forman el rango con fechas civiles y separadores fijos en español. Se verificó el texto exacto del 24/11 al 23/12, meses completos y cambio de año en pruebas locales. En Chrome con la demo se comparó el rango del HTML inicial con el del componente interactivo y se abrió el editor sin errores de consola. Build, typecheck y 57/57 pruebas locales aprobados. La verificación de navegador corresponde al build de producción de la demo.
+
+## 18/12/2026 · Alta exclusiva del administrador
+
+Se retiraron el registro público de /login y su acción de servidor. Configuración → Usuarios conserva el alta con permisos de administrador y contraseña actual. Compilación local y 69 pruebas unitarias correctas, incluida la denegación a usuarios sin permisos. Sin cambios en MySQL. Pendiente comprobar publicación y flujo privado en Hostinger.
