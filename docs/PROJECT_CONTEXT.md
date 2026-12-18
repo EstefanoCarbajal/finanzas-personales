@@ -1,3 +1,7 @@
+## Acuerdo vigente · 18/12/2026
+
+Seguir la regla de publicación de AGENTS.md en cada sesión. Desarrollo y revisión en local con la base de pruebas. Solo una petición expresa del usuario para esa entrega permite actualizar producción.
+
 ## Metas y hábitos · 17/12/2026
 
 - La barra lateral tiene una sola opción «Metas y hábitos» (`metas`) para el registro diario, las metas de ahorro y los premios. La página privada acepta también los enlaces anteriores con `seccion=habitos` y `seccion=planificacion`. Resumen lleva al bloque de ahorro. La demo reconoce las etiquetas anteriores de navegación.
@@ -822,7 +826,7 @@ Aplicación personal para registrar gastos e ingresos, categorías, dashboards, 
 - Hostinger muestra Web App, subida por Git y dominio temporal. El usuario confirmó MySQL y capacidad disponible. No se ha publicado la aplicación.
 - Git desde el inicio porque desarrolla desde varios ordenadores. Repositorio: https://github.com/EstefanoCarbajal/finanzas-personales.git
 - Copia elegida: C:\Users\ofici\Documents\Proyectos_GitHub\finanzas-personales
-- main estable; mejoras en ramas. Hostinger se conectará posteriormente a main.
+- Hostinger despliega desde main. Trabajar en ramas codex/ y conservar los cambios allí hasta recibir la orden de publicar.
 - Usuario inicial privado, registro público cerrado, separación por usuario desde el modelo de datos.
 - PEN y America/Lima como valores iniciales, pendientes de personalización futura.
 - Supabase no es necesario ni una migración obligatoria.

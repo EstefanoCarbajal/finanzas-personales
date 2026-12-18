@@ -1,5 +1,14 @@
 # Instrucciones del proyecto
 
+## Regla permanente de desarrollo y publicación · 18/12/2026
+
+**Desarrollar siempre en local. Solo actualizar producción cuando el usuario lo pida expresamente para los cambios concretos de esa entrega.** Este acuerdo prevalece sobre las notas históricas del proyecto.
+
+- Crear o continuar una rama de trabajo `codex/...` que conserve estas instrucciones y los avances pendientes. Revisar y probar en localhost con datos ficticios. Antes de iniciar la aplicación, el proceso de pagos o pruebas con MySQL, comprobar que la base sea `u519053982_finanzas_test`. Nunca usar la base de producción para desarrollo ni pruebas.
+- «Desarrolla» y «muéstrame los cambios» implican trabajar y revisar en local. «Guarda los avances» significa guardar en la rama de desarrollo. Ninguna de estas instrucciones ni una aprobación del diseño o las pruebas autoriza publicar.
+- Hostinger despliega automáticamente desde `main`. Sin una instrucción como «actualiza producción» o su equivalente explícito, no integrar en `main`, hacer push a esa rama, fusionar PR hacia ella, desplegar, revertir producción ni modificar su configuración o datos. La autorización de una entrega no se extiende a la siguiente.
+- Al publicar, revisar el alcance del diff, ejecutar las pruebas pertinentes y compilar. Si hay cambios de esquema, probar la migración incremental en la base de pruebas y verificar el respaldo antes de aplicarla en producción. No reemplazar la base real. Integrar solo lo autorizado, verificar el despliegue en https://finanzas.tuclickweb.com/ e informar qué se comprobó y qué queda pendiente.
+
 ## Continuidad y alcance de esta guía
 
 Estado contrastado con el código y la documentación del repositorio el **13/11/2026**. Esta guía resume lo construido y las decisiones disponibles; no supone acceso automático a conversaciones de otros chats.
@@ -17,8 +26,7 @@ Al cerrar cada entrega, actualizar **ambos** `docs/PROJECT_CONTEXT.md` y `docs/S
 - Aplicación personal de ingresos, gastos, cuentas, categorías, resumen mensual, presupuestos, pagos futuros, metas de ahorro, hábitos y recompensas; evolución posterior a producto para otros usuarios.
 - Next.js + TypeScript + MySQL en el plan **Hostinger Business existente**, sin nuevos servicios de pago. Supabase no es necesario ni una migración obligatoria.
 - Interfaz en español, responsive, moneda inicial **PEN**, formato `es-PE` y fechas de negocio en **America/Lima**. No confundir fechas civiles de Lima con timestamps UTC de sesiones/base.
-- Acceso privado con cuenta inicial y registro público cerrado. **No se ha publicado la aplicación ni autorizado cargar datos financieros reales.** La conexión remota existente es a una base exclusiva de pruebas; no confundirla con una publicación web.
-- Antes de producción o datos reales: comprobar permisos por usuario, respaldo y restauración, recuperación de acceso, compatibilidad del entorno objetivo y HTTPS/cookies seguras. No publicar por iniciativa propia.
+- La aplicación está publicada con acceso privado y registro público cerrado. Solo el administrador puede crear usuarios. Mantener la separación de entornos y verificar permisos, respaldo, restauración, recuperación de acceso y cookies seguras.
 - Fuera del alcance inicial: conexiones bancarias, IA, SMS/WhatsApp, suscripciones cobradas a usuarios, premios comerciales, planes familiares, múltiples monedas y cálculo de intereses de tarjetas.
 
 ## Arquitectura y mapa del código
