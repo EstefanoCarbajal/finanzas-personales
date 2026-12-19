@@ -1161,3 +1161,7 @@ Presupuesto ficticio de noviembre de 2026 en la base exclusiva de pruebas con TL
 Contraste de avatares · 04/12/2026. Tras corregir el zorro, la misma prueba reveló el contraste insuficiente del oso. Se ajustaron ambos tonos oscuros. Pasaron las 56 pruebas locales con las aserciones existentes, el build y el typecheck posterior.
 
 Hidratación del período · 04/12/2026. Resumen, vista previa y calendario de pagos forman el rango con fechas civiles y separadores fijos en español. Se verificó el texto exacto del 24/11 al 23/12, meses completos y cambio de año en pruebas locales. En Chrome con la demo se comparó el rango del HTML inicial con el del componente interactivo y se abrió el editor sin errores de consola. Build, typecheck y 57/57 pruebas locales aprobados. La verificación de navegador corresponde al build de producción de la demo.
+
+## Exportación individual · 18/12/2026
+
+Se generó un SQL privado desde una lectura consistente de desarrollo. Se compararon los registros de 15 tablas con el resultado en tablas temporales de la base de pruebas, usando otro identificador. Se verificó el rechazo sin administrador y ante una segunda carga. Se ejecutó el cuerpo como bloque anónimo de MariaDB, sin crear la rutina ni probar las claves foráneas en destino. No se modificaron registros persistentes ni código de la app. Pendientes el respaldo de destino, la importación con permisos de rutinas y tablas temporales y la comprobación en el despliegue.
