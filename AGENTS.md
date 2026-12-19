@@ -9,6 +9,8 @@
 - Hostinger despliega automáticamente desde `main`. Sin una instrucción como «actualiza producción» o su equivalente explícito, no integrar en `main`, hacer push a esa rama, fusionar PR hacia ella, desplegar, revertir producción ni modificar su configuración o datos. La autorización de una entrega no se extiende a la siguiente.
 - Al publicar, revisar el alcance del diff, ejecutar las pruebas pertinentes y compilar. Si hay cambios de esquema, probar la migración incremental en la base de pruebas y verificar el respaldo antes de aplicarla en producción. No reemplazar la base real. Integrar solo lo autorizado, verificar el despliegue en https://finanzas.tuclickweb.com/ e informar qué se comprobó y qué queda pendiente.
 
+Consulta la [guía operativa del README](README.md#flujo-de-trabajo-entre-computadoras) al iniciar cada sesión. Guardar significa hacer commit local. Para continuar en otra PC, enviar la rama de desarrollo a GitHub cuando el usuario solicite sincronizarla y comprobar el commit remoto.
+
 ## Continuidad y alcance de esta guía
 
 Estado contrastado con el código y la documentación del repositorio el **13/11/2026**. Esta guía resume lo construido y las decisiones disponibles; no supone acceso automático a conversaciones de otros chats.

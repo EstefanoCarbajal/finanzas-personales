@@ -1000,3 +1000,7 @@ Solo cuentas autorizadas. /demo exige sesión como /privado. /login sin enlace a
 ## 18/12/2026 · Dependencias de Finanzas
 
 Hostinger notificó 10 avisos de mysql2, 8 de Next.js y 3 de dependencias de ExcelJS. Se fijaron mysql2 3.27.0, Next.js 16.5.3, unzipper 0.12.5, uuid 11.1.1 y glob 14.0.9. Se usa el paquete de navegador de ExcelJS para evitar cargar el lector de S3. En una copia limpia sin secretos se validaron npm ci --ignore-scripts, npm audit (0), las 69 pruebas y la compilación webpack. Quedan por confirmar el escaneo de Hostinger y el acceso autenticado. No se modificó la base de datos.
+
+## Trabajo entre computadoras
+
+La [guía del README](../README.md#flujo-de-trabajo-entre-computadoras) documenta cómo preparar otra PC, sincronizar la rama de desarrollo y publicar solo por orden expresa. Se revisaron los comandos, la rama y los enlaces. Cambio documental local sin despliegue.

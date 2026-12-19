@@ -1177,3 +1177,7 @@ Hostinger notificó 10 avisos de mysql2, 8 de Next.js y 3 de dependencias de Exc
 ## 18/12/2026 · Flujo local permanente
 
 Se documentó en AGENTS.md y PROJECT_CONTEXT.md el desarrollo local por defecto y la publicación solo por indicación expresa para cada entrega. Se revisaron rama y cambios de documentación. Sin cambios de aplicación, base de datos ni despliegue. Pendiente integrar las instrucciones en main en la próxima publicación autorizada.
+
+## Trabajo entre computadoras
+
+La [guía del README](../README.md#flujo-de-trabajo-entre-computadoras) documenta cómo preparar otra PC, sincronizar la rama de desarrollo y publicar solo por orden expresa. Se revisaron los comandos, la rama y los enlaces. Cambio documental local sin despliegue.
