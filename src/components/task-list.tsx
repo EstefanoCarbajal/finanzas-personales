@@ -8,20 +8,20 @@ import TaskBoard, { type Stage } from './task-board';
 import { stageFlags, taskViews, taskOrder } from '@/lib/task-calendar.mjs';
 import s from './task-list.module.css';
 
-export type Task = { id: string; title: string; done: boolean; in_progress?: boolean; important: boolean; due_on: string | null };
+export type Task = { id: string; title: string; category?: string | null; done: boolean; in_progress?: boolean; important: boolean; due_on: string | null };
 export type TaskChange =
-  | { type: 'create' | 'edit'; id: string; value: string; due_on: string | null }
+  | { type: 'create' | 'edit'; id: string; value: string; category: string | null; due_on: string | null }
   | { type: 'stage'; id: string; value: Stage }
   | { type: 'important'; id: string; value: boolean }
   | { type: 'delete'; id: string };
 
 export function applyTaskChange(tasks: Task[], change: TaskChange): Task[] {
   const { id } = change;
-  if (change.type === 'create') return [{ id, title: change.value, due_on: change.due_on, done: false, important: false }, ...tasks];
+  if (change.type === 'create') return [{ id, title: change.value, category: change.category, due_on: change.due_on, done: false, important: false }, ...tasks];
   if (change.type === 'delete') return tasks.filter(task => task.id !== id);
   if (change.type === 'stage') return tasks.map(task => task.id === id ? { ...task, ...stageFlags(change.value) } : task);
   return tasks.map(task => task.id !== id ? task : change.type === 'edit'
-    ? { ...task, title: change.value, due_on: change.due_on }
+    ? { ...task, title: change.value, category: change.category, due_on: change.due_on }
     : { ...task, [change.type]: change.value });
 }
 
@@ -106,10 +106,24 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
   const [celebration, setCelebration] = useState('');
   const [fromBoard, setFromBoard] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [list, optimistic] = useOptimistic(tasks, applyTaskChange);
+  const [allTasks, optimistic] = useOptimistic(tasks, applyTaskChange);
   const input = useRef<HTMLInputElement>(null);
   const request = useRef<string | null>(null);
   const checkboxes = useRef(new Map<string, HTMLButtonElement>());
+  const [category, setCategory] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const categories = Array.from(new Set(['Personales', 'Trabajo', 'Estudio',
+    ...tasks.map(task => task.category || '').filter(Boolean), ...(categoryFilter ? [categoryFilter] : [])]));
+  const list = categoryFilter === null ? allTasks : allTasks.filter(task => (task.category ?? '') === categoryFilter);
+
+  function categoryField(value: string, update: (value: string) => void, id: string) {
+    return <label className={s.category}>Categoría
+      <input list={id} placeholder="Sin categoría" maxLength={40} value={value} disabled={pending}
+        onChange={event => update(event.target.value)} />
+      <datalist id={id}>{categories.map(name => <option key={name} value={name} />)}</datalist>
+    </label>;
+  }
+
   const views = taskViews(list, today, selected);
   const scope: Task[] = selected ? views[filter] : list;
   const done = scope.filter(task => task.done).length;
@@ -174,6 +188,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
       }
       if (change.type === 'create') {
         request.current = null;
+        if (categoryFilter !== null) setCategoryFilter(change.category ?? '');
         setDraft('');
         if (change.due_on === null) {
           setFilter('Pendientes');
@@ -211,6 +226,18 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
         </svg>Ver tablero
       </button>
     </header>
+    <label className={s.category}>Filtrar por categoría
+      <select disabled={pending} value={categoryFilter ?? '\u0000'}
+        onChange={event => {
+          const next = event.target.selectedIndex === 0 ? null : event.target.value;
+          setCategoryFilter(next);
+          if (!draft) setCategory(next ?? '');
+        }}>
+        <option value={'\u0000'}>Todas las categorías</option>
+        <option value="">Sin categoría</option>
+        {categories.map(name => <option key={name}>{name}</option>)}
+      </select>
+    </label>
     <div className={s.hero}>
       <div className={s.progress}>
         <span>{selected ? (selected === today ? 'HOY · ' : '') + dateLabel(selected, { weekday: 'long', day: 'numeric', month: 'short' }) : 'PROGRESO TOTAL'}</span>
@@ -235,7 +262,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
           event.preventDefault();
           if (!draft.trim()) return;
           request.current ??= crypto.randomUUID();
-          submit({ type: 'create', id: request.current, value: draft.trim(), due_on: undated ? null : createDate });
+          submit({ type: 'create', id: request.current, value: draft.trim(), category: category.trim() || null, due_on: undated ? null : createDate });
         }}>
           <Icon name="pencil" />
           <input ref={input} aria-label="Nueva tarea" placeholder="¿Qué quieres hacer?" value={draft} maxLength={120} readOnly={pending}
@@ -262,6 +289,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
             </button>
           </div>
           <button className={s.primary} aria-label="Añadir tarea" disabled={pending || !draft.trim()}><Icon name="plus" /><span>Añadir</span></button>
+          {categoryField(category, value => { setCategory(value); request.current = null; }, 'new-task-categories')}
         </form>
         {!editing && !fromBoard && error && <p className={s.error} role="alert">{error}</p>}
         <div className={s.filters} role="group" aria-label="Filtrar tareas">
@@ -276,7 +304,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
               ref={button => { if (button) checkboxes.current.set(task.id, button); else checkboxes.current.delete(task.id); }}
               onClick={() => submit({ type: 'stage', id: task.id, value: task.done ? 'todo' : 'done' })}>
               <i>{task.done && <Icon name="check" />}</i>
-              <span className={s.copy}><b>{task.title}</b>
+              <span className={s.copy}><b>{task.title}</b>{task.category && <small>{task.category}</small>}
                 {(!selected || task.in_progress) && <small data-late={!task.done && !!task.due_on && task.due_on < today}>
                   {task.in_progress && 'En curso'}{task.in_progress && !selected && ' · '}
                   {!selected && !task.done && task.due_on && task.due_on < today && 'Atrasada · '}{!selected && when(task.due_on)}
@@ -303,11 +331,12 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
       {editing && <form className={s.editor} onSubmit={event => {
         event.preventDefault();
         if (deleting) submit({ type: 'delete', id: editing.id });
-        else if (editing.title.trim()) submit({ type: 'edit', id: editing.id, value: editing.title.trim(), due_on: editing.due_on });
+        else if (editing.title.trim()) submit({ type: 'edit', id: editing.id, value: editing.title.trim(), category: editing.category?.trim() || null, due_on: editing.due_on });
       }}>
         {deleting ? <p>{tasks.find(task => task.id === editing.id)?.title}</p> : <>
           <input aria-label="Nombre de la tarea" maxLength={120} value={editing.title} readOnly={pending}
             onChange={event => setEditing({ ...editing, title: event.target.value })} />
+          {categoryField(editing.category ?? '', category => setEditing({ ...editing, category }), 'edit-task-categories')}
           <label className={s.editDate}>Fecha de la tarea
             <input type="date" min="1000-01-01" max="9999-12-31" value={editing.due_on ?? ''} readOnly={pending}
               onChange={event => setEditing({ ...editing, due_on: event.target.value || null })} />

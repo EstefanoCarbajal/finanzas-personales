@@ -15,9 +15,9 @@ import s from './monthly-summary.module.css';
 
 import { currentSummaryMonth, formatPeriodRange, shiftMonth, summaryPeriod } from '@/lib/summary-period.mjs';
 const monthName = (value: string, showYear = true) => new Intl.DateTimeFormat('es-PE', { month: 'long', year: showYear ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`));
-type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; today: string; initialDay: number; saveDay: (day: number) => Promise<{ success: boolean; message: string }>; balance: string; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
+type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; today: string; initialDay: number; saveDay: (day: number) => Promise<{ success: boolean; message: string }>; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
 
-export default function MonthlySummary({ categories, movements, today, initialDay, saveDay, balance, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
+export default function MonthlySummary({ categories, movements, today, initialDay, saveDay, balances, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
   const [day, setDay] = useState(initialDay);
   const currentMonth = currentSummaryMonth(today, day);
   const { selectedMonth, selectMonth, sectionHref } = useFinancialPeriod();
@@ -84,8 +84,8 @@ export default function MonthlySummary({ categories, movements, today, initialDa
           </button>
         </div>
         <span role="status">{visibilityError}</span>
-        <strong className={s.heroAmount} aria-live="polite">{balanceHidden ? '••••••' : soles(balance)}</strong>
-        <p>Dinero acumulado · Sin incluir la línea de crédito</p>
+        <strong className={s.heroAmount} aria-live="polite">{balanceHidden ? '••••••' : soles(balances.PEN?.cash ?? '0.00')}</strong>
+        <p>{balanceHidden ? 'US$ ••••••' : soles(balances.USD?.cash ?? '0.00').replace('S/', 'US$')}</p>
         <button className={s.cta} onClick={onRegister} aria-haspopup="dialog"><span aria-hidden="true">＋</span> Registrar movimiento</button>
       </div>
       <div className={s.orbit} aria-hidden="true"><div className={s.orbitInner} /><span className={s.spark}>✦</span><div className={s.koala}><SelectedAvatar />{balanceHidden && <svg className={s.sunglasses} viewBox="0 0 100 100" fill="none"><path d="M24 49h52l-2 9c-.6 4-3.8 6-8 6h-7c-4 0-6.6-2-7-6h-4c-.4 4-3 6-7 6h-7c-4.2 0-7.4-2-8-6Z" fill="#172d2b" stroke="#e7f7cb" strokeWidth="1.5" strokeLinejoin="round"/><path d="m31 52 5 5m23-5 5 5" stroke="#a9d5c5" strokeWidth="1.5" strokeLinecap="round" opacity=".8"/><path d="M23 50h-4m62 0h-4" stroke="#172d2b" strokeWidth="3" strokeLinecap="round"/></svg>}</div><span className={s.orbitPlus}>＋</span></div>

@@ -15,7 +15,7 @@ test('Las tareas son privadas, se pueden reabrir y resisten el reenvío del alta
   const users = [randomUUID(), randomUUID()];
   const [a, b] = users;
   const id = randomUUID();
-  const create = { type: 'create', id, value: 'Leer 📚', due_on: null };
+  const create = { type: 'create', id, value: 'Leer 📚', category: ' Estudio ', due_on: null };
   try {
     for (const user of users) {
       await pool.execute('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)', [user, `tasks-${user}@example.invalid`, 'not-a-login-hash']);
@@ -23,7 +23,7 @@ test('Las tareas son privadas, se pueden reabrir y resisten el reenvío del alta
     await changeTask(pool, a, create);
     assert.deepEqual(await readTasks(pool, b), []);
     await changeTask(pool, a, { type: 'stage', id, value: 'doing' });
-    assert.deepEqual(await readTasks(pool, a), [{ id, title: 'Leer 📚', done: false, in_progress: true, important: false, due_on: null }]);
+    assert.deepEqual(await readTasks(pool, a), [{ id, title: 'Leer 📚', category: 'Estudio', done: false, in_progress: true, important: false, due_on: null }]);
     await assert.rejects(pool.execute('UPDATE personal_tasks SET done = 1 WHERE user_id = ? AND id = ?', [a, id]), { errno: 4025 });
     for (const [type, value] of [['edit', 'Leer dos capítulos'], ['important', true], ['stage', 'done']]) {
       const change = { type, id, value, due_on: '2028-02-29' };
@@ -32,7 +32,7 @@ test('Las tareas son privadas, se pueden reabrir y resisten el reenvío del alta
     }
     await assert.rejects(changeTask(pool, b, { type: 'delete', id }), TaskError);
     await changeTask(pool, a, create);
-    assert.deepEqual(await readTasks(pool, a), [{ id, title: 'Leer dos capítulos', done: true, in_progress: false, important: true, due_on: '2028-02-29' }]);
+    assert.deepEqual(await readTasks(pool, a), [{ id, title: 'Leer dos capítulos', category: null, done: true, in_progress: false, important: true, due_on: '2028-02-29' }]);
     await changeTask(pool, b, { ...create, due_on: '2027-01-01' });
     assert.equal((await readTasks(pool, b))[0].due_on, '2027-01-01');
     await changeTask(pool, b, { ...create, type: 'edit' });
@@ -40,7 +40,7 @@ test('Las tareas son privadas, se pueden reabrir y resisten el reenvío del alta
     assert.equal((await readTasks(pool, a))[0].done, false);
     await changeTask(pool, a, { type: 'delete', id });
     assert.deepEqual(await readTasks(pool, a), []);
-    assert.deepEqual(await readTasks(pool, b), [{ id, title: 'Leer 📚', done: false, in_progress: false, important: false, due_on: null }]);
+    assert.deepEqual(await readTasks(pool, b), [{ id, title: 'Leer 📚', category: 'Estudio', done: false, in_progress: false, important: false, due_on: null }]);
   } finally {
     try {
       await pool.execute('DELETE FROM users WHERE id IN (?, ?)', users);

@@ -1,148 +1,208 @@
-.workspace{display:grid;gap:24px;--forest:#143e34;--lime:#dcf899}
-.workspace svg{width:22px;height:22px;flex-shrink:0}
-.workspace h2,.workspace h3{margin:0;color:var(--forest)}
-.hero{position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden;min-height:192px;padding:22px 36px;border:1px solid #254e3b;border-radius:26px;background:radial-gradient(ellipse at 100% 0,#3d664b 0,transparent 65%),var(--forest);color:#f5f9ed}
-.heroCopy{position:relative;z-index:1;min-width:0}
-.hero h2{color:#dbe8d5;font:700 14px/1.5 var(--font-body);letter-spacing:0}
-.total{display:block;margin-top:8px;color:#f7fcec;font-size:clamp(34px,3.8vw,52px);font-weight:850;line-height:1.2;letter-spacing:-1.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.walletArt{position:relative;flex:0 0 210px;height:156px;margin-right:16px}
-.orbit{position:absolute;inset:-18px 0;border:1px solid #dcf89918;border-radius:50%;transform:rotate(-20deg)}
-.orbit::after{position:absolute;content:"";inset:14px -25px;border:1px solid #dcf89912;border-radius:50%}
-.backCard{position:absolute;inset:10px 25px 36px 20px;padding:17px;border:1px solid #e4f7c6;border-radius:17px;background:#dff1bd;transform:rotate(-13deg)}
-.backCard>i{display:block;width:30px;height:21px;border:1px solid #849e68;border-radius:5px;background:#bacf91}
-.frontCard{position:absolute;inset:43px 0 5px 32px;display:flex;align-items:center;gap:16px;padding:20px;border:1px solid #ffffff70;border-radius:19px;background:#fbf9e8;box-shadow:0 15px 35px #092c252e;transform:rotate(8deg)}
-.frontCard svg{width:36px;height:36px;flex-shrink:0;border-radius:11px}
-.cardLines{display:grid;gap:8px;flex:1}
-.cardLines>i{display:block;width:100%;height:5px;border-radius:9px;background:#bdd49b}
-.cardLines>i:last-child{width:60%;background:#dce7c9}
-.artSpark{position:absolute;top:-6px;right:5px;color:var(--lime);font-size:28px}
-.artDot{position:absolute;bottom:4px;left:4px;width:7px;height:7px;border-radius:50%;background:#bbd899}
-.sectionHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
-.sectionHeading h2{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;letter-spacing:-.6px}
-.count{display:grid;place-items:center;min-width:25px;height:25px;padding-inline:7px;border:1px solid #dfe8d6;border-radius:9px;background:#edf3e4;color:#52703d;font:800 11px var(--font-body);letter-spacing:0}
-.accountGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
-.accountCard{display:flex;align-items:center;gap:18px;min-width:0;min-height:132px;padding:24px;border:1px solid #e1e8da;border-radius:22px;background:#fff;transition:border-color .2s,transform .2s}
-.accountCard:hover{border-color:#adc896;transform:translateY(-2px)}
-.accountIcon{display:grid;place-items:center;flex:0 0 46px;height:46px;border:1px solid #dce9c8;border-radius:15px;background:#edf4e2;color:#52713e}
-.accountCopy{min-width:0;flex:1}
-.accountCard h3{font:700 14px/1.4 var(--font-body);color:#61735e;overflow-wrap:anywhere}
-.accountBalance{display:block;margin-top:6px;color:#234838;font-size:clamp(23px,2.2vw,30px);font-weight:850;line-height:1.25;letter-spacing:-.8px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.negative{color:var(--theme-expense)}
-.composer{margin-top:14px;overflow:hidden;border:1px dashed #ccd9be;border-radius:16px;background:#fafcf6}
-.composer>summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:11px 18px;list-style:none;cursor:pointer}
-.composer>summary::-webkit-details-marker{display:none}
-.composer>summary:hover{background:#eff5e5}
-.addIcon{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#e7efdb;color:#58763d}
-.addIcon svg{width:18px;height:18px}
-.composer summary strong{color:#34563e;font-size:13px;font-weight:800}
-.chevron{margin-left:auto;color:#688053;font-size:22px;transition:transform .2s}
-.composer[open]{border-style:solid;background:#fff}
-.composer[open] .chevron{transform:rotate(180deg)}
-.composerBody{padding:4px 18px 14px}
-.categories{padding:24px;border:1px solid #e0e7d9;border-radius:24px;background:#fff}
-.categoryGroups{display:grid;grid-template-columns:1.35fr 1fr;gap:20px}
-.categoryGroup{min-width:0;padding:18px;border:1px solid var(--theme-expenseEdge);border-radius:17px;background:var(--theme-expenseBg)}
-.categoryGroup h3{display:flex;align-items:center;gap:8px;font:800 12px var(--font-body);color:var(--theme-expense)}
-.categoryGroup h3 svg{width:16px;height:16px}
-.categoryGroup h3>span{margin-left:auto;font-size:11px;font-weight:650;color:#897b68}
-.incomeGroup{border-color:#e2e9d8;background:#f6f9f0}
-.incomeGroup h3{color:#4f7045}
-.incomeGroup h3>span{color:#718366}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-.chips li{max-width:100%;padding:7px 11px;border:1px solid #e9e3d8;border-radius:9px;background:#fff;color:#6d6353;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.incomeGroup .chips li{border-color:#dfe6d6;color:#557047}
-.categories .composer{margin-top:18px}
-.emptyCategory{margin:14px 0 0;color:#74806e;font-size:12px}
-.empty{padding:28px 22px;border:1px solid #e0e8d7;border-radius:22px;background:#fff;text-align:center}
-.empty>svg{width:35px;height:35px;margin-bottom:12px;color:#709252}
-.empty h3{font-size:17px}
-.formFields{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;min-width:0;margin:0;padding:0;border:0}
-.formFields label{flex:1 1 180px;min-width:0;color:#536b53;font-size:12px;font-weight:750}
-.formFields input,.formFields select{width:100%;min-height:46px;margin-top:7px;padding:11px 13px;border:1px solid #d8e3cf;border-radius:11px;background:#fff;color:#284a36;font-size:15px;line-height:1.4}
-.formFields label:has(select){flex:0 1 130px}
-.submit{display:flex;align-items:center;justify-content:center;gap:14px;min-height:46px;padding:11px 19px;border:1px solid #193f30;border-radius:12px;background:#1d4936;color:#f4faeb;font-size:12px;font-weight:800;white-space:nowrap}
-.submit:hover{background:#2e5b43;filter:none}
-.submit:disabled{opacity:.6}
-.submit>span{font-size:18px}
-.feedback{margin:0;color:#6f7e6a;font-size:11px;line-height:1.65}
-.feedback:not(:empty){margin-top:8px}
-.success{color:#3d6c36}.error{color:#a34432}
-.workspace :is(button,input,select,summary):focus-visible{outline:3px solid #66883f;outline-offset:4px}
-@media(min-width:901px) and (max-width:1150px){.hero{padding:24px 28px}.walletArt{flex-basis:180px;margin-right:0;transform:scale(.88)}.accountGrid{gap:12px}.accountCard{padding:20px;gap:14px}.accountBalance{font-size:25px}.categoryGroups{gap:12px}.categoryGroup{padding:15px}}
-@media(max-width:700px){.hero{padding:24px 26px}.walletArt{flex-basis:175px;margin-right:0;transform:scale(.85)}.accountGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.accountCard{padding:20px;gap:12px}.accountIcon{flex-basis:40px;height:40px;border-radius:13px}.accountBalance{font-size:24px}.categoryGroups{grid-template-columns:1fr}.categories{padding:22px}}
-@media(max-width:480px){.workspace{gap:22px}.hero{min-height:142px;padding:24px;border-radius:22px}.walletArt{display:none}.hero h2{font-size:13px}.total{font-size:39px}.sectionHeading h2{font-size:20px}.accountGrid{grid-template-columns:1fr;gap:12px}.accountCard{min-height:106px;padding:21px;gap:18px}.accountIcon{flex-basis:44px;height:44px;border-radius:14px}.accountBalance{font-size:28px}.composer>summary{padding:11px 15px;gap:10px}.composerBody{padding:4px 15px 14px}.categories{padding:21px 18px;border-radius:22px}.categoryGroups{gap:12px}.categoryGroup{padding:16px}.formFields{gap:14px}.formFields label,.formFields label:has(select){flex:1 1 100%}.formFields input,.formFields select{font-size:16px}.submit{width:100%}}
-@media(max-width:350px){.accountCard{padding:20px 16px;gap:12px}.accountBalance{font-size:25px}.total{font-size:34px}.count{min-width:23px}.sectionHeading h2{font-size:19px}}
-@media(prefers-reduced-motion:reduce){.workspace *{transition:none!important}}
-
-/* Avatar palette. Income/expense groups and negative amounts stay semantic. */
-.workspace{--forest:var(--theme-deep);--lime:var(--theme-accent)}
-.hero{background:radial-gradient(ellipse at 100% 0,var(--theme-glow),transparent 65%),var(--theme-deep);border-color:var(--theme-glow)}
-.hero h2{color:var(--theme-ondark)}
-.backCard,.cardLines>i{background:var(--theme-accent);border-color:var(--theme-shade)}
-.count,.accountIcon,.addIcon{background:var(--theme-soft);border-color:var(--theme-line);color:var(--theme-strong)}
-.accountCard,.categories,.composer{border-color:var(--theme-line)}
-.accountCard:hover{border-color:var(--theme-shade)}
-.accountBalance:not(.negative),.composer summary strong{color:var(--theme-ink)}
-.accountCard h3,.chevron{color:var(--theme-muted)}
-.composer>summary:hover{background:var(--theme-soft)}
-.composer{background:var(--theme-surface)}
-.submit{background:var(--theme-deep);border-color:var(--theme-deep);color:#fff}
-.submit:hover{background:var(--theme-glow)}
-
-/* Dark palette, without changing component geometry. */
-:global([data-avatar-theme="tiger"]) :is(.categories,.composer[open],.empty) { background:var(--theme-raised); border-color:var(--theme-line); }
-:global([data-avatar-theme="tiger"]) .workspace h2 { color:var(--theme-ink); }
-:global([data-avatar-theme="tiger"]) .hero h2 { color:var(--theme-ondark); }
-:global([data-avatar-theme="tiger"]) :is(.categoryGroup,.incomeGroup) { background:var(--theme-soft); border-color:var(--theme-line); }
-:global([data-avatar-theme="tiger"]) :is(.chips li,.incomeGroup .chips li) { background:var(--theme-raised); border-color:var(--theme-line); color:var(--theme-ink); }
-:global([data-avatar-theme="tiger"]) .categoryGroup h3 { color:var(--theme-expense); }
-:global([data-avatar-theme="tiger"]) .incomeGroup h3 { color:var(--theme-income); }
-:global([data-avatar-theme="tiger"]) :is(.categoryGroup h3>span,.emptyCategory,.formFields label,.feedback) { color:var(--theme-muted); }
-:global([data-avatar-theme="tiger"]) .formFields :is(input,select) { background:var(--theme-soft); color:var(--theme-ink); }
-:global([data-avatar-theme="tiger"]) .negative,.error { color:var(--theme-error); }
-:global([data-avatar-theme="tiger"]) .success { color:var(--theme-income); }
-:global([data-avatar-theme="tiger"]) .submit { background:var(--theme-accent); color:var(--theme-deep); border-color:var(--theme-shade); }
-:global([data-avatar-theme="tiger"]) .submit:hover { background:var(--theme-accent); }
-:global([data-avatar-theme="tiger"]) .frontCard { background:var(--theme-soft); border-color:var(--theme-line); }
-
-.categoryGroup:not(.incomeGroup) .chips li { color:var(--theme-expense); border-color:var(--theme-expenseEdge); }
-
-/* Wallet cards: the decoration is deliberately abstract, not a real card number. */
-.accountGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
-.accountCard,:global([data-avatar-theme="tiger"]) .accountCard{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;min-height:220px;padding:21px 23px;overflow:hidden;border:1px solid #ffffff32;border-radius:23px;background:var(--bank-fill);box-shadow:0 12px 25px #142d261c,inset 0 1px #ffffff24;color:#fff;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
-.accountCard:hover{transform:translateY(-5px) rotate(-.35deg);border-color:#ffffff70;box-shadow:0 20px 32px #142d2630,inset 0 1px #ffffff40}
-.accountCard.dragging{transform:translate3d(var(--drag-x,0px),var(--drag-y,0px),0) scale(1.025) rotate(1deg);z-index:3;box-shadow:0 24px 42px #142d2645;cursor:grabbing;pointer-events:none;transition:box-shadow .2s;animation:none!important}
-.cardTop,.cardBottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bankName{min-width:0;color:white;font:900 clamp(17px,2vw,22px)/1.05 var(--font-body);letter-spacing:-.04em;overflow-wrap:anywhere}
-.cardControls{display:flex;gap:6px;align-items:center;flex-shrink:0}
-.cardControls button:focus-visible{outline:2px solid white;outline-offset:2px}
-.cardControls .brandMark,.cardControls [popoverTarget]{min-width:38px;min-height:38px;background:#14202d66}
-.cardControls .brandMarkSelected{background:white;border-color:white;color:var(--bank-base);box-shadow:0 2px 6px #0002}
-@media(max-width:600px){.cardControls .brandMark,.cardControls [popoverTarget]{min-width:44px;min-height:44px}}
-.reordering .cardBottom{padding-right:48px}
-.brandMark{position:relative;display:grid;place-items:center;width:30px;height:30px;padding:0;border:1px solid #ffffff65;border-radius:10px;background:#ffffff14;color:#fff;font:800 17px/1 var(--font-body);cursor:pointer;transition:transform .25s,background .25s,border-color .25s,box-shadow .25s}
-.brandMark:hover{transform:scale(1.08) rotate(-4deg);background:#ffffff26}
-.brandMark svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.brandMark:disabled{opacity:.65;cursor:progress}
-.cardBottom{align-items:flex-end;margin-top:auto}
-.accountCard h3,.accountCard .accountCopy h3{color:#fff;font:800 16px/1.25 var(--font-body);overflow-wrap:anywhere}
-.balanceLabel{display:block;margin-top:11px;color:#ffffffb8;font-size:9px;font-weight:800;letter-spacing:.12em}
-.accountCard .accountBalance,.accountCard .accountBalance:not(.negative){margin-top:3px;color:#fff;font-size:clamp(22px,2vw,28px);line-height:1.15;letter-spacing:-.7px}
-.accountCard .accountBalance.negative{color:#ffe0dc}
-.workspace .accountCard:focus-visible{outline:3px solid var(--theme-strong);outline-offset:4px}
-.orderNote{margin:10px 2px 0;color:var(--theme-muted);font-size:11px}
-.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:700px){.accountGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}}
-@media(max-width:480px){.accountGrid{grid-template-columns:1fr}.accountCard{min-height:210px;padding:20px 22px}.accountCard .accountBalance{font-size:27px}}
-@media(prefers-reduced-motion:reduce){.accountCard,.brandMark{transition:none}.accountCard:hover{transform:none}.accountCard.dragging{transform:translate3d(var(--drag-x,0px),var(--drag-y,0px),0)}}
-
-/* Creation occupies a card in the same grid and expands in place. */
-.accountGrid{position:relative;align-items:start}
-.accountCard{cursor:pointer;user-select:none;touch-action:pan-y}
-.accountCard.reordering{cursor:grab;touch-action:none}
-.accountCard[aria-disabled=true]{cursor:progress}
-.moveHint{position:absolute;right:22px;bottom:20px;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff80;border-radius:15px;background:var(--theme-accent);color:var(--theme-deep);box-shadow:0 6px 18px #0003,0 0 0 5px #ffffff18;pointer-events:none}
-.moveHint svg{width:25px;height:25px}
-@media(prefers-reduced-motion:no-preference){.accountCard.reordering:not(.dragging){animation:reorderWiggle 1.4s ease-in-out infinite}.accountCard.reordering:nth-child(even):not(.dragging){animation-delay:-.7s}.moveHint{animation:handGesture 1.4s ease-in-out infinite}@keyframes reorderWiggle{0%,100%{transform:rotate(-.7deg)}50%{transform:rotate(.7deg) translateY(-3px)}}@keyframes handGesture{0%,100%{transform:translateX(-3px) rotate(-10deg)}50%{transform:translateX(3px) rotate(10deg)}}}
-.newAccountForm{padding:0}.newAccountForm .formFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.newAccountForm .formFields label:first-child,.newAccountForm .formFields label:nth-child(4),.newAccountForm .submit{grid-column:1/-1}.newAccountForm .formFields label{color:var(--theme-ink)}.newAccountForm .formFields :is(input,select){border-color:var(--theme-line);background:var(--theme-surface);color:var(--theme-ink)}.newAccountForm .submit{margin-top:5px;background:var(--theme-accent);border-color:var(--theme-shade);color:var(--theme-deep);box-shadow:0 4px 0 var(--theme-shade);font-size:14px}.newAccountForm .feedback{color:var(--theme-muted)}.newAccountForm .error{color:var(--theme-error,var(--theme-expense))}
-@media(max-width:360px){.newAccountForm .formFields{gap:12px}}
+.workspace { min-width: 0; }
+.workspace :is(button, input, select, summary, [data-account-card]):focus-visible {
+  outline: 3px solid var(--theme-strong);
+  outline-offset: 3px;
+}
+.accountGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(255px, calc((100% - 28px) / 3))), 1fr));
+  gap: 14px;
+  position: relative;
+}
+@container (max-width: 390px) {
+  .accountGrid .accountCard { padding: 14px; gap: 9px; }
+}
+.accountCard {
+  --surface: var(--theme-raised, #fff);
+  --tone: var(--bank-edge);
+  --tint: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  --edge: color-mix(in srgb, var(--tone) 21%, var(--surface));
+  --secondary: color-mix(in srgb, var(--theme-muted) 72%, var(--theme-ink));
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'art name actions' 'art balance balance';
+  align-items: center;
+  gap: 10px 14px;
+  padding: 17px 18px;
+  min-width: 0;
+  background: linear-gradient(108deg, var(--tint), color-mix(in srgb, var(--tint) 25%, var(--surface)));
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--edge) 72%, transparent);
+  color: var(--theme-ink);
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+}
+.accountCard[data-bank=""] { --tone: #32966e; }
+:global([data-avatar-theme=tiger]) .accountCard {
+  --tint: color-mix(in srgb, var(--tone) 38%, var(--surface));
+  --edge: color-mix(in srgb, var(--tone) 30%, var(--theme-line));
+}
+.accountCard[data-selected=false]:not(.reordering) {
+  --edge: var(--theme-line);
+  border-style: dashed;
+  background: var(--surface);
+  box-shadow: none;
+}
+.art {
+  grid-area: art;
+  position: relative;
+  isolation: isolate;
+  width: 104px;
+  aspect-ratio: 1.2;
+  color: var(--tone);
+  pointer-events: none;
+}
+.art::before {
+  content: '';
+  position: absolute;
+  inset: 0 9%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+.art::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 14% 3%;
+  height: 9%;
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  border-radius: 50%;
+}
+.art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plastic {
+  position: absolute;
+  isolation: isolate;
+  overflow: hidden;
+  width: 70%;
+  top: 22%;
+  left: 12%;
+  aspect-ratio: 88 / 58;
+  border-radius: 13% / 20%;
+  transform: rotate(-11deg);
+  background: var(--bank-fill);
+  box-shadow: 0 3px 0 var(--bank-base), 0 6px 7px #192b4524, inset 0 2px 0 #ffffff40;
+}
+.plastic svg { width: 100%; height: 100%; }
+.accountCopy { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.accountCopy h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin: 0;
+  font: 900 18px/1.25 var(--font-body);
+  letter-spacing: -.3px;
+}
+.accountCopy > span { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--secondary); }
+.figures { grid-area: balance; align-self: start; min-width: 0; padding-right: 38px; overflow-wrap: anywhere; }
+.accountBalance { display: block; font-size: 28px; font-weight: 900; line-height: 1.2; letter-spacing: -.04em; }
+.reserved { display: block; margin-top: 5px; font-size: 13px; font-weight: 700; color: var(--secondary); }
+.negative { color: var(--theme-expense); }
+.chevron, .moveHint {
+  grid-area: balance;
+  place-self: start end;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  color: var(--theme-strong);
+  background: var(--surface);
+  box-shadow: 0 1px 3px #173c3214;
+}
+.chevron { padding: 6px; stroke: currentColor; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.moveHint svg { width: 21px; height: 21px; }
+.cardControls, .stepButtons { grid-area: actions; display: flex; margin: -3px -12px -4px -8px; align-self: start; }
+.brandMark, .stepButtons button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--theme-strong);
+  font-size: 20px;
+  font-weight: 850;
+  border-radius: 12px;
+}
+.stepButtons { gap: 4px; margin-right: -5px; }
+.stepButtons button { border: 1px solid var(--theme-line); background: var(--surface); }
+.stepButtons button:disabled { opacity: .4; }
+.brandMark svg { width: 28px; height: 28px; padding: 5px; border: 1px solid var(--theme-muted); border-radius: 9px; background: var(--surface); stroke: var(--theme-strong); stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; }
+.brandMark[aria-pressed=true] svg { background: var(--theme-strong); border-color: transparent; stroke: var(--surface); box-shadow: 0 2px 0 var(--theme-line); }
+.accountCard.reordering { cursor: grab; touch-action: none; border-style: dashed; border-color: var(--theme-strong); }
+.accountCard.reordering:not(:has(.moveHint)) { touch-action: pan-y; cursor: default; border: 1px solid var(--edge); }
+.accountCard.dragging { transform: translate3d(var(--drag-x, 0), var(--drag-y, 0), 0); z-index: 3; cursor: grabbing; box-shadow: 0 8px 26px #0002; }
+.accountCard[aria-disabled=true] { cursor: progress; }
+.orderNote { overflow-wrap: anywhere; margin: 10px 0 0; color: var(--theme-muted); font-size: 13px; }
+.orderNote:empty { margin: 0; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) {
+  .accountCard:not(.reordering):hover { border-color: var(--theme-shade); }
+  .accountCard:hover .chevron, .accountCard:focus-visible .chevron { background: var(--theme-accent); color: var(--theme-deep); }
+  .brandMark:hover svg { outline: 3px solid var(--theme-line); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accountCard.reordering:not(.dragging) .moveHint { animation: handGesture 1.4s ease-in-out infinite; }
+  @keyframes handGesture { 50% { transform: translateY(-3px) rotate(12deg); } }
+}
+@container (max-width: 365px) {
+  .art { grid-row: 1; width: 62px; }
+  .accountCopy h3 { font-size: 16px; }
+  .figures { grid-column: 1 / -1; }
+  .accountBalance { font-size: 24px; }
+}
+@container (max-width: 280px) {
+  .art { width: 48px; }
+  .accountCopy h3 { font-size: 15px; }
+  .accountCopy > span, .reserved { font-size: 12px; }
+  .accountBalance { font-size: 21px; }
+}
+.formFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.formFields label { min-width: 0; color: var(--theme-ink); font-size: 13px; font-weight: 750; }
+.formFields label:first-child, .formFields label:nth-child(4), .submit { grid-column: 1 / -1; }
+.formFields :is(input, select) {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 7px;
+  padding: 11px 13px;
+  border: 1px solid var(--theme-line);
+  border-radius: 12px;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  font-size: 16px;
+}
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 46px;
+  margin-top: 5px;
+  border: 1px solid var(--theme-shade);
+  border-radius: 13px;
+  background: var(--theme-accent);
+  box-shadow: 0 4px 0 var(--theme-shade);
+  color: var(--theme-deep);
+  font-size: 14px;
+  font-weight: 850;
+}
+.submit > span { font-size: 18px; }
+.feedback { margin: 8px 0 0; color: var(--theme-muted); font-size: 12px; }
+.success { color: var(--theme-income, var(--theme-strong)); }
+.error { color: var(--theme-error, var(--theme-expense)); }
+@media (max-width: 480px) { .formFields { grid-template-columns: minmax(0, 1fr); gap: 12px; } }

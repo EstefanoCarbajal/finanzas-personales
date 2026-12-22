@@ -1,9 +1,11 @@
 'use client';
 import { useWalletHistory } from './use-wallet-history';
 import { createContext, useContext, useLayoutEffect, useEffect, useId, useRef, useState, useTransition, type ReactNode } from 'react';
-import { soles, toCents } from '@/lib/money.mjs';
+import { toCents } from '@/lib/money.mjs';
 import CreditCardActions, { type UpdateCreditCard, type DeleteCreditCard } from './credit-card-actions';
 import s from './credit-cards.module.css';
+import w from './wallet.module.css';
+import { walletMoney as money } from './wallet-money';
 import CatalogCardFace from './catalog-card-face';
 import { catalogCardName } from '@/lib/card-catalog.mjs';
 import CardCatalogPicker from './card-catalog-picker';
@@ -32,7 +34,7 @@ export function CreditCardView({ cards, children }: { cards: ReactNode; children
     }
   }, [opened]);
   return <CreditNavigation.Provider value={{ opened, setOpened }}>
-    <div ref={root}>{opened ? cards : children}</div>
+    <div ref={root} className={s.root}>{opened ? cards : children}</div>
   </CreditNavigation.Provider>;
 }
 
@@ -40,7 +42,6 @@ export type CreditCard = { id: string; name: string; bank_code?: string | null; 
 type Result = { success: boolean; message: string };
 type Action = (form: FormData) => Promise<Result>;
 type Account = { id: string; name: string; currency?: string };
-const money = (value: string, currency?: string) => currency === 'USD' ? `$ ${value}` : soles(value);
 
 function PayCard({ card, accounts, today, pay, disabled, onBusy }: { card: CreditCard; accounts: Account[]; today: string; pay: Action; disabled: boolean; onBusy: (busy: boolean) => void }) {
   const [pending, start] = useTransition();
@@ -52,7 +53,7 @@ function PayCard({ card, accounts, today, pay, disabled, onBusy }: { card: Credi
     setFeedback({ success: false, message: '' });
     onBusy(true);
     start(async () => { try { const result = await pay(data); setFeedback(result); if (result.success) { setRequestId(crypto.randomUUID()); form.reset(); } } catch { setFeedback({ success: false, message: 'No pudimos registrar el pago. Inténtalo de nuevo.' }); } finally { onBusy(false); } });
-  }}><fieldset disabled={pending || disabled}><label>Desde tu cuenta<select name="account_id" required>{accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label><div className={s.pair}><label>Importe · S/<input name="amount" inputMode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required placeholder={card.debt} onChange={event => { event.target.value = event.target.value.replace(',', '.'); }} /></label><label>Fecha<input name="occurred_on" type="date" min="1900-01-01" max={today} defaultValue={today} required /></label></div><button className={s.primary} disabled={pending || !accounts.length || toCents(card.debt) === BigInt(0)}>{pending ? 'Guardando…' : 'Registrar pago'}</button></fieldset><p className={s.note}>Reduce la deuda. No se registra como otro gasto.</p><p className={feedback.success ? s.success : s.error} role="status">{feedback.message}</p></form>;
+  }}><fieldset disabled={pending || disabled}><label>Desde tu cuenta<select name="account_id" required>{accounts.map(account => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label><div className={s.pair}><label>Importe · {card.currency === 'USD' ? 'US$' : 'S/'}<input name="amount" inputMode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" required placeholder={card.debt} onChange={event => { event.target.value = event.target.value.replace(',', '.'); }} /></label><label>Fecha<input name="occurred_on" type="date" min="1900-01-01" max={today} defaultValue={today} required /></label></div><button className={s.primary} disabled={pending || !accounts.length || toCents(card.debt) === BigInt(0)}>{pending ? 'Guardando…' : 'Registrar pago'}</button></fieldset><p className={s.note}>Reduce la deuda. No se registra como otro gasto.</p><p className={feedback.success ? s.success : s.error} role="status">{feedback.message}</p></form>;
 }
 
 
@@ -96,14 +97,21 @@ export default function CreditCards({ cards, accounts, today, create, pay, updat
     </section>
     <MovementsTable demo={demo} readOnly movements={accountMovements(movements, card.id)} accountContext={card.id} />
   </div>;
-  return <section className={s.workspace} data-credit-workspace aria-labelledby={id}>
-    <div className={s.heading}><div><span className={s.creditIcon} aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3 10h18m-13 5h3" /></svg></span><h2 id={id}>Tarjetas de crédito <span>{visibleCards.length}</span></h2></div><span className={s.creditTag}>Tu línea</span></div>
+  return <section className={`${w.credit} ${s.workspace}`} data-credit-workspace aria-labelledby={id}>
+    <header className={w.groupHeading}>
+      <h2 id={id}>Tarjetas de crédito <span>{visibleCards.length}</span></h2>
+      <button type="button" className={w.newCard} aria-label="Nueva tarjeta" ref={createTrigger} aria-haspopup="dialog" disabled={creating || mutating}
+        onClick={() => { setFeedback({ success: false, message: '' }); setFormOpen(true); }}>
+        <span aria-hidden="true">+</span> <span>Nueva<span className={w.cardLabel}> tarjeta</span></span>
+      </button>
+    </header>
+    {!visibleCards.length && <p className={w.empty}>Sin tarjetas{currency && ` en ${currency}`}</p>}
     <div ref={grid} className={s.grid}>{visibleCards.map(card => <article className={s.card} key={card.id} aria-label={card.name} onClick={event => {
-      if (!creating && !mutating && event.target instanceof Element && !event.target.closest('button, details, form, [role="menu"]')) setOpened(card.id);
+      if (!creating && !mutating && event.target instanceof Element && !event.target.closest('button, details, form, [data-card-actions]')) setOpened(card.id);
     }}>
       <div className={s.cardArt}>
         <CatalogCardFace bank={card.bank_code} network={card.credit_network} model={card.credit_model} name={card.name} lastFour={card.last_four} />
-        <button type="button" className={s.openCard} data-account-card={card.id} aria-label={`Ver movimientos de ${card.name}`} disabled={creating || mutating} onClick={() => setOpened(card.id)}>Ver movimientos</button>
+        <button type="button" className={s.openCard} data-account-card={card.id} aria-label={`Ver movimientos de ${card.name}`} disabled={creating || mutating} onClick={() => setOpened(card.id)}><span>Ver movimientos</span></button>
       </div>
       <div className={s.cardBody}>
         <div className={s.balanceRow}>
@@ -114,10 +122,11 @@ export default function CreditCards({ cards, accounts, today, create, pay, updat
         {card.credit_model && card.name !== catalogCardName(card.bank_code, card.credit_network, card.credit_model, card.last_four) && <h3 className={s.alias}>{card.name}</h3>}
         <div className={s.figures}><div><span>Deuda actual</span><strong>{money(card.debt, card.currency)}</strong></div><div><span>Línea total</span><strong>{money(card.credit_limit, card.currency)}</strong></div></div>
         <progress aria-label={`Crédito utilizado de ${card.name}`} value={Number(toCents(card.debt) * BigInt(10000) / toCents(card.credit_limit)) / 100} max={100} />
-        <details className={s.payment}><summary>Registrar pago <span aria-hidden="true">↗</span></summary><PayCard onBusy={setMutating} disabled={creating || mutating} card={card} accounts={visibleAccounts} today={today} pay={pay} /></details>
+        <details className={s.payment}><summary>Registrar pago <span aria-hidden="true" /></summary><PayCard onBusy={setMutating} disabled={creating || mutating} card={card} accounts={visibleAccounts} today={today} pay={pay} /></details>
       </div>
     </article>)}
-    <div className={s.newCard}><button type="button" className={s.newCardTrigger} ref={createTrigger} disabled={creating || mutating} onClick={() => { setFeedback({ success: false, message: '' }); setFormOpen(true); }}><span className={s.addArt} aria-hidden="true">＋</span><strong>Nueva tarjeta</strong></button><p className={feedback.success ? s.success : s.error} role="status">{!formOpen && feedback.message}</p></div></div>
+    </div>
+    <p className={feedback.success ? s.success : s.error} role="status">{!formOpen && feedback.message}</p>
     <WalletCreateModal open={formOpen} onClose={() => setFormOpen(false)} pending={creating} kind="credit">
       <form className={s.form} onSubmit={event => {
         event.preventDefault();

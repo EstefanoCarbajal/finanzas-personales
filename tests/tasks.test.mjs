@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { taskTitle, changeTask, TaskError } from '../src/lib/tasks.mjs';
+import { taskTitle, taskCategory, changeTask, TaskError } from '../src/lib/tasks.mjs';
 import { calendarDays, taskViews, taskOrder, validTaskDate, stageFlags, stageOf } from '../src/lib/task-calendar.mjs';
 
 test('Las tareas conservan acentos y espacios internos y tienen un máximo de 120 caracteres', () => {
@@ -53,4 +53,11 @@ test('Hoy y cada día incluyen las hechas, próximas solo las futuras abiertas y
   assert.deepEqual(ids(views.Próximas), [4]);
   assert.deepEqual(ids(views.Día), [4, 5]);
   assert.deepEqual(ids(views.Hechas), [3, 5]);
+});
+
+test('Categoría opcional de tarea', () => {
+  assert.equal(taskCategory('  Música  '), 'Música');
+  assert.equal(taskCategory(' '), null);
+  assert.equal(taskCategory(null), null);
+  for (const value of [false, 'a'.repeat(41), 'a\nb']) assert.throws(() => taskCategory(value), TaskError);
 });

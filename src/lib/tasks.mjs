@@ -2,6 +2,14 @@ import { stageFlags, validTaskDate } from './task-calendar.mjs';
 
 export class TaskError extends Error {}
 
+export function taskCategory(value) {
+  if (value == null) return null;
+  if (typeof value !== 'string' || value.trim().length > 40 || /[\u0000-\u001f]/.test(value)) {
+    throw new TaskError('Escribe una categoría de hasta 40 caracteres.');
+  }
+  return value.trim() || null;
+}
+
 export function taskTitle(value) {
   const title = typeof value === 'string' ? value.trim() : '';
   if (!title || title.length > 120 || /[\u0000-\u001f]/.test(title)) {
@@ -12,7 +20,7 @@ export function taskTitle(value) {
 
 export async function readTasks(pool, userId) {
   const [rows] = await pool.execute(
-    'SELECT id, title, important, done, in_progress, due_on FROM personal_tasks WHERE user_id = ? ORDER BY created_at DESC, id',
+    'SELECT id, title, category, important, done, in_progress, due_on FROM personal_tasks WHERE user_id = ? ORDER BY created_at DESC, id',
     [userId]
   );
   return rows.map(row => ({ ...row, important: Boolean(row.important), done: Boolean(row.done), in_progress: Boolean(row.in_progress) }));
@@ -32,8 +40,8 @@ export async function changeTask(pool, userId, change) {
   if (type === 'create') {
     const title = taskTitle(value);
     await pool.execute(
-      'INSERT INTO personal_tasks (user_id, id, title, due_on) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id',
-      [userId, id, title, change.due_on]
+      'INSERT INTO personal_tasks (user_id, id, title, category, due_on) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id',
+      [userId, id, title, taskCategory(change.category), change.due_on]
     );
     return;
   }
@@ -44,7 +52,7 @@ export async function changeTask(pool, userId, change) {
     [result] = await pool.execute('DELETE FROM personal_tasks WHERE user_id = ? AND id = ?', owner);
   } else if (type === 'edit') {
     const title = taskTitle(value);
-    [result] = await pool.execute('UPDATE personal_tasks SET title = ?, due_on = ? WHERE user_id = ? AND id = ?', [title, change.due_on, ...owner]);
+    [result] = await pool.execute('UPDATE personal_tasks SET title = ?, category = ?, due_on = ? WHERE user_id = ? AND id = ?', [title, taskCategory(change.category), change.due_on, ...owner]);
   } else if (type === 'stage') {
     const flags = stageFlags(value);
     if (!flags) throw new TaskError('Elige un estado válido.');

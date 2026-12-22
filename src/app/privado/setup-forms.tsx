@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
+import { useActionState, useEffect, useEffectEvent, useState } from 'react';
 import { addAccount, addCategory } from './actions';
 import AccountSetupFields from '@/components/account-setup-fields';
 import { useWalletCreate } from '@/components/wallet-create-modal';
@@ -12,14 +12,21 @@ export default function SetupForms({ category = false }: { category?: boolean })
   const [name, setName] = useState('');
   const [kind, setKind] = useState('expense');
   const [icon, setIcon] = useState('tag');
-  const [currency, setCurrency] = useState('PEN');
+  const [draftCurrency, setCurrency] = useState<string | null>(null);
+  const currency = draftCurrency ?? modal?.currency ?? 'PEN';
   const [bank, setBank] = useState('');
   const [openingBalance, setOpeningBalance] = useState('');
-  const [state, action, pending] = useActionState(async (previous: typeof initial, form: FormData) => {
-    const result = await (category ? addCategory : addAccount)(previous, form);
-    if (result.success) { setName(''); setCurrency('PEN'); setBank(''); setOpeningBalance(''); modal?.finish(); }
-    return result;
-  }, initial);
+  const [state, action, pending] = useActionState(category ? addCategory : addAccount, initial);
+  const finish = useEffectEvent(() => {
+    setName('');
+    setCurrency(null);
+    setBank('');
+    setOpeningBalance('');
+    modal?.finish(category ? undefined : currency);
+  });
+
+  // Close after the refreshed list and the successful action render together.
+  useEffect(() => { if (state.success) finish(); }, [state]);
 
   useEffect(() => { modal?.setPending(pending); }, [pending, modal?.setPending]);
 

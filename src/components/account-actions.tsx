@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { soles } from '@/lib/money.mjs';
+import { walletMoney } from './wallet-money';
 import type { Account } from './accounts-workspace';
 import s from './account-actions.module.css';
 import { BANK_GROUPS } from '@/lib/banks.mjs';
@@ -61,7 +61,7 @@ export default function AccountActions({ account, balance, disabled, rename, rem
     <button ref={trigger} type="button" popoverTarget={menuId} aria-expanded={menuOpen} aria-label={`Opciones de ${account.name}`} disabled={disabled || pending} className={s.trigger} onClick={() => {
       const rect = trigger.current!.getBoundingClientRect();
       setPosition({ top: Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - 120)), left: Math.max(12, Math.min(rect.right - 190, window.innerWidth - 202)) });
-    }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14v6Z" /></svg></button>
+    }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v.5M12 12v.5M12 19v.5" strokeWidth="3.5" /></svg></button>
     <div id={menuId} ref={menu} popover="auto" role="group" aria-label={`Acciones de ${account.name}`} className={s.menu} style={{ '--menu-top': `${position.top}px`, '--menu-left': `${position.left}px` } as CSSProperties} onToggle={event => setMenuOpen(event.newState === 'open')}>
       <button type="button" onClick={() => open('edit')}><span aria-hidden="true">✎</span>Editar cuenta</button>
       <button type="button" className={s.dangerItem} onClick={() => open('delete')}><span aria-hidden="true">×</span>Eliminar cuenta</button>
@@ -69,7 +69,7 @@ export default function AccountActions({ account, balance, disabled, rename, rem
     <dialog ref={dialog} className={s.dialog} aria-labelledby={titleId} aria-describedby={mode === 'delete' ? descriptionId : undefined} aria-busy={pending} onCancel={event => { event.preventDefault(); if (!pending) setMode(null); }} onPointerDown={event => { backdrop.current = event.target === event.currentTarget; }} onClick={event => { if (backdrop.current && event.target === event.currentTarget && !pending) setMode(null); backdrop.current = false; }}>
       <div className={s.surface}>
         <header className={s.header}><span className={`${s.symbol} ${mode === 'delete' ? s.removeSymbol : ''}`} aria-hidden="true">{mode === 'delete' ? '−' : '✎'}</span><h2 id={titleId}>{mode === 'delete' ? '¿Eliminar cuenta?' : 'Editar cuenta'}</h2><button type="button" aria-label="Cerrar opciones de cuenta" disabled={pending} onClick={() => setMode(null)}>×</button></header>
-        <div className={s.accountPreview}><span aria-hidden="true">▱</span><div><strong>{account.name}</strong><small>{soles(balance)}</small></div></div>
+        <div className={s.accountPreview}><span aria-hidden="true">▱</span><div><strong>{account.name}</strong><small>{walletMoney(balance, account.currency)}</small></div></div>
         <form onSubmit={submit}>
           {mode === 'edit' ? <div className={s.editFields}>
             <label className={s.nameLabel}>Nombre<input ref={nameInput} name="name" aria-label="Nuevo nombre de cuenta" maxLength={80} required value={name} disabled={pending} onChange={event => setName(event.target.value)} /></label>

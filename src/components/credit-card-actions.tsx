@@ -61,7 +61,7 @@ export default function CreditCardActions({ card, balance, disabled, rename, rem
     <button ref={trigger} data-credit-options type="button" popoverTarget={menuId} aria-expanded={menuOpen} aria-label={`Opciones de ${card.name}`} disabled={disabled || pending} className={s.trigger} onClick={() => {
       const rect = trigger.current!.getBoundingClientRect();
       setPosition({ top: Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - 120)), left: Math.max(12, Math.min(rect.right - 190, window.innerWidth - 202)) });
-    }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14v6Z" /></svg></button>
+    }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v.5M12 12v.5M12 19v.5" strokeWidth="3.5" /></svg></button>
     <div id={menuId} ref={menu} popover="auto" role="group" aria-label={`Acciones de ${card.name}`} className={s.menu} style={{ '--menu-top': `${position.top}px`, '--menu-left': `${position.left}px` } as CSSProperties} onToggle={event => setMenuOpen(event.newState === 'open')}>
       <button type="button" onClick={() => open('edit')}><span aria-hidden="true">✎</span>Editar tarjeta</button>
       <button type="button" className={s.dangerItem} onClick={() => open('delete')}><span aria-hidden="true">×</span>Eliminar tarjeta</button>

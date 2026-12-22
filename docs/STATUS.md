@@ -1,3 +1,37 @@
+## Dinero libre en Cuentas · 22/12/2026
+
+- Se incorporaron ilustraciones propias, un contador de cuentas incluidas en el saldo y ayuda desplegable. Cada tarjeta distingue el dinero libre de la reserva. Se añadieron flechas para ordenar cuentas dentro de un banco y un acceso al alta cuando la moneda seleccionada no tiene cuentas.
+- En Chrome local con la demo compilada se revisaron anchos de 320 a 1440 px, temas Koala y Tigre, nombres largos, selección, ayuda, alta desde el estado vacío en USD y orden con botones. Al reservar S/ 100.25 se mostraron S/ 3,862.75 libres y el total siguió en S/ 3,963.00.
+- En privado, con identidad ficticia y TLS en la base de pruebas, se comprobó que crear una cuenta de US$ 1,200.50 y reservar US$ 100.25 deja US$ 1,100.25 libres. Se verificaron la navegación al detalle y la persistencia de la selección y del orden con las nuevas flechas tras recargar. Se cerró la sesión y se eliminó la identidad temporal.
+- Pasaron las 71 pruebas locales, la compilación y la comprobación de tipos. Quedan pendientes el arrastre en pantalla táctil física y la revisión con lector de pantalla. Sin cambios de base de datos ni despliegue.
+
+## Cuentas y tarjetas · 22/12/2026
+
+- Se reorganizaron la cabecera, el selector de moneda, los totales y las cuentas. Se compactaron el bloque compartido de tarjetas, sus opciones y los espacios vacíos de alcancías. Se mantuvo el historial de Movimientos. El alta propone la moneda activa y muestra la cuenta creada sin obligar a cambiar el filtro manualmente.
+- En Chrome local con la demo compilada se revisaron la distribución entre 320 y 1440 px, los temas Koala y Tigre, los estados sin cuentas ni tarjetas en USD, el alta con coma decimal, cuatro cuentas de un mismo banco, selección del total y orden entre bancos. También se abrieron el editor de cuenta y el alta de tarjeta. Se comprobó la navegación de detalle de cuenta y de tarjeta.
+- En privado se detectaron un saldo transitorio de cero al cerrar el alta y la pérdida del detalle tras actualizar las alcancías. Se sincronizó el cierre con el resultado de la acción y la navegación con los eventos del historial. Tras recompilar se repitió el recorrido en localhost con identidad ficticia en la base de pruebas con TLS a 390, 320 y 1440 px. Se vio US$ 1,200.50 al cerrar el alta. Al separar US$ 100.25 se conservó el detalle y quedaron US$ 1,100.25 libres con el mismo total. Funcionaron Volver y Adelante. La exclusión del total y el orden con flechas se conservaron tras recargar. Se cerró la sesión y se eliminó la identidad de prueba.
+- Pasaron `npm test` (71 pruebas), `npm run build`, `npm run typecheck` y `git diff --check`. Se revisó el diff sin retirar los avances anteriores. Pendientes dispositivo físico, arrastre táctil, lector de pantalla y repetición del alta de categorías, Configuración, pagos de tarjeta e integración general. Sin migración ni publicación.
+
+## Historial de Movimientos · 22/12/2026
+
+Se sustituyó la tabla con desplazamiento horizontal por una lista adaptable en demo y privado. Cabecera compacta, iconos de categoría, filtros por mes y tipo, búsqueda sin tildes, exportación de la selección y menú privado por fila. Se unificó el formato de moneda del historial y la confirmación de eliminación. La edición bloquea el cierre durante el guardado.
+
+- Pasaron `npm test` (71 pruebas), `npm run build`, `npm run typecheck` y `git diff --check`. Se revisó el diff preservando el trabajo previo de Resumen y Mis tareas.
+- Chrome en localhost con la compilación y una identidad ficticia en la base de pruebas con TLS. Sin desbordamiento horizontal de página a 320, 390, 768, 1024 y 1440 px en privado. Se revisaron el estado vacío, una descripción larga, el importe máximo, transferencias, menú por teclado, Escape y retorno de foco, cancelación, edición y eliminación. Se combinaron mes y tipo, se limpiaron los filtros y se buscó «cafe» para encontrar «Café». ExcelJS confirmó que el archivo descargado incluía solo la fila buscada. Se verificaron el estado sin resultados y la vuelta al historial. Se eliminó el usuario ficticio con sus datos.
+- Demo compilada revisada a 320, 390 y 1440 px. Se aplicó Tigre y se filtraron tres gastos. Se comprobó el acceso al historial de Efectivo con cuatro registros. Pendientes dispositivo físico, lector de pantalla, detalle de tarjeta, USD y apertura en Excel. Sin integración general, migraciones ni despliegue.
+
+## Resumen por moneda · 22/12/2026
+
+El importe principal usa el efectivo PEN y el párrafo secundario muestra el efectivo USD (US$ 0.00 si falta). Se excluyen las líneas de crédito. Ocultar cubre ambos saldos. Sin conversión ni cambios de esquema en esta entrega.
+
+Pasaron 71 pruebas, build y typecheck. Chrome local en demo confirmó 13 px para dólares a 320 y 390 px, 14 px a 1440 px y ocultación conjunta. Persistió el error de redirección local tras el login. Pendiente revisión visual privada con saldos en ambas monedas. Sin publicación.
+
+## Categorías de Mis tareas · 22/12/2026
+
+Una categoría opcional por tarea, de hasta 40 caracteres. Se sugieren Personales, Trabajo, Estudio y las usadas en las tareas propias. El filtro incluye Sin categoría y afecta al progreso, tablero, calendario y lista. Migración 027 aplicada solo en la base de pruebas. Las tareas anteriores quedan sin categoría.
+
+Pasaron 70 pruebas locales, integración de tareas, build y typecheck. En Chrome local con usuario ficticio se creó y filtró Música en demo y privado, sin desbordamiento horizontal a 320, 390 y 1440 px. El editor privado conservó la categoría tras recargar. Se eliminó la cuenta ficticia. Pendiente investigar el error de redirección tras el login en el servidor local de prueba, donde funcionó el acceso directo autenticado. Sin publicación.
+
 ## Metas y hábitos · 17/12/2026
 
 - Se unieron la navegación, la lectura privada de metas y hábitos y la composición de ambos módulos. Se ajustaron las tarjetas de ahorro para convivir con el registro diario. Se añadieron un trofeo con el avatar, el anillo de avance, ilustraciones de recompensas, creación en diálogos y una confirmación con saldo previsto. El formulario de aportes y los nuevos diálogos comparten el control de guardado, errores y cierre.

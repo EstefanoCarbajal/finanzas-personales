@@ -195,3 +195,20 @@
   .agenda .filters button { padding-inline: 6px; gap: 3px; font-size: 12px; }
   .dateChip svg { display: none; }
 }
+
+.agenda .create { flex-wrap: wrap; }
+.category {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--theme-ink);
+  font-size: 14px;
+  font-weight: 800;
+  margin: 12px 0;
+}
+.create .category { flex: 1 0 100%; margin: 0; border-top: 1px solid var(--theme-shade); padding-top: 4px; }
+.category select, .category input { min-width: 0; max-width: 100%; min-height: 44px; border-radius: 12px; padding: 0 10px; }
+.category select { background: var(--theme-soft); color: var(--theme-ink); border: 1px solid var(--theme-shade); font: inherit; }
+.category input:focus-visible, .category select:focus-visible, .workspace .create .category input:focus-visible { outline: 2px solid var(--theme-strong); }
+.copy small { overflow-wrap: anywhere; }

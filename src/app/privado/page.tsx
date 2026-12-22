@@ -76,11 +76,10 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
         {section === 'tareas' && <TaskList today={today} tasks={await readTasks(db(), user.id)} save={saveTask} />}
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
-          <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balance={data.totals.balance} />
+          <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balances={data.totals.byCurrency ?? {}} />
           <SummaryGoal goal={goals?.[0]} />
         </>}
         {section === 'movimientos' && data && <>
-          <section className="page-heading"><div><h1>Movimientos</h1></div></section>
           <MovementsWorkspace><MovementsTable movements={data.movements} accounts={data.accounts} categories={data.categories} today={today} /></MovementsWorkspace>
         </>}
         {section === 'cuentas' && data && <>

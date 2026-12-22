@@ -74,3 +74,13 @@ test('card edit/delete reject invalid targets before accessing the database', as
     await assert.rejects(deleteCreditCard(pool, 'owner', id), /tarjeta/);
   }
 });
+
+test('El efectivo del resumen separa soles y dólares y excluye la línea de crédito', () => {
+  const { byCurrency } = totals([{ kind: 'expense', account_id: 'usd', amount: '2.25' }], [
+    { id: 'pen', currency: 'PEN', opening_balance: '100.00' },
+    { id: 'usd', currency: 'USD', opening_balance: '12.00' },
+    { id: 'card', currency: 'USD', account_type: 'credit', credit_limit: '500.00', opening_debt: '30.00' },
+  ]);
+  assert.equal(byCurrency.PEN.cash, '100.00');
+  assert.equal(byCurrency.USD.cash, '9.75');
+});

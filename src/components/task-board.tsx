@@ -155,7 +155,7 @@ export default function TaskBoard({ tasks, today, when, pending, move }: {
             {[5, 11, 17].map(y => <g key={y}><circle cx="5" cy={y} r="1.65"/><circle cx="11" cy={y} r="1.65"/></g>)}
           </svg>
         </span>
-        <strong>{task.title}</strong>
+        <strong>{task.title}{task.category && <small className={s.category}>{task.category}</small>}</strong>
         {task.important && <span className={s.star} aria-label="Importante"><Icon name="star" /></span>}
       </div>
       <div className={s.foot}>
@@ -178,7 +178,7 @@ export default function TaskBoard({ tasks, today, when, pending, move }: {
   return <section ref={board} id="mi-tablero" tabIndex={-1} className={s.board} aria-labelledby="board-title" onPointerMove={follow}
     onPointerUp={drop} onPointerCancel={cancel} onLostPointerCapture={cancel}>
     <div className={s.title}>
-      <div><span>TODAS LAS TAREAS</span><h2 id="board-title">Mi tablero</h2></div>
+      <div><span>POR ESTADO</span><h2 id="board-title">Mi tablero</h2></div>
       <div className={s.total}><b>{groups.done.length} de {tasks.length}</b> cumplidas <SelectedAvatar width={42} height={42} /></div>
     </div>
     <div className={s.lanes}>

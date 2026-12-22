@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 const changed = 'wallet-navigation';
 
@@ -11,13 +11,18 @@ function subscribe(update: () => void) {
   };
 }
 
-const empty = () => null;
-
 export function useWalletHistory(key: 'demoSection' | 'accountDetail' | 'creditDetail') {
-  const value = useSyncExternalStore(subscribe, () => {
-    const entry = window.history.state?.[key];
-    return typeof entry === 'string' ? entry : null;
-  }, empty);
+  // A server refresh can replace history.state without navigating away.
+  // Only a navigation event should change the open section or detail.
+  const [value, setValue] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    function readEntry() {
+      const entry = window.history.state?.[key];
+      setValue(typeof entry === 'string' ? entry : null);
+    }
+    readEntry();
+    return subscribe(readEntry);
+  }, [key]);
 
   function navigate(next: string | null) {
     if (value === next) return;

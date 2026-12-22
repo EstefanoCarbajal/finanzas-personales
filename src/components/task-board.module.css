@@ -125,3 +125,5 @@
   .tray [data-over=true] { outline: 3px solid var(--tone); }
 }
 @media (max-width: 370px) { .total svg { display: none; } }
+
+.category { display: block; color: var(--theme-strong); overflow-wrap: anywhere; margin-top: 4px; }
