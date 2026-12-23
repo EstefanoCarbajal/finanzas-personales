@@ -1,3 +1,4 @@
+import { readAdjustments } from './adjustments.mjs';
 import { checkCreditLedger } from './credit.mjs';
 import { checkAccountReservations } from './piggybanks.mjs';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -99,7 +100,7 @@ export async function deleteMovement(pool, userId, movementId) {
   finally { connection.release(); }
 }
 
-export async function readDashboard(pool, userId) {
+export async function readDashboard(pool, userId, includeHistory = false) {
   const [accounts] = await pool.execute('SELECT id, name, sort_order, account_type, currency, bank_code, credit_network, credit_model, credit_limit, opening_debt, opening_balance, last_four, summary_selected FROM accounts WHERE user_id = ? ORDER BY name', [userId]);
   const normalizedAccounts = accounts.map(account => ({ ...account, summary_selected: Boolean(account.summary_selected) }));
   const [categories] = await pool.execute('SELECT id, name, kind, icon, color FROM categories WHERE user_id = ? ORDER BY name', [userId]);
@@ -109,7 +110,9 @@ export async function readDashboard(pool, userId) {
     LEFT JOIN accounts d ON d.id = m.destination_id AND d.user_id = m.user_id
     LEFT JOIN categories c ON c.id = m.category_id AND c.user_id = m.user_id
     WHERE m.user_id = ? ORDER BY m.occurred_on DESC, m.created_at DESC, m.id`, [userId]);
-  return { accounts: normalizedAccounts, categories, movements, totals: totals(movements, normalizedAccounts) };
+  const adjustments = await readAdjustments(pool, userId, { history: includeHistory });
+  return { accounts: normalizedAccounts, categories, movements, adjustments: includeHistory ? adjustments : [],
+    totals: totals(movements, normalizedAccounts, adjustments) };
 }
 
 export async function login(pool, email, password) {

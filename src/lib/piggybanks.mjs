@@ -1,3 +1,4 @@
+import { readAdjustments } from './adjustments.mjs';
 import { totals } from './money.mjs';
 import { PiggybankError, assertReservations, validatePiggybank, remainingAfterRelease, balanceAfterTopUp, validatePiggybankName } from './piggybank-policy.mjs';
 
@@ -17,7 +18,8 @@ export async function checkAccountReservations(connection, userId) {
   if (!banks.length) return;
   const [accounts] = await connection.execute('SELECT id, account_type, opening_balance, opening_debt FROM accounts WHERE user_id = ? FOR UPDATE', [userId]);
   const [movements] = await connection.execute('SELECT kind, account_id, destination_id, amount FROM movements WHERE user_id = ? FOR UPDATE', [userId]);
-  assertReservations(totals(movements, accounts).accounts, banks);
+  const adjustments = await readAdjustments(connection, userId, { lock: true });
+  assertReservations(totals(movements, accounts, adjustments).accounts, banks);
 }
 
 // A reservation is an allocation, never a movement, expense or transfer.

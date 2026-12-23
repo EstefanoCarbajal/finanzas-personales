@@ -4,10 +4,62 @@ import { randomUUID } from 'node:crypto';
 import nextEnv from '@next/env';
 import { createDatabasePool } from '../src/lib/database.mjs';
 import { renameAccount, deleteAccount } from '../src/lib/accounts.mjs';
+import { adjustBalance } from '../src/lib/adjustments.mjs';
+import { createPiggybank } from '../src/lib/piggybanks.mjs';
 import { readDashboard, saveMovement, todayLima } from '../src/lib/repository.mjs';
 
 nextEnv.loadEnvConfig(process.cwd());
 if (process.env.DB_NAME !== 'u519053982_finanzas_test' || process.env.TEST_DB_NAME !== process.env.DB_NAME || process.env.DB_SSL !== 'true') throw new Error('Usar únicamente la base exclusiva de pruebas con TLS.');
+
+test('MySQL: ajustes aislados, simultáneos y protegidos por las reservas', async () => {
+  const pool = createDatabasePool();
+  const [user, other, account, card, usd, category] = Array.from({ length: 6 }, () => randomUUID());
+  const input = (expectedBalance, balance, accountId = account) => ({ accountId, expectedBalance, balance, reason: ' Recuento ', requestId: randomUUID() });
+  try {
+    for (const id of [user, other]) await pool.execute('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)', [id, `adjust-${id}@example.invalid`, 'not-a-login-hash']);
+    for (const id of [account, card, usd]) await pool.execute(`INSERT INTO accounts
+      (id, user_id, name, currency, account_type, opening_balance, credit_limit) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [id, user, id, id === usd ? 'USD' : 'PEN', id === card ? 'credit' : 'asset', id === card ? '0.00' : '10.00', id === card ? '500.00' : null]);
+    const first = input('10.00', '15,01');
+    await assert.rejects(adjustBalance(pool, other, first), /disponible/);
+    await assert.rejects(adjustBalance(pool, user, input('0.00', '1', card)), /disponible/);
+    await adjustBalance(pool, user, first);
+    await assert.rejects(adjustBalance(pool, user, first), /cambió/);
+    await assert.rejects(adjustBalance(pool, user, { ...first, expectedBalance: '15.01', balance: '15.02' }), /ya se guardó/);
+    await adjustBalance(pool, user, input('10.00', '0', usd));
+    await assert.rejects(deleteAccount(pool, user, usd), /historial/);
+    assert.deepEqual((await readDashboard(pool, other, true)).adjustments, []);
+    await createPiggybank(pool, user, { id: randomUUID(), account_id: account, name: 'Reserva', amount: '12.00' });
+    await assert.rejects(adjustBalance(pool, user, input('15.01', '11.99')), /alcancías/);
+    const results = await Promise.allSettled(['13.01', '14.00'].map(value => adjustBalance(pool, user, input('15.01', value))));
+    assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
+    assert.match(results.find(r => r.status === 'rejected').reason.message, /cambió/);
+    const data = await readDashboard(pool, user, true);
+    assert.equal(data.adjustments.length, 3);
+    assert.equal(data.adjustments[0].previous_balance, '15.01');
+    assert.equal(data.adjustments[0].reason, 'Recuento');
+    assert.match(data.adjustments[0].created_at, /T\d\d:\d\d:\d\dZ$/);
+    assert.equal(data.totals.byCurrency.PEN.cash, data.adjustments[0].new_balance);
+    assert.equal(data.totals.byCurrency.USD.cash, '0.00');
+    assert.equal(data.totals.income, '0.00');
+    assert.equal(data.totals.expense, '0.00');
+    assert.equal(data.movements.length, 0);
+    await pool.execute("INSERT INTO categories (id, user_id, name, kind) VALUES (?, ?, 'Prueba', 'expense')", [category, user]);
+    const expense = amount => saveMovement(pool, user, { request_id: randomUUID(), kind: 'expense', account_id: account, category_id: category, amount, description: 'QA', occurred_on: todayLima() });
+    await expense('1.00');
+    await assert.rejects(expense('1.01'), /saldo libre/);
+    const after = await readDashboard(pool, user);
+    assert.equal(after.movements.length, 1);
+    assert.equal(after.totals.expense, '1.00');
+    await adjustBalance(pool, user, input(after.totals.accounts[account], '12.00'));
+    await assert.rejects(expense('0.01'), /saldo libre/);
+    assert.equal((await readDashboard(pool, user)).totals.accounts[account], '12.00');
+  } finally {
+    for (const table of ['account_piggybanks', 'piggybank_requests', 'account_balance_adjustments', 'movements', 'categories', 'accounts']) await pool.execute(`DELETE FROM ${table} WHERE user_id IN (?, ?)`, [user, other]);
+    await pool.execute('DELETE FROM users WHERE id IN (?, ?)', [user, other]);
+    await pool.end();
+  }
+});
 
 test('MySQL: account rename/delete isolate owners and preserve all linked financial data', async () => {
   const pool = createDatabasePool();

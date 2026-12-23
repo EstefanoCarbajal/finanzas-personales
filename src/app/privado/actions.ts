@@ -1,4 +1,7 @@
 'use server';
+import { adjustBalance } from '@/lib/adjustments.mjs';
+import { AdjustmentError } from '@/lib/adjustment-policy.mjs';
+import type { AdjustmentInput } from '@/components/account-actions';
 import { CreditError } from '@/lib/credit.mjs';
 import { PiggybankError } from '@/lib/piggybank-policy.mjs';
 
@@ -16,6 +19,14 @@ import { renameAccount, deleteAccount, AccountInputError } from '@/lib/accounts.
 import { BANK_CODES } from '@/lib/banks.mjs';
 import { decimal, toCents } from '@/lib/money.mjs';
 import type { ResultSetHeader } from 'mysql2';
+
+export async function adjustAccount(input: AdjustmentInput) {
+  const user = await requireUser();
+  try { await adjustBalance(db(), user.id, input); }
+  catch (error) { return { success: false, message: error instanceof AdjustmentError ? error.message : 'No pudimos guardar el ajuste.' }; }
+  revalidatePath('/privado');
+  return { success: true, message: 'Saldo ajustado. Puedes consultar el historial en la cuenta.' };
+}
 
 export async function editAccount(accountId: string, name: string, bankCode: string) {
   const user = await requireUser();

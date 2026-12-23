@@ -16,6 +16,8 @@ import HabitsDemo from "./habits-demo";
 import MovementsWorkspace from "./movements-workspace";
 import MovementsTable from "@/app/privado/movements-table";
 import DemoMovementForm, { demoAccounts, demoCategories, type DemoMovementDraft } from "./demo-movement-form";
+import type { Adjustment, AdjustAccount } from './account-actions';
+import { prepareAdjustment } from '@/lib/adjustment-policy.mjs';
 import AccountsDemo from "./accounts-demo";
 import CategoriesDemo, { useDemoBudgets } from "./categories-demo";
 import MovementModal from "./movement-modal";
@@ -60,6 +62,7 @@ export default function Dashboard() {
   const [movements, setMovements] = useState(initial);
   const [accounts, setAccounts] = useState<MovementAccount[]>([...demoAccounts, { id: 'credit-demo', name: 'BCP Visa Infinite Sapphire LATAM Pass · 2026', bank_code: 'BCP', credit_network: 'Visa', credit_model: 'Infinite Sapphire LATAM Pass', account_type: 'credit', credit_limit: '5000.00', opening_debt: '0.00', last_four: '2026' }]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string; kind: string; icon?: string | null; color?: string | null }>>(demoCategories);
+  const [adjustments, setAdjustments] = useState<Adjustment[]>([]);
   const [piggybanks, setPiggybanks] = useState<Piggybank[]>([]);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -67,10 +70,20 @@ export default function Dashboard() {
 
   const categoriesById = new Map(categories.map(category => [category.id, category]));
   const sharedMovements = movements.map(m => ({ id: String(m.id), currency: accounts.find(a => a.id === (m.accountId || "cash"))?.currency || "PEN", kind: m.kind || (m.amount > 0 ? "income" : "expense"), description: m.name, occurred_on: m.date, amount: (Math.abs(m.amount) / 100).toFixed(2), account_id: m.accountId || "cash", destination_id: m.destinationId || null, account_type: accounts.find(a => a.id === (m.accountId || "cash"))?.account_type, destination_type: accounts.find(a => a.id === m.destinationId)?.account_type || null, account_name: accounts.find(a => a.id === (m.accountId || "cash"))?.name || "Cuenta", destination_name: accounts.find(a => a.id === m.destinationId)?.name || null, category_id: m.kind === "transfer" ? null : m.categoryId || null, category_icon: categoriesById.get(m.categoryId || "")?.icon, category_color: categoriesById.get(m.categoryId || "")?.color, category_name: m.kind === "transfer" ? null : categoriesById.get(m.categoryId || "")?.name || m.category }));
-  const accountTotals = totals(sharedMovements, accounts);
+  const accountTotals = totals(sharedMovements, accounts, adjustments);
   const cards = creditCards(accounts, sharedMovements);
   const availableByCurrency = Object.fromEntries(['PEN', 'USD'].map(currency => [currency, decimal(cards.filter((card: { currency?: string; available: string }) => (card.currency || 'PEN') === currency).reduce((sum: bigint, card: { available: string }) => sum + toCents(card.available), BigInt(0)))]));
   const cashAccounts = accounts.filter(a => a.account_type !== 'credit');
+  const adjustAccount: AdjustAccount = async input => {
+    const current = accountTotals.accounts[input.accountId];
+    const banks = piggybanks.filter(bank => bank.account_id === input.accountId);
+    try {
+      const value = prepareAdjustment(current, accountAllocation(current, banks).reserved, input);
+      const row = { ...value, account_id: input.accountId, request_id: input.requestId, created_at: new Date().toISOString() };
+      setAdjustments(rows => rows.some(item => item.request_id === row.request_id) ? rows : [row, ...rows]);
+      return { success: true, message: 'Saldo ajustado en la demo.' };
+    } catch (error) { return { success: false, message: (error as Error).message }; }
+  };
   function addMovement(movement: DemoMovementDraft) {
     const account = accounts.find(a => a.name === movement.account);
     const destination = accounts.find(a => a.name === movement.destination);
@@ -82,7 +95,7 @@ export default function Dashboard() {
       if (BigInt(card.debt.replace('.', '')) < BigInt(0)) return 'El pago no puede superar la deuda de la tarjeta.';
       if (BigInt(card.available.replace('.', '')) < BigInt(0)) return 'La compra supera el crédito disponible.';
     }
-    try { assertReservations(totals([...sharedMovements, proposed], accounts).accounts, piggybanks); }
+    try { assertReservations(totals([...sharedMovements, proposed], accounts, adjustments).accounts, piggybanks); }
     catch { return 'El saldo libre no alcanza. Libera dinero de tus alcancías antes de continuar.'; }
     setMovements(current => [draft, ...current]);
     setFormOpen(false);
@@ -195,7 +208,7 @@ export default function Dashboard() {
         </>}
 
         {section === "Movimientos" && <MovementsWorkspace><MovementsTable movements={sharedMovements} demo notice={notice} /></MovementsWorkspace>}
-        {section === "Cuentas" && <AccountsDemo notice={notice} movements={sharedMovements} piggybanks={piggybanks} piggybankActions={piggybankActions} creditSection={cardWorkspace} currencyTotals={accountTotals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={accountTotals.accounts} saveOrder={async ids => { setAccounts(current => [...ids.map(id => current.find(account => account.id === id)!).filter(Boolean), ...current.filter(a => a.account_type === 'credit')]); return { success: true, message: 'Orden actualizado en la demo.' }; }} toggleSummaryAccount={async (id, selected) => { if (!accounts.some(account => account.id === id && account.account_type !== 'credit')) return { success: false, message: 'La cuenta ya no está disponible.' }; setAccounts(current => current.map(account => account.id === id ? { ...account, summary_selected: selected } : account)); return { success: true, message: selected ? 'Cuenta incluida en el total de la demo.' : 'Cuenta excluida del total de la demo.' }; }} renameAccount={async (id, name, bank) => {
+        {section === "Cuentas" && <AccountsDemo adjustments={adjustments} adjustAccount={adjustAccount} notice={notice} movements={sharedMovements} piggybanks={piggybanks} piggybankActions={piggybankActions} creditSection={cardWorkspace} currencyTotals={accountTotals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={accountTotals.accounts} saveOrder={async ids => { setAccounts(current => [...ids.map(id => current.find(account => account.id === id)!).filter(Boolean), ...current.filter(a => a.account_type === 'credit')]); return { success: true, message: 'Orden actualizado en la demo.' }; }} toggleSummaryAccount={async (id, selected) => { if (!accounts.some(account => account.id === id && account.account_type !== 'credit')) return { success: false, message: 'La cuenta ya no está disponible.' }; setAccounts(current => current.map(account => account.id === id ? { ...account, summary_selected: selected } : account)); return { success: true, message: selected ? 'Cuenta incluida en el total de la demo.' : 'Cuenta excluida del total de la demo.' }; }} renameAccount={async (id, name, bank) => {
           const trimmed = name.trim();
           if (!trimmed || trimmed.length > 80) return { success: false, message: 'Escribe un nombre de hasta 80 caracteres.' };
           if (!accounts.some(account => account.id === id)) return { success: false, message: 'La cuenta ya no está disponible.' };
@@ -203,6 +216,7 @@ export default function Dashboard() {
           setAccounts(current => current.map(account => account.id === id ? { ...account, name: trimmed, bank_code: bank } : account));
           return { success: true, message: 'Cuenta actualizada en la demo.' };
         }} removeAccount={async id => {
+          if (adjustments.some(row => row.account_id === id)) return { success: false, message: 'Conservamos esta cuenta porque tiene ajustes de saldo.' };
           if (demoGoals.some(goal => goal.account_id === id)) return { success: false, message: 'Esta cuenta tiene metas de ahorro asociadas.' };
           if (piggybanks.some(bank => bank.account_id === id)) return { success: false, message: 'Libera sus alcancías antes de eliminar esta cuenta.' };
           if (sharedMovements.some(movement => movement.account_id === id || movement.destination_id === id)) return { success: false, message: 'Esta cuenta tiene movimientos asociados y no se puede eliminar.' };

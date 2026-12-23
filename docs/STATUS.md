@@ -1,3 +1,10 @@
+## Ajustar saldo e historial independiente · 23/12/2026
+
+- Rama local `codex/flujo-local`. Se añadió la acción autenticada, el formulario con vista previa, el historial por cuenta, la interacción con reservas y la simulación en demo. Se actualizó la limpieza de datos de usuarios y del fixture. La migración `028_account_balance_adjustments.sql` se aplicó con el migrador solo en `u519053982_finanzas_test` con TLS. No se modificó producción. Para una futura publicación hay que verificar el respaldo y aplicar la 028 antes de activar el código.
+- Pasaron `npm run build`, `npm run typecheck` y `npm test` (75/75). Integración selectiva con `tests/accounts-integration.mjs`, `tests/piggybanks-integration.mjs` y `tests/user-directory-integration.mjs` (17/17 contando contenedores). Cubrió ajustes concurrentes, saldo obsoleto, reenvío, aislamiento, rechazo de tarjetas, PEN/USD, reservas, gasto posterior, ausencia de movimientos y protección del historial.
+- En Chrome local con identidad ficticia, se ajustó de cero a S/ 1,250, se reservaron S/ 100 y se rechazaron S/ 99 conservando el motivo. Al ajustar a S/ 1,200 quedaron S/ 1,100 libres. Tras recargar siguieron los dos ajustes y Movimientos vacío. Resumen mostró S/ 1,200. El formulario y el historial no presentaron desbordamiento horizontal a 320, 390 y 1440 px. Se probó el acceso al detalle con Enter, Escape en demo, el ajuste en memoria y el reinicio al recargar. Se cerró sesión y se limpiaron las identidades temporales.
+- Pendientes la revisión táctil en dispositivo físico y lectores de pantalla. No se ejecutó la suite completa de integración. Sin despliegue.
+
 ## Publicación del proyecto local completo · 23/12/2026
 
 - Se confirmó `9cf7c6c` en GitHub y el cambio de versión en Hostinger. Por HTTPS el acceso devolvió 200, las secciones privadas y la demo redirigieron al login, se mantuvo noindex y los estilos de Movimientos y Cuentas coincidieron byte a byte con la compilación local.

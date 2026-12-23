@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, useTransition, type CSSProperties } from 'react';
+import { type Adjustment, formattedDifference } from './account-actions';
 import { walletMoney } from './wallet-money';
 import { accountAllocation, accountMovements } from '@/lib/piggybank-policy.mjs';
 import type { Account } from './accounts-workspace';
@@ -78,8 +79,10 @@ function PiggybankMenu({ bank, onRename, onRemove }: { bank: Piggybank; onRename
   </div>;
 }
 
-export default function AccountDetail({ account, balance, banks, movements, actions, onBack, demo = false }: {
-  account: Account; balance: string; banks: Piggybank[]; movements: PrivateMovement[]; today: string; actions: PiggybankActions; onBack: () => void; demo?: boolean;
+const adjustmentDate = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Lima' });
+
+export default function AccountDetail({ account, balance, adjustments, banks, movements, actions, onBack, demo = false }: {
+  account: Account; balance: string; adjustments: Adjustment[]; banks: Piggybank[]; movements: PrivateMovement[]; today: string; actions: PiggybankActions; onBack: () => void; demo?: boolean;
 }) {
   const [deleting, setDeleting] = useState<Piggybank | null>(null);
   const cancelDelete = useRef<HTMLButtonElement>(null);
@@ -207,6 +210,20 @@ export default function AccountDetail({ account, balance, banks, movements, acti
       })}</div>
       {BigInt(free.replace('.', '')) <= BigInt(0) && banks.length < 4 && <p className={s.note}>No hay saldo libre para otra alcancía.</p>}
     </section>
+    <details className={s.adjustments}>
+      <summary>Historial de ajustes <span>{adjustments.length}</span></summary>
+      {!adjustments.length ? <p>Aún no hay ajustes en esta cuenta.</p> : <ol>
+        {adjustments.map(row => <li key={row.request_id}>
+          <div>
+            <time dateTime={row.created_at}>{adjustmentDate.format(new Date(row.created_at))}</time>
+            {row.reason && <p>{row.reason}</p>}
+          </div>
+          <div><small>Anterior</small>{money(row.previous_balance)}</div>
+          <div><small>Nuevo saldo</small>{money(row.new_balance)}</div>
+          <div><small>Diferencia</small><strong>{formattedDifference(row.previous_balance, row.new_balance, account.currency)}</strong></div>
+        </li>)}
+      </ol>}
+    </details>
     <MovementsTable key={account.id} demo={demo} readOnly movements={history} accountContext={account.id} />
     <MovementModal open={creating} onClose={() => setCreating(false)} pending={pending} demo={demo} heading="Crea un espacio para tu plan">
       <form className={s.form} onSubmit={event => { event.preventDefault(); submit(event.currentTarget); }}>

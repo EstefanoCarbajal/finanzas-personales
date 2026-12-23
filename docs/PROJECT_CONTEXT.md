@@ -1,3 +1,11 @@
+## Ajustes de saldo por cuenta · 23/12/2026
+
+En Cuentas, el menú de tres puntos permite «Ajustar saldo» en cuentas de dinero en PEN y USD. El usuario escribe el saldo total real, incluidas las alcancías, revisa la diferencia y puede indicar un motivo. El detalle muestra «Historial de ajustes» por cuenta con fecha y hora de Lima, saldo anterior, nuevo saldo, diferencia y motivo, desde el más reciente. Una corrección posterior se registra con otro ajuste. Se protege la eliminación de cuentas con historial. Las tarjetas de crédito conservan su propio flujo.
+
+El saldo acumula el saldo inicial, el efecto de los movimientos y las diferencias de ajustes. Se conservan los criterios existentes del Resumen por moneda y del saldo seleccionado en Cuentas. Los ajustes quedan fuera de Movimientos, exportaciones de movimientos, ingresos, gastos y presupuestos. Se admite cero y, sin reservas, saldo negativo. Con reservas, el nuevo total debe cubrirlas. El privado bloquea al propietario y verifica el saldo esperado y la clave de reenvío. La demo conserva los ajustes en memoria hasta recargar.
+
+La migración 028 añade la tabla independiente y es necesaria antes de ejecutar esta versión. Se aplicó solo en pruebas con TLS. Compilación, tipos, 75 pruebas locales, integración selectiva y revisión en Chrome local correctas. STATUS detalla la cobertura. Sin publicación. Pendiente la comprobación en móvil físico.
+
 ## Publicación del proyecto local completo · 23/12/2026
 
 Tras publicar Movimientos y Cuentas en `9cf7c6c`, el propietario amplió el alcance a todo el proyecto versionado, incluido Resumen por moneda, categorías de tareas, documentación y migración 027. El SQL de producción se entrega por separado para que el propietario compruebe el respaldo y lo importe en phpMyAdmin. No se sustituyen datos ni se versionan secretos.

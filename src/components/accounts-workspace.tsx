@@ -10,7 +10,7 @@ import { accountAllocation } from '@/lib/piggybank-policy.mjs';
 import AccountCards from './account-cards';
 import s from './accounts.module.css';
 import w from './wallet.module.css';
-import type { RenameAccount, RemoveAccount } from './account-actions';
+import type { Adjustment, AdjustAccount, RenameAccount, RemoveAccount } from './account-actions';
 import WalletCreateModal, { WalletCreateContext } from './wallet-create-modal';
 import { bankOf, orderedAccounts, reorderBankAccounts, reorderBanks } from '@/lib/wallet-order.mjs';
 
@@ -25,11 +25,12 @@ function WalletIcon({ name }: { name: 'wallet' | 'debt' | 'credit' | 'sort' }) {
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]} /></svg>;
 }
 
-export default function AccountsWorkspace({ accounts, balances, accountForm, saveOrder, toggleSummaryAccount, renameAccount, removeAccount, creditSection, currencyTotals, availableByCurrency, movements, piggybanks, piggybankActions, today, notice, demo = false }: {
+export default function AccountsWorkspace({ accounts, balances, accountForm, saveOrder, toggleSummaryAccount, adjustments, adjustAccount, renameAccount, removeAccount, creditSection, currencyTotals, availableByCurrency, movements, piggybanks, piggybankActions, today, notice, demo = false }: {
   movements: PrivateMovement[]; piggybanks: Piggybank[]; piggybankActions: PiggybankActions; today: string; notice?: string; demo?: boolean;
   creditSection: ReactNode; currencyTotals: Record<string, { cash: string; debt: string }>; availableByCurrency: Record<string, string>;
   accounts: Account[]; balances: Record<string, string>;
   accountForm: ReactNode;
+  adjustments: Adjustment[]; adjustAccount: AdjustAccount;
   renameAccount: RenameAccount; removeAccount: RemoveAccount;
   saveOrder: (ids: string[]) => Promise<{ success: boolean; message: string }>;
   toggleSummaryAccount: (id: string, selected: boolean) => Promise<{ success: boolean; message: string }>;
@@ -115,7 +116,7 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
     }
   }
   const active = accounts.find(account => account.id === selectedAccount);
-  if (active) return <div ref={container} className={w.accountDetail}><AccountDetail key={active.id} account={active} balance={balances[active.id] || '0.00'} movements={movements} banks={piggybanks.filter(bank => bank.account_id === active.id)} today={today} actions={piggybankActions} demo={demo} onBack={() => setSelectedAccount(null)} /></div>;
+  if (active) return <div ref={container} className={w.accountDetail}><AccountDetail key={active.id} adjustments={adjustments.filter(row => row.account_id === active.id)} account={active} balance={balances[active.id] || '0.00'} movements={movements} banks={piggybanks.filter(bank => bank.account_id === active.id)} today={today} actions={piggybankActions} demo={demo} onBack={() => setSelectedAccount(null)} /></div>;
   return <CreditCardView cards={creditSection}><div ref={container} className={s.workspace}>
     <WalletCreateModal open={creatingAccount} onClose={() => setCreatingAccount(false)} pending={accountPending} kind="account">
       <WalletCreateContext.Provider value={{ currency, setPending: setAccountPending, finish: code => {
@@ -207,7 +208,7 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
                       onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index + 1]))}>↓</button>
                   </>}
                 </div>}
-              <AccountCards accounts={members} balances={balances} allocations={allocations} saveOrder={ids => saveGroupOrder(bank, ids)}
+              <AccountCards adjustAccount={adjustAccount} accounts={members} balances={balances} allocations={allocations} saveOrder={ids => saveGroupOrder(bank, ids)}
                 toggleSummaryAccount={toggleSelection} renameAccount={renameAccount} removeAccount={removeAccount}
                 reordering={reordering} onOpenAccount={id => { lastAccount.current = id; setSelectedAccount(id); }} />
             </div>;

@@ -76,7 +76,7 @@ export async function managePrivateUser(pool, creatorId, sessionToken, targetId,
     } else {
       if (input.confirmEmail !== target.email) throw new UserManagementError('Escribe exactamente el correo del usuario para confirmar.');
       // References always stay within one owner; delete dependents before their parents.
-      for (const table of ['account_piggybanks', 'piggybank_requests', 'reward_redemptions', 'personal_rewards', 'habit_completions', 'habits', 'budgets', 'scheduled_payments', 'goal_contributions', 'goals', 'movements', 'user_preferences', 'categories', 'accounts', 'sessions']) await connection.execute('DELETE FROM ' + table + ' WHERE user_id = ?', [targetId]);
+      for (const table of ['account_balance_adjustments', 'account_piggybanks', 'piggybank_requests', 'reward_redemptions', 'personal_rewards', 'habit_completions', 'habits', 'budgets', 'scheduled_payments', 'goal_contributions', 'goals', 'movements', 'user_preferences', 'categories', 'accounts', 'sessions']) await connection.execute('DELETE FROM ' + table + ' WHERE user_id = ?', [targetId]);
       await connection.execute('DELETE FROM users WHERE id = ?', [targetId]);
       for (const prefix of ['settings:', 'create-user:']) await connection.execute('DELETE FROM login_limits WHERE bucket = ?', [tokenHash(prefix + targetId)]);
     }

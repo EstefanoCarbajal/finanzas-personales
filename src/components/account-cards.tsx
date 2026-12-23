@@ -6,9 +6,9 @@ import type { Account } from './accounts-workspace';
 import s from './accounts.module.css';
 import bankStyle from './account-bank.module.css';
 import AccountIllustration from './account-illustration';
-import AccountActions, { type RenameAccount, type RemoveAccount } from './account-actions';
+import AccountActions, { type AdjustAccount, type RenameAccount, type RemoveAccount } from './account-actions';
 
-export default function AccountCards({ accounts, balances, allocations, saveOrder, toggleSummaryAccount, renameAccount, removeAccount, onOpenAccount, reordering }: { accounts: Account[]; balances: Record<string, string>; allocations: Record<string, { free: string; reserved: string }>; saveOrder: (ids: string[]) => Promise<{ success: boolean; message: string }>; toggleSummaryAccount: (id: string, selected: boolean) => Promise<{ success: boolean; message: string }>; renameAccount: RenameAccount; removeAccount: RemoveAccount; onOpenAccount: (id: string) => void; reordering: boolean }) {
+export default function AccountCards({ accounts, balances, allocations, saveOrder, toggleSummaryAccount, adjustAccount, renameAccount, removeAccount, onOpenAccount, reordering }: { accounts: Account[]; balances: Record<string, string>; allocations: Record<string, { free: string; reserved: string }>; saveOrder: (ids: string[]) => Promise<{ success: boolean; message: string }>; toggleSummaryAccount: (id: string, selected: boolean) => Promise<{ success: boolean; message: string }>; adjustAccount: AdjustAccount; renameAccount: RenameAccount; removeAccount: RemoveAccount; onOpenAccount: (id: string) => void; reordering: boolean }) {
   const [order, setOrder] = useState<string[]>(() => [...accounts].sort((a, b) => (a.sort_order ?? Infinity) - (b.sort_order ?? Infinity)).map(account => account.id));
   const [dragging, setDragging] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -158,7 +158,7 @@ export default function AccountCards({ accounts, balances, allocations, saveOrde
                 <path d={toggling === account.id ? 'M5 10h.5m4.5 0h.5m4.5 0h.5' : selected ? 'm4 10 4 4 8-9' : 'M4 10h12m-6-6v12'} />
               </svg>
             </button>
-            <AccountActions account={account} balance={amount} disabled={saving || mutating || !!dragging}
+            <AccountActions account={account} balance={amount} reserved={reserved} adjust={adjustAccount} disabled={saving || mutating || !!dragging}
               rename={renameAccount} remove={removeAccount} onBusy={busy => { mutationRef.current = busy; setMutating(busy); }}
               onResult={(message, removedId) => { setAnnouncement(message); if (removedId) { removedFocus.current = removedId; setFocusRevision(value => value + 1); } }} />
           </div>}
@@ -173,7 +173,7 @@ export default function AccountCards({ accounts, balances, allocations, saveOrde
         </article>;
       })}
     </div>
-    <span id={sortHelpId} className={s.srOnly}>{reordering ? (ordered.length > 1 ? 'Arrastra la tarjeta o usa las flechas para ordenar dentro del banco. Escape cancela el arrastre.' : 'Usa las flechas del banco para moverlo.') : 'Pulsa Enter para ver movimientos y alcancías.'}</span>
+    <span id={sortHelpId} className={s.srOnly}>{reordering ? (ordered.length > 1 ? 'Arrastra la tarjeta o usa las flechas para ordenar dentro del banco. Escape cancela el arrastre.' : 'Usa las flechas del banco para moverlo.') : 'Pulsa Enter para ver movimientos, ajustes y alcancías.'}</span>
     <p className={s.orderNote} role="status" aria-live="polite">{saving ? 'Guardando orden…' : announcement}</p>
   </>;
 }

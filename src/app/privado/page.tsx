@@ -37,7 +37,7 @@ import AccountsWorkspace from '@/components/accounts-workspace';
 import CategoriesSection from '@/components/categories-section';
 import { readAvatar, readBalanceHidden, readSummaryStartDay } from '@/lib/profile.mjs';
 import { updateAvatar, updateBalanceHidden, updateSummaryStartDay } from './profile-actions';
-import { updateAccountOrder, editCategory, removeCategory, editAccount, removeAccount, toggleAccountSummary } from './actions';
+import { updateAccountOrder, editCategory, removeCategory, editAccount, adjustAccount, removeAccount, toggleAccountSummary } from './actions';
 
 export const dynamic = 'force-dynamic';
 const sections = ['resumen', 'movimientos', 'cuentas', 'categorias', 'metas', 'pagos', 'tareas', 'configuracion'] as const;
@@ -59,7 +59,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const currentMonth = currentSummaryMonth(today, summaryDay);
   const selectedMonth = typeof params.mes === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(params.mes) && params.mes <= currentMonth ? params.mes : null;
   const month = selectedMonth ?? currentMonth;
-  const data = await readDashboard(db(), user.id);
+  const data = await readDashboard(db(), user.id, section === 'cuentas');
   const cashAccounts = data.accounts.filter((account: { account_type: string }) => account.account_type !== 'credit');
   const piggybanks = section === 'cuentas' ? await readPiggybanks(db(), user.id) : [];
   const cards = creditCards(data.accounts, data.movements);
@@ -85,7 +85,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
         </>}
         {section === 'cuentas' && data && <>
 
-          <AccountsWorkspace movements={data.movements} piggybanks={piggybanks} piggybankActions={{ create: addPiggybank, release: freePiggybank, topUp: increasePiggybank, rename: changePiggybankName }} today={today} creditSection={cardWorkspace} currencyTotals={data.totals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={data.totals.accounts} saveOrder={updateAccountOrder} toggleSummaryAccount={toggleAccountSummary} renameAccount={editAccount} removeAccount={removeAccount} accountForm={<SetupForms />} />
+          <AccountsWorkspace adjustments={data.adjustments} adjustAccount={adjustAccount} movements={data.movements} piggybanks={piggybanks} piggybankActions={{ create: addPiggybank, release: freePiggybank, topUp: increasePiggybank, rename: changePiggybankName }} today={today} creditSection={cardWorkspace} currencyTotals={data.totals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={data.totals.accounts} saveOrder={updateAccountOrder} toggleSummaryAccount={toggleAccountSummary} renameAccount={editAccount} removeAccount={removeAccount} accountForm={<SetupForms />} />
         </>}
         {section === 'categorias' && <CategoriesSection budgets={{ limits, save: addBudget, manage: manageBudget }} categories={data.categories} movements={data.movements} creation={<SetupForms category />} editCategory={editCategory} removeCategory={removeCategory} />}
         {section === 'metas' && goals && habits && <HabitsRewards data={habits} today={today}>

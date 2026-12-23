@@ -19,14 +19,22 @@ export function soles(value) {
   return `S/ ${negativeZero}${BigInt(whole).toLocaleString('es-PE')}.${fraction}`;
 }
 
+// Both balances are canonical signed decimal strings, including large accumulated totals.
+export function adjustmentCents(previous, next) {
+  return BigInt(next.replace('.', '')) - BigInt(previous.replace('.', ''));
+}
+
 /** Transfers change account balances but never income or expenses. */
-export function totals(movements, accounts) {
+export function totals(movements, accounts, adjustments = []) {
   let income = 0n, expense = 0n;
   const balances = new Map();
   const add = (id, value) => balances.set(id, (balances.get(id) ?? 0n) + value);
   if (accounts) for (const account of accounts) {
     if (account.account_type === 'credit') add(account.id, -toCents(account.opening_debt || '0.00'));
     else add(account.id, toCents(account.opening_balance || '0.00'));
+  }
+  for (const { account_id, previous_balance, new_balance } of adjustments) {
+    if (balances.has(account_id)) add(account_id, adjustmentCents(previous_balance, new_balance));
   }
   for (const movement of movements) {
     const cents = toCents(movement.amount);
