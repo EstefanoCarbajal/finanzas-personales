@@ -196,14 +196,16 @@ export default function AccountsWorkspace({ accounts, balances, accountForm, sav
         <div className={w.groups}>
           {bankGroups.map((bank, index) => {
             const members = visibleAccounts.filter(account => bankOf(account) === bank);
-            return <div key={bank} data-bank={bank} className={members.length > 1 || reordering ? w.fullGroup : w.bankGroup}>
-              {reordering && bankGroups.length > 1 &&
-                <div className={w.bankOrder}>
+            return <div key={bank} data-bank={bank} className={w.bankGroup}>
+              {bankGroups.length > 1 &&
+                <div className={w.bankHeading}>
                   <h3>{bank}</h3>
-                  <button type="button" aria-label={`Subir ${bank}`} disabled={orderSaving || index === 0}
-                    onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index - 1]))}>↑</button>
-                  <button type="button" aria-label={`Bajar ${bank}`} disabled={orderSaving || index === bankGroups.length - 1}
-                    onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index + 1]))}>↓</button>
+                  {reordering && <>
+                    <button type="button" aria-label={`Subir ${bank}`} disabled={orderSaving || index === 0}
+                      onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index - 1]))}>↑</button>
+                    <button type="button" aria-label={`Bajar ${bank}`} disabled={orderSaving || index === bankGroups.length - 1}
+                      onClick={() => void persistOrder(reorderBanks(orderedAccounts(accounts, orderRef.current), bank, bankGroups[index + 1]))}>↓</button>
+                  </>}
                 </div>}
               <AccountCards accounts={members} balances={balances} allocations={allocations} saveOrder={ids => saveGroupOrder(bank, ids)}
                 toggleSummaryAccount={toggleSelection} renameAccount={renameAccount} removeAccount={removeAccount}

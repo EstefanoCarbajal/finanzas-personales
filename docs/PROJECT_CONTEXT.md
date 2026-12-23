@@ -1,3 +1,9 @@
+## Distribución por banco en Dinero libre · 23/12/2026
+
+La vista habitual conserva la distribución de «Ordenar». Cada banco ocupa su propia fila y aparece con su nombre cuando hay varios grupos en la moneda visible. Una cuenta sola aprovecha todo el ancho. Las del mismo banco comparten fila, hasta tres según el espacio disponible. Las flechas de ordenación solo aparecen al activar «Ordenar».
+
+No cambian los cálculos ni el guardado del orden. Compilación, tipos y 71 pruebas locales correctas. El alcance de la comprobación visual consta en STATUS. Sin publicación.
+
 ## Dinero libre en Cuentas · 22/12/2026
 
 En demo y privado cada cuenta muestra el importe libre y, solo si corresponde, el reservado en alcancías. El contador indica cuántas cuentas de la moneda visible suman al saldo. La ayuda aclara que este saldo incluye las alcancías. Las cuentas sin banco se identifican con una billetera y las bancarias con una ilustración en los colores del banco. Los nombres largos ocupan hasta dos líneas.

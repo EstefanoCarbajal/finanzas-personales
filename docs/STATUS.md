@@ -1,3 +1,9 @@
+## Distribución por banco en Dinero libre · 23/12/2026
+
+- La vista habitual y «Ordenar» comparten filas y encabezados por banco. Las cuentas de bancos distintos ya no comparten fila. Se mantienen la selección, el menú y el acceso al detalle en la vista habitual.
+- En Chrome local con cinco cuentas ficticias en tres grupos de la demo se verificaron las filas, el ancho de las tarjetas en ambos modos y la ausencia de desbordamiento horizontal a 320, 390, 760, 901, 1280 y 1580 px. Se probaron el cambio de orden de un banco, la selección, abrir con Enter, volver y cambiar a USD sin cuentas.
+- En privado se comprobó un solo grupo con dos cuentas al activar y desactivar «Ordenar». Se cerró la sesión y se eliminó la identidad ficticia de la base de pruebas con TLS. Pasaron 71 pruebas, compilación y tipos. Queda pendiente la revisión táctil en dispositivo físico. Sin publicación.
+
 ## Dinero libre en Cuentas · 22/12/2026
 
 - Se incorporaron ilustraciones propias, un contador de cuentas incluidas en el saldo y ayuda desplegable. Cada tarjeta distingue el dinero libre de la reserva. Se añadieron flechas para ordenar cuentas dentro de un banco y un acceso al alta cuando la moneda seleccionada no tiene cuentas.
