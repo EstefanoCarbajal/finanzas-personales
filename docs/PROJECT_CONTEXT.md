@@ -1,3 +1,35 @@
+## Integración de Movimientos y Cuentas · 23/12/2026
+
+Se preparó una entrega independiente desde `baa04af` para publicar ambos rediseños, incluida la distribución por banco de Dinero libre. Se excluyeron los cambios de Resumen por moneda y Mis tareas de la rama de desarrollo. Esta entrega no requiere migraciones. Compilación, tipos, 69 pruebas y comprobación en localhost correctas. El despliegue se verifica después de actualizar `main`.
+
+## Distribución por banco en Dinero libre · 23/12/2026
+
+La vista habitual conserva la distribución de «Ordenar». Cada banco ocupa su propia fila y aparece con su nombre cuando hay varios grupos en la moneda visible. Una cuenta sola aprovecha todo el ancho. Las del mismo banco comparten fila, hasta tres según el espacio disponible. Las flechas de ordenación solo aparecen al activar «Ordenar».
+
+No cambian los cálculos ni el guardado del orden. Compilación, tipos y 71 pruebas locales correctas. El alcance de la comprobación visual consta en STATUS. Sin publicación.
+
+## Dinero libre en Cuentas · 22/12/2026
+
+En demo y privado cada cuenta muestra el importe libre y, solo si corresponde, el reservado en alcancías. El contador indica cuántas cuentas de la moneda visible suman al saldo. La ayuda aclara que este saldo incluye las alcancías. Las cuentas sin banco se identifican con una billetera y las bancarias con una ilustración en los colores del banco. Los nombres largos ocupan hasta dos líneas.
+
+«Ordenar» permite mover cuentas del mismo banco mediante botones, teclado o arrastre. Se conservan el orden por bancos y las reglas de cálculo. Se verificaron en localhost los importes y la persistencia de la selección y el orden con una identidad ficticia. Queda pendiente comprobar la interacción táctil en un dispositivo físico. Sin publicación.
+
+## Cuentas y tarjetas · 22/12/2026
+
+La cabecera sigue el diseño de Movimientos. El resumen por moneda distingue saldo seleccionado, deuda y crédito disponible. Las cuentas muestran dinero libre, banco, selección del total y menú de opciones. Dos bancos con una cuenta cada uno pueden compartir fila. Se conservan la identidad de cada banco, el orden por grupos y el máximo de tres cuentas por fila. Las tarjetas de crédito comparten el diseño compacto con Configuración. Se redujo la altura de las alcancías vacías.
+
+El alta de cuenta propone la moneda visible y al guardar muestra la moneda creada. En privado, el formulario compartido con Categorías espera a que se actualice la vista antes de cerrarse. El detalle de una cuenta se conserva cuando se actualizan las alcancías. Sin cambios de esquema, reglas de saldo ni publicación.
+
+Pasaron compilación, tipos y 71 pruebas. Chrome local confirmó navegación, alta en dólares, selección, orden y reserva con datos ficticios. STATUS detalla las pruebas y los pendientes de dispositivo físico, accesibilidad y regresión.
+
+## Historial de Movimientos · 22/12/2026
+
+La vista adopta la cabecera de Categorías y muestra el historial en una lista que se adapta al ancho disponible. Cada fila reúne descripción, categoría, cuenta, fecha e importe firmado según el contexto. Las transferencias indican origen y destino. El historial de cuentas y tarjetas reutiliza la lista en modo de lectura. El registro sigue en «Nuevo movimiento».
+
+Se mantienen el período financiero, los filtros combinables y la exportación a Excel. Se puede buscar sin tildes. En privado, el menú de cada fila agrupa Editar y Eliminar. En móvil se usan selectores de mes y tipo, y los importes largos tienen una línea propia. Se ajustó la barra superior compartida hasta 355 px para que quepa el título.
+
+Pasaron 71 pruebas, compilación y tipos. Revisión local en Chrome con demo y usuario ficticio detallada en STATUS. Quedan pendientes móvil físico, lector de pantalla y revisión específica de tarjetas y USD. Sin cambios de esquema, reglas de cálculo ni publicación.
+
 ## Metas y hábitos · 17/12/2026
 
 - La barra lateral tiene una sola opción «Metas y hábitos» (`metas`) para el registro diario, las metas de ahorro y los premios. La página privada acepta también los enlaces anteriores con `seccion=habitos` y `seccion=planificacion`. Resumen lleva al bloque de ahorro. La demo reconoce las etiquetas anteriores de navegación.

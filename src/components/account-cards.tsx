@@ -1,13 +1,14 @@
 'use client';
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { soles } from '@/lib/money.mjs';
+import { walletMoney } from './wallet-money';
 import type { Account } from './accounts-workspace';
 import s from './accounts.module.css';
 import bankStyle from './account-bank.module.css';
+import AccountIllustration from './account-illustration';
 import AccountActions, { type RenameAccount, type RemoveAccount } from './account-actions';
 
-export default function AccountCards({ accounts, balances, freeBalances, saveOrder, toggleSummaryAccount, renameAccount, removeAccount, onOpenAccount, reordering }: { accounts: Account[]; balances: Record<string, string>; freeBalances: Record<string, string>; saveOrder: (ids: string[]) => Promise<{ success: boolean; message: string }>; toggleSummaryAccount: (id: string, selected: boolean) => Promise<{ success: boolean; message: string }>; renameAccount: RenameAccount; removeAccount: RemoveAccount; onOpenAccount: (id: string) => void; reordering: boolean }) {
+export default function AccountCards({ accounts, balances, allocations, saveOrder, toggleSummaryAccount, renameAccount, removeAccount, onOpenAccount, reordering }: { accounts: Account[]; balances: Record<string, string>; allocations: Record<string, { free: string; reserved: string }>; saveOrder: (ids: string[]) => Promise<{ success: boolean; message: string }>; toggleSummaryAccount: (id: string, selected: boolean) => Promise<{ success: boolean; message: string }>; renameAccount: RenameAccount; removeAccount: RemoveAccount; onOpenAccount: (id: string) => void; reordering: boolean }) {
   const [order, setOrder] = useState<string[]>(() => [...accounts].sort((a, b) => (a.sort_order ?? Infinity) - (b.sort_order ?? Infinity)).map(account => account.id));
   const [dragging, setDragging] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -48,7 +49,7 @@ export default function AccountCards({ accounts, balances, freeBalances, saveOrd
       const result = await saveOrder(ids);
       if (!result.success) throw new Error(result.message);
       savedOrder.current = ids;
-      setAnnouncement(result.message);
+      setAnnouncement('');
     } catch (error) {
       latestOrder.current = savedOrder.current;
       setOrder(savedOrder.current);
@@ -64,9 +65,16 @@ export default function AccountCards({ accounts, balances, freeBalances, saveOrd
     try {
       const result = await toggleSummaryAccount(id, selected);
       if (!result.success) throw new Error(result.message);
-      setAnnouncement(result.message);
+      setAnnouncement('');
     } catch (error) { setAnnouncement(error instanceof Error ? error.message : 'No pudimos actualizar el resumen.'); }
     finally { mutationRef.current = false; setMutating(false); setToggling(null); }
+  }
+
+  function step(index: number, direction: number) {
+    const target = ordered[index + direction];
+    if (!target || savingRef.current || mutationRef.current || drag.current) return;
+    move(ordered[index].id, target.id);
+    void persist();
   }
 
   function updateOffset() {
@@ -87,7 +95,7 @@ export default function AccountCards({ accounts, balances, freeBalances, saveOrd
   }, [accounts, focusRevision]);
 
   function start(event: PointerEvent<HTMLElement>, id: string) {
-    if (event.button !== 0 || !event.isPrimary || savingRef.current || mutationRef.current || drag.current || (event.target instanceof Element && event.target.closest('[data-account-actions]'))) return;
+    if (event.button !== 0 || !event.isPrimary || savingRef.current || mutationRef.current || drag.current || (event.target instanceof Element && event.target.closest('button, [data-account-actions]'))) return;
     event.currentTarget.focus({ preventScroll: true });
     drag.current = { id, pointerId: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, left: event.currentTarget.offsetLeft, top: event.currentTarget.offsetTop, active: false };
     // Capture on the stable grid so DOM reordering never interrupts the gesture.
@@ -118,10 +126,10 @@ export default function AccountCards({ accounts, balances, freeBalances, saveOrd
     <div ref={grid} data-account-grid className={s.accountGrid} onPointerMove={track} onPointerUp={() => finish()} onPointerCancel={() => finish(true)} onLostPointerCapture={() => finish(true)}>
       {ordered.map((account, index) => {
         const amount = balances[account.id] || '0.00';
-        const freeAmount = freeBalances[account.id] || amount;
+        const { free: freeAmount, reserved } = allocations[account.id];
         const bankLabel = account.bank_code || 'Sin banco';
         const selected = account.summary_selected !== false;
-        return <article data-account-card={account.id} data-bank={account.bank_code || ''} key={account.id} role="group" tabIndex={0} aria-label={`Cuenta ${account.name}, ${bankLabel}`} aria-roledescription={reordering ? 'Cuenta ordenable' : undefined} aria-disabled={saving || mutating || undefined} aria-describedby={sortHelpId} onPointerDown={event => { if (reordering) start(event, account.id); }} onClick={event => { if (!reordering && !savingRef.current && !mutationRef.current && !(event.target instanceof Element && event.target.closest('button, [data-account-actions]'))) onOpenAccount(account.id); }} style={dragging === account.id ? { '--drag-x': `${offset.x}px`, '--drag-y': `${offset.y}px` } as CSSProperties : undefined} className={`${s.accountCard} ${bankStyle.palette} ${reordering ? s.reordering : ''} ${dragging === account.id ? s.dragging : ''}`} onKeyDown={event => {
+        return <article data-selected={selected} data-account-card={account.id} data-bank={account.bank_code || ''} key={account.id} role="group" tabIndex={0} aria-label={`Cuenta ${account.name}, ${bankLabel}`} aria-roledescription={reordering ? 'Cuenta ordenable' : undefined} aria-disabled={saving || mutating || undefined} aria-describedby={sortHelpId} onPointerDown={event => { if (reordering && ordered.length > 1) start(event, account.id); }} onClick={event => { if (!reordering && !savingRef.current && !mutationRef.current && !(event.target instanceof Element && event.target.closest('button, [data-account-actions]'))) onOpenAccount(account.id); }} style={dragging === account.id ? { '--drag-x': `${offset.x}px`, '--drag-y': `${offset.y}px` } as CSSProperties : undefined} className={`${s.accountCard} ${bankStyle.palette} ${reordering ? s.reordering : ''} ${dragging === account.id ? s.dragging : ''}`} onKeyDown={event => {
             if (event.target !== event.currentTarget) return;
             if (event.key === 'Escape' && drag.current) { event.preventDefault(); finish(true); return; }
             if (!reordering && (event.key === ' ' || event.key === 'Enter')) { event.preventDefault(); if (!savingRef.current && !mutationRef.current) onOpenAccount(account.id); return; }
@@ -129,17 +137,43 @@ export default function AccountCards({ accounts, balances, freeBalances, saveOrd
             const direction = ['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : ['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : 0;
             if (!direction) return;
             event.preventDefault();
-            const target = ordered[index + direction];
-            if (!savingRef.current && !mutationRef.current && !drag.current && target) { move(account.id, target.id); void persist(); }
+            step(index, direction);
           }}>
-          <span aria-hidden="true" className={bankStyle.print} />
-          <div className={s.cardTop}><span className={s.bankName} aria-hidden="true">{bankLabel}</span><div className={s.cardControls}><button type="button" className={`${s.brandMark} ${selected ? s.brandMarkSelected : ''}`} aria-label={`${selected ? 'Quitar' : 'Añadir'} ${account.name} ${selected ? 'del' : 'al'} total de cuentas`} aria-pressed={selected} disabled={saving || mutating || !!dragging} onPointerDown={event => event.stopPropagation()} onClick={event => { event.stopPropagation(); void toggleSummary(account.id, !selected); }}>{toggling === account.id ? '·' : selected ? <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-9" /></svg> : <span aria-hidden="true">+</span>}</button><AccountActions account={account} balance={amount} disabled={saving || mutating || !!dragging} rename={renameAccount} remove={removeAccount} onBusy={busy => { mutationRef.current = busy; setMutating(busy); }} onResult={(message, removedId) => { setAnnouncement(message); if (removedId) { removedFocus.current = removedId; setFocusRevision(value => value + 1); } }} /></div></div>
-          <div className={s.cardBottom}><div className={s.accountCopy}><h3><span className={s.srOnly}>{bankLabel} - </span>{account.name}</h3><strong className={`${s.accountBalance} ${freeAmount.startsWith('-') ? s.negative : ''}`}>{account.currency === 'USD' ? `$ ${freeAmount}` : soles(freeAmount)}</strong></div></div>
-          {reordering && <span className={s.moveHint} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M8 12V5a2 2 0 0 1 4 0v5-3a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v5c0 4-2.5 7-6.5 7h-1c-2 0-3.3-.7-4.5-2L4 15a2 2 0 0 1 3-2.5L8 14" /></svg></span>}
+          <AccountIllustration cash={!account.bank_code} />
+          <div className={s.accountCopy}>
+            <h3 title={account.name}>{account.name}</h3>
+            <span>{bankLabel}</span>
+          </div>
+          {reordering ? <div className={s.stepButtons}>
+            {ordered.length > 1 && <>
+              <button type="button" aria-label={`Subir cuenta ${account.name}`} disabled={saving || index === 0} onClick={() => step(index, -1)}>↑</button>
+              <button type="button" aria-label={`Bajar cuenta ${account.name}`} disabled={saving || index === ordered.length - 1} onClick={() => step(index, 1)}>↓</button>
+            </>}
+          </div> : <div className={s.cardControls}>
+            <button type="button" className={s.brandMark} title={selected ? 'Quitar del saldo seleccionado' : 'Añadir al saldo seleccionado'}
+              aria-label={`${selected ? 'Quitar' : 'Añadir'} ${account.name} ${selected ? 'del' : 'al'} total de cuentas`}
+              aria-pressed={selected} disabled={saving || mutating || !!dragging} onPointerDown={event => event.stopPropagation()}
+              onClick={event => { event.stopPropagation(); void toggleSummary(account.id, !selected); }}>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d={toggling === account.id ? 'M5 10h.5m4.5 0h.5m4.5 0h.5' : selected ? 'm4 10 4 4 8-9' : 'M4 10h12m-6-6v12'} />
+              </svg>
+            </button>
+            <AccountActions account={account} balance={amount} disabled={saving || mutating || !!dragging}
+              rename={renameAccount} remove={removeAccount} onBusy={busy => { mutationRef.current = busy; setMutating(busy); }}
+              onResult={(message, removedId) => { setAnnouncement(message); if (removedId) { removedFocus.current = removedId; setFocusRevision(value => value + 1); } }} />
+          </div>}
+          <div className={s.figures}>
+            <strong className={`${s.accountBalance} ${freeAmount.startsWith('-') ? s.negative : ''}`}>
+              {walletMoney(freeAmount, account.currency)}
+            </strong>
+            {reserved !== '0.00' && <span className={s.reserved}>{walletMoney(reserved, account.currency)} en alcancías</span>}
+          </div>
+          {!reordering && <svg className={s.chevron} viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>}
+          {reordering && ordered.length > 1 && <span className={s.moveHint} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M8 12V5a2 2 0 0 1 4 0v5-3a2 2 0 0 1 4 0v4-2a2 2 0 0 1 4 0v5c0 4-2.5 7-6.5 7h-1c-2 0-3.3-.7-4.5-2L4 15a2 2 0 0 1 3-2.5L8 14" /></svg></span>}
         </article>;
       })}
     </div>
-    <span id={sortHelpId} className={s.srOnly}>{reordering ? 'Arrastra la tarjeta o usa las flechas para ordenar dentro del banco. Escape cancela el arrastre.' : 'Pulsa Enter para ver movimientos y alcancías.'}</span>
+    <span id={sortHelpId} className={s.srOnly}>{reordering ? (ordered.length > 1 ? 'Arrastra la tarjeta o usa las flechas para ordenar dentro del banco. Escape cancela el arrastre.' : 'Usa las flechas del banco para moverlo.') : 'Pulsa Enter para ver movimientos y alcancías.'}</span>
     <p className={s.orderNote} role="status" aria-live="polite">{saving ? 'Guardando orden…' : announcement}</p>
   </>;
 }

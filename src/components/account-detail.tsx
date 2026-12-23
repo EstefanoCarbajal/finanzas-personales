@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, useTransition, type CSSProperties } from 'react';
-import { soles } from '@/lib/money.mjs';
+import { walletMoney } from './wallet-money';
 import { accountAllocation, accountMovements } from '@/lib/piggybank-policy.mjs';
 import type { Account } from './accounts-workspace';
 import MovementsTable, { type PrivateMovement } from '@/app/privado/movements-table';
@@ -119,7 +119,7 @@ export default function AccountDetail({ account, balance, banks, movements, acti
   const { reserved, free } = accountAllocation(balance, banks);
   const cents = BigInt(balance.replace('.', ''));
   const percentage = cents > BigInt(0) ? Number(BigInt(reserved.replace('.', '')) * BigInt(10000) / cents) / 100 : 0;
-  const money = (value: string) => account.currency === 'USD' ? `$ ${value}` : soles(value);
+  const money = (value: string) => walletMoney(value, account.currency);
   const history = accountMovements(movements, account.id);
   function openCreate() { setError(''); setCreating(true); if (!requestId.current) requestId.current = crypto.randomUUID(); }
   function submit(formElement: HTMLFormElement) {
@@ -190,7 +190,7 @@ export default function AccountDetail({ account, balance, banks, movements, acti
     });
   }
   return <div className={s.detail}>
-    <button type="button" className={s.back} onClick={onBack}>‹ Todas mis cuentas</button>
+    <button type="button" className={s.back} onClick={onBack}>‹ Volver a cuentas</button>
     <section className={`${s.hero} ${bankStyle.palette}`} data-bank={account.bank_code || ''} aria-labelledby="account-detail-title">
       <span className={bankStyle.print} aria-hidden="true" />
       <div className={s.heroCopy}><span className={s.bank}>{account.bank_code || 'Sin banco'} · {account.currency || 'PEN'}</span><h1 id="account-detail-title" tabIndex={-1}>{account.name}</h1><span className={s.balanceLabel}>Dinero libre</span><strong className={s.balance}>{money(free)}</strong><div className={s.allocationBar} role="img" aria-label={`${money(reserved)} en alcancías y ${money(free)} libres`}><span style={{ width: `${Math.min(100, percentage)}%` }} /></div><div className={s.legend}><span><i />En alcancías <b>{money(reserved)}</b></span><span><i aria-hidden="true" style={{ visibility: 'hidden' }} />Total <b>{money(balance)}</b></span></div></div>

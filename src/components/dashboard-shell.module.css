@@ -43,6 +43,7 @@
 @media(max-height:850px) and (min-width:901px){.sidebar{padding-top:22px}.navItem{min-height:54px}.encouragement{margin-top:22px;padding-top:15px}.encouragement h2{font-size:18px}.encouragement p{font-size:10px}.profile{min-height:72px;padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.shell *{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:600px){.topActions{gap:8px}.register svg{box-sizing:border-box;width:28px;height:28px;padding:4px}.sectionTitle{overflow-wrap:anywhere}.topActions .demoBadge{padding:5px 6px;font-size:10px}}
+@media(max-width:355px){.topbar{padding-inline:10px;gap:6px}.topContext{gap:2px}.sectionTitle{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.drawer[open] .drawerInner{animation:drawerEnter .32s cubic-bezier(.2,.8,.2,1) both}@keyframes drawerEnter{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}}
 
 /* Keep every sidebar block readable on short screens; scroll the rail instead. */

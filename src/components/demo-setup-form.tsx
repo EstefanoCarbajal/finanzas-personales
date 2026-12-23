@@ -16,7 +16,8 @@ export default function DemoSetupForm(props: SetupProps) {
   const [name, setName] = useState('');
   const [kind, setKind] = useState('expense');
   const [icon, setIcon] = useState('tag');
-  const [currency, setCurrency] = useState('PEN');
+  const [draftCurrency, setCurrency] = useState<string | null>(null);
+  const currency = draftCurrency ?? modal?.currency ?? 'PEN';
   const [bank, setBank] = useState('');
   const [openingBalance, setOpeningBalance] = useState('');
   const [feedback, setFeedback] = useState({ message: '', success: false });
@@ -35,9 +36,9 @@ export default function DemoSetupForm(props: SetupProps) {
     }
     setName('');
     if (!category) {
-      setBank(''); setCurrency('PEN'); setOpeningBalance('');
+      setBank(''); setCurrency(null); setOpeningBalance('');
     }
-    modal?.finish();
+    modal?.finish(category ? undefined : currency);
     setFeedback({ message: category ? 'Categoría creada.' : 'Cuenta creada.', success: true });
   }
   return <form onSubmit={submit}><AccountSetupFields category={category} name={name} onNameChange={setName} currency={currency} onCurrencyChange={setCurrency} bank={bank} onBankChange={setBank} openingBalance={openingBalance} onOpeningBalanceChange={setOpeningBalance} kind={kind} onKindChange={setKind} icon={icon} onIconChange={setIcon} message={feedback.message} success={feedback.success} /></form>;

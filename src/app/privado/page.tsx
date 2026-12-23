@@ -80,7 +80,6 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
           <SummaryGoal goal={goals?.[0]} />
         </>}
         {section === 'movimientos' && data && <>
-          <section className="page-heading"><div><h1>Movimientos</h1></div></section>
           <MovementsWorkspace><MovementsTable movements={data.movements} accounts={data.accounts} categories={data.categories} today={today} /></MovementsWorkspace>
         </>}
         {section === 'cuentas' && data && <>
