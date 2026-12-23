@@ -73,7 +73,8 @@ function Celebration({ finished }: { finished: string }) {
 const filters = ['Hoy', 'Pendientes', 'Próximas', 'Todas', 'Hechas'] as const;
 type Filter = typeof filters[number] | 'Día';
 
-export default function TaskList({ tasks, today: initialToday, save, demo = false }: {
+export default function TaskList({ tasks, today: initialToday, save, demo = false, categoriesEnabled = true }: {
+  categoriesEnabled?: boolean;
   tasks: Task[]; today: string; save: (change: TaskChange) => Promise<string>; demo?: boolean;
 }) {
   const [today, setToday] = useState(initialToday);
@@ -117,6 +118,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
   const list = categoryFilter === null ? allTasks : allTasks.filter(task => (task.category ?? '') === categoryFilter);
 
   function categoryField(value: string, update: (value: string) => void, id: string) {
+    if (!categoriesEnabled) return null;
     return <label className={s.category}>Categoría
       <input list={id} placeholder="Sin categoría" maxLength={40} value={value} disabled={pending}
         onChange={event => update(event.target.value)} />
@@ -226,7 +228,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
         </svg>Ver tablero
       </button>
     </header>
-    <label className={s.category}>Filtrar por categoría
+    {categoriesEnabled && <label className={s.category}>Filtrar por categoría
       <select disabled={pending} value={categoryFilter ?? '\u0000'}
         onChange={event => {
           const next = event.target.selectedIndex === 0 ? null : event.target.value;
@@ -237,7 +239,7 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
         <option value="">Sin categoría</option>
         {categories.map(name => <option key={name}>{name}</option>)}
       </select>
-    </label>
+    </label>}
     <div className={s.hero}>
       <div className={s.progress}>
         <span>{selected ? (selected === today ? 'HOY · ' : '') + dateLabel(selected, { weekday: 'long', day: 'numeric', month: 'short' }) : 'PROGRESO TOTAL'}</span>

@@ -1,3 +1,17 @@
+## Publicación del proyecto local completo · 23/12/2026
+
+- Se confirmó `9cf7c6c` en GitHub y el cambio de versión en Hostinger. Por HTTPS el acceso devolvió 200, las secciones privadas y la demo redirigieron al login, se mantuvo noindex y los estilos de Movimientos y Cuentas coincidieron byte a byte con la compilación local.
+- El propietario amplió la entrega al proyecto local completo y solicitó el SQL. Se reconciliaron los dos historiales sin perder las notas anteriores. La única migración adicional es la 027. El código permite trabajar antes de importar el SQL y habilita los campos y filtros al detectar la columna.
+- Pasaron las 72 pruebas locales, compilación, tipos e integración de tareas. Se verificó la migración registrada en la base de pruebas con TLS y se ensayó el SQL de phpMyAdmin con tablas ficticias aisladas. Se comprobó el rechazo de otra base, lectura y escritura sin la columna, primera aplicación, conservación de tareas, segunda ejecución sin duplicar y coincidencia de la huella. Se retiraron las tablas de ensayo.
+- En Chrome local con una identidad ficticia se verificaron el saldo USD en Resumen y la creación y persistencia de una categoría de tarea tras recargar. Mis tareas no presentó desbordamiento horizontal a 1440, 390 y 320 px. Se cerró la sesión y se eliminó la identidad temporal.
+- El panel de Hostinger requirió iniciar sesión. No se verificó el respaldo ni se ejecutó SQL en producción. El archivo incremental se entrega al propietario para importar tras comprobar su respaldo. La publicación del código no migra MySQL.
+
+## Validación previa a publicar Movimientos y Cuentas · 23/12/2026
+
+El usuario autorizó aplicar los cambios a `main`. Se aislaron Movimientos y Cuentas de la rama de desarrollo `19c9a00`. Sin Resumen por moneda, Mis tareas, migración 027 ni archivos generados. Pasaron las 69 pruebas de esta selección, la compilación y la comprobación de tipos.
+
+En Chrome local se abrió Movimientos en demo y privado y se probó la búsqueda en la demo. En Cuentas se compararon los anchos de cinco cuentas en tres grupos entre 320 y 1580 px, en ambos modos. Se probaron el orden, la selección, el detalle, el estado vacío en USD y un solo grupo en privado. Se cerró la sesión y se eliminó la identidad temporal de la base de pruebas con TLS. Pendientes en este punto el envío y la comprobación del despliegue.
+
 ## Distribución por banco en Dinero libre · 23/12/2026
 
 - La vista habitual y «Ordenar» comparten filas y encabezados por banco. Las cuentas de bancos distintos ya no comparten fila. Se mantienen la selección, el menú y el acceso al detalle en la vista habitual.

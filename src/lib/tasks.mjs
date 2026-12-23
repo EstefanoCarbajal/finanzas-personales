@@ -18,9 +18,17 @@ export function taskTitle(value) {
   return title;
 }
 
-export async function readTasks(pool, userId) {
+// El despliegue de Git y la migración 027 se realizan por separado.
+export async function taskCategoriesAvailable(pool) {
+  const [columns] = await pool.execute(
+    "SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'personal_tasks' AND COLUMN_NAME = 'category'"
+  );
+  return columns.length > 0;
+}
+
+export async function readTasks(pool, userId, categoriesEnabled = true) {
   const [rows] = await pool.execute(
-    'SELECT id, title, category, important, done, in_progress, due_on FROM personal_tasks WHERE user_id = ? ORDER BY created_at DESC, id',
+    `SELECT id, title, ${categoriesEnabled ? 'category' : 'NULL AS category'}, important, done, in_progress, due_on FROM personal_tasks WHERE user_id = ? ORDER BY created_at DESC, id`,
     [userId]
   );
   return rows.map(row => ({ ...row, important: Boolean(row.important), done: Boolean(row.done), in_progress: Boolean(row.in_progress) }));
@@ -36,23 +44,28 @@ export async function changeTask(pool, userId, change) {
     throw new TaskError('Elige una fecha válida o deja la tarea sin fecha.');
   }
 
-  // The client UUID doubles as a request ID. A retry cannot overwrite an edited task.
-  if (type === 'create') {
-    const title = taskTitle(value);
-    await pool.execute(
-      'INSERT INTO personal_tasks (user_id, id, title, category, due_on) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id',
-      [userId, id, title, taskCategory(change.category), change.due_on]
-    );
-    return;
-  }
-
   const owner = [userId, id];
   let result;
-  if (type === 'delete') {
-    [result] = await pool.execute('DELETE FROM personal_tasks WHERE user_id = ? AND id = ?', owner);
-  } else if (type === 'edit') {
+  if (type === 'create' || type === 'edit') {
     const title = taskTitle(value);
-    [result] = await pool.execute('UPDATE personal_tasks SET title = ?, category = ?, due_on = ? WHERE user_id = ? AND id = ?', [title, taskCategory(change.category), change.due_on, ...owner]);
+    const category = taskCategory(change.category);
+    const enabled = await taskCategoriesAvailable(pool);
+    if (!enabled && category !== null) throw new TaskError('Las categorías aún no están disponibles.');
+    const fields = enabled ? [title, category, change.due_on] : [title, change.due_on];
+    if (type === 'create') {
+      // Una repetición del alta no debe sobrescribir una tarea editada.
+      await pool.execute(enabled
+        ? 'INSERT INTO personal_tasks (user_id, id, title, category, due_on) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id'
+        : 'INSERT INTO personal_tasks (user_id, id, title, due_on) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id',
+        [...owner, ...fields]);
+      return;
+    }
+    [result] = await pool.execute(enabled
+      ? 'UPDATE personal_tasks SET title = ?, category = ?, due_on = ? WHERE user_id = ? AND id = ?'
+      : 'UPDATE personal_tasks SET title = ?, due_on = ? WHERE user_id = ? AND id = ?',
+      [...fields, ...owner]);
+  } else if (type === 'delete') {
+    [result] = await pool.execute('DELETE FROM personal_tasks WHERE user_id = ? AND id = ?', owner);
   } else if (type === 'stage') {
     const flags = stageFlags(value);
     if (!flags) throw new TaskError('Elige un estado válido.');

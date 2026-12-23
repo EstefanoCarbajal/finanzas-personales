@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { taskTitle, taskCategory, changeTask, TaskError } from '../src/lib/tasks.mjs';
+import { taskTitle, taskCategory, changeTask, readTasks, taskCategoriesAvailable, TaskError } from '../src/lib/tasks.mjs';
 import { calendarDays, taskViews, taskOrder, validTaskDate, stageFlags, stageOf } from '../src/lib/task-calendar.mjs';
 
 test('Las tareas conservan acentos y espacios internos y tienen un máximo de 120 caracteres', () => {
@@ -60,4 +60,28 @@ test('Categoría opcional de tarea', () => {
   assert.equal(taskCategory(' '), null);
   assert.equal(taskCategory(null), null);
   for (const value of [false, 'a'.repeat(41), 'a\nb']) assert.throws(() => taskCategory(value), TaskError);
+});
+
+test('Antes de la migración 027 las tareas se leen y guardan sin perder categorías en silencio', async () => {
+  const id = randomUUID(), owner = randomUUID(), written = [];
+  const pool = { async execute(sql, args) {
+    if (sql.includes('information_schema.COLUMNS')) return [[]];
+    if (sql.startsWith('SELECT')) {
+      assert.match(sql, /NULL AS category/);
+      assert.deepEqual(args, [owner]);
+      return [[]];
+    }
+    assert.doesNotMatch(sql, /category/);
+    written.push(args);
+    return [{ affectedRows: 1 }];
+  } };
+  const enabled = await taskCategoriesAvailable(pool);
+  assert.equal(enabled, false);
+  assert.deepEqual(await readTasks(pool, owner, enabled), []);
+  for (const type of ['create', 'edit']) {
+    const change = { type, id, value: 'Leer', due_on: null };
+    await changeTask(pool, owner, change);
+    await assert.rejects(changeTask(pool, owner, { ...change, category: 'Estudio' }), TaskError);
+  }
+  assert.deepEqual(written, [[owner, id, 'Leer', null], ['Leer', null, owner, id]]);
 });

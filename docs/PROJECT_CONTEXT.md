@@ -1,3 +1,13 @@
+## Publicación del proyecto local completo · 23/12/2026
+
+Tras publicar Movimientos y Cuentas en `9cf7c6c`, el propietario amplió el alcance a todo el proyecto versionado, incluido Resumen por moneda, categorías de tareas, documentación y migración 027. El SQL de producción se entrega por separado para que el propietario compruebe el respaldo y lo importe en phpMyAdmin. No se sustituyen datos ni se versionan secretos.
+
+El código consulta si existe la columna `personal_tasks.category`. Hasta que se aplique la 027 se pueden leer, crear y editar tareas sin categorías. Tras aplicarla basta recargar Mis tareas. Se comprobó la compatibilidad en pruebas antes y después de la migración, con 72 pruebas locales, integración de tareas, compilación y tipos correctos. La activación en la base real queda pendiente de la importación.
+
+## Integración de Movimientos y Cuentas · 23/12/2026
+
+Se preparó una entrega independiente desde `baa04af` para publicar ambos rediseños, incluida la distribución por banco de Dinero libre. Se excluyeron los cambios de Resumen por moneda y Mis tareas de la rama de desarrollo. Esta entrega no requiere migraciones. Compilación, tipos, 69 pruebas y comprobación en localhost correctas. El despliegue se verifica después de actualizar `main`.
+
 ## Distribución por banco en Dinero libre · 23/12/2026
 
 La vista habitual conserva la distribución de «Ordenar». Cada banco ocupa su propia fila y aparece con su nombre cuando hay varios grupos en la moneda visible. Una cuenta sola aprovecha todo el ancho. Las del mismo banco comparten fila, hasta tres según el espacio disponible. Las flechas de ordenación solo aparecen al activar «Ordenar».

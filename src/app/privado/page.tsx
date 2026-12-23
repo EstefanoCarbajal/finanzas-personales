@@ -30,7 +30,7 @@ import PlanningPanel from './planning-panel';
 import GoalsPanel from './goals-panel';
 import HabitsRewards from './habits-rewards';
 import TaskList from '@/components/task-list';
-import { readTasks } from '@/lib/tasks.mjs';
+import { readTasks, taskCategoriesAvailable } from '@/lib/tasks.mjs';
 import { saveTask } from './task-actions';
 import PrivateDashboardShell from './private-dashboard-shell';
 import AccountsWorkspace from '@/components/accounts-workspace';
@@ -50,6 +50,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const requested = rawSection === 'planificacion' || rawSection === 'habitos' ? 'metas' : rawSection;
   const section: Section = sections.includes(requested as Section) ? requested as Section : 'resumen';
   const canCreateUsers = section === 'configuracion' && await isUserAdmin(db(), user.id);
+  const taskCategories = section === 'tareas' && await taskCategoriesAvailable(db());
   const managedUsers = canCreateUsers ? await readManagedUsers(db(), user.id) : [];
   const avatar = await readAvatar(db(), user.id);
   const balanceHidden = section === 'resumen' ? await readBalanceHidden(db(), user.id) : false;
@@ -73,7 +74,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
 
   return <FinancialPeriodProvider day={summaryDay} today={today} initialMonth={selectedMonth}><PrivateDashboardShell active={section} avatar={avatar} saveAvatarAction={updateAvatar} accounts={data.accounts} categories={data.categories} today={today} requestId={randomUUID()} sessionAction={<form action={signOut}><button type="submit">Cerrar sesión</button></form>}>
       <div className="content">
-        {section === 'tareas' && <TaskList today={today} tasks={await readTasks(db(), user.id)} save={saveTask} />}
+        {section === 'tareas' && <TaskList today={today} categoriesEnabled={taskCategories} tasks={await readTasks(db(), user.id, taskCategories)} save={saveTask} />}
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
           <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balances={data.totals.byCurrency ?? {}} />
