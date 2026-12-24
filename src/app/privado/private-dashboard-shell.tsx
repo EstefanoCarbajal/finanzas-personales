@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useState, type ComponentProps } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ComponentProps } from 'react';
 import DashboardShell from '@/components/dashboard-shell';
 import MovementModal from '@/components/movement-modal';
 import MovementForm from './movement-form';
@@ -20,13 +20,19 @@ export default function PrivateDashboardShell({ accounts, categories, today, req
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState('');
   const openForm = useCallback(() => { setNotice(''); setOpen(true); }, []);
-  const saved = useCallback(() => { setOpen(false); setNotice('✓ Movimiento guardado'); }, []);
+  const saved = useCallback((message: string) => { setOpen(false); setNotice('✓ ' + message); }, []);
+  useEffect(() => {
+    if (!notice || shell.active === 'resumen') return;
+    const timer = window.setTimeout(() => setNotice(''), 6000);
+    return () => window.clearTimeout(timer);
+  }, [notice, shell.active]);
 
   return <RegistrationContext.Provider value={{ open: openForm, notice }}>
     <DashboardShell {...shell} onNewMovement={openForm}>
+      {shell.active !== 'resumen' && notice && <p role="status" className="notice">{notice}</p>}
       {children}
       <MovementModal open={open} onClose={() => setOpen(false)} pending={pending}>
-        <MovementForm accounts={accounts} categories={categories} today={today} requestId={requestId} modal onSuccess={saved} onPendingChange={setPending} />
+        <MovementForm open={open} accounts={accounts} categories={categories} today={today} requestId={requestId} modal onSuccess={saved} onPendingChange={setPending} />
       </MovementModal>
     </DashboardShell>
   </RegistrationContext.Provider>;

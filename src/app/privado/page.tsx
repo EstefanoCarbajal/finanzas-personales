@@ -59,7 +59,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const currentMonth = currentSummaryMonth(today, summaryDay);
   const selectedMonth = typeof params.mes === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(params.mes) && params.mes <= currentMonth ? params.mes : null;
   const month = selectedMonth ?? currentMonth;
-  const data = await readDashboard(db(), user.id, section === 'cuentas');
+  const data = await readDashboard(db(), user.id, section === 'cuentas', today);
   const cashAccounts = data.accounts.filter((account: { account_type: string }) => account.account_type !== 'credit');
   const piggybanks = section === 'cuentas' ? await readPiggybanks(db(), user.id) : [];
   const cards = creditCards(data.accounts, data.movements);
@@ -81,7 +81,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
           <SummaryGoal goal={goals?.[0]} />
         </>}
         {section === 'movimientos' && data && <>
-          <MovementsWorkspace><MovementsTable movements={data.movements} accounts={data.accounts} categories={data.categories} today={today} /></MovementsWorkspace>
+          <MovementsWorkspace><MovementsTable movements={data.movements} upcoming={data.upcoming} accounts={data.accounts} categories={data.categories} today={today} /></MovementsWorkspace>
         </>}
         {section === 'cuentas' && data && <>
 

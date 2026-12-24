@@ -55,7 +55,15 @@ test('MySQL: credit purchases, repayments, edit/delete rollback, ownership and c
     assert.equal(data.totals.debt, '250.00'); assert.equal(data.totals.expense, '300.25');
     await assert.rejects(deleteMovement(pool, users[1], purchaseId));
     await assert.rejects(createGoal(pool, users[0], { account_id: card, name: 'No ahorrar a crédito', target_amount: '10.00' }));
-    await assert.rejects(schedulePayment(pool, users[0], { account_id: card, category_id: expenseCategory, description: 'No pagar a crédito', amount: '1.00', due_on: todayLima() }));
+    await schedulePayment(pool, users[0], { account_id: card, category_id: expenseCategory, description: 'Pago pendiente con tarjeta', amount: '1.00', due_on: todayLima() });
+    const future = '2099-01-01';
+    const nextPurchase = { ...purchase, request_id: randomUUID(), occurred_on: future, confirm_future: future };
+    await saveMovement(pool, users[0], nextPurchase);
+    const planned = await readDashboard(pool, users[0]);
+    assert.equal(planned.upcoming.length, 1);
+    assert.deepEqual(planned.totals, data.totals);
+    await assert.rejects(save({ kind: 'expense', account_id: card, category_id: expenseCategory, amount: '550.00' }), /movimientos futuros/);
+    await deleteMovement(pool, users[0], planned.upcoming[0].id);
     await assert.rejects(deleteAccount(pool, users[0], card));
     const concurrent = await createCreditCard(pool, users[0], { name: 'QA concurrente', credit_limit: '100.00' });
     const result = await Promise.allSettled([save({ kind: 'expense', account_id: concurrent, category_id: expenseCategory, amount: '60.00' }), save({ kind: 'expense', account_id: concurrent, category_id: expenseCategory, amount: '60.00' })]);
@@ -104,6 +112,7 @@ test('MySQL: credit purchases, repayments, edit/delete rollback, ownership and c
     await assert.rejects(pool.execute('UPDATE accounts SET credit_limit = 0 WHERE id = ? AND user_id = ?', [card, users[0]]));
   } finally {
     for (const user of users) {
+      await pool.execute('DELETE FROM scheduled_payments WHERE user_id = ?', [user]);
       await pool.execute('DELETE FROM movements WHERE user_id = ?', [user]);
       await pool.execute('DELETE FROM categories WHERE user_id = ?', [user]);
       await pool.execute('DELETE FROM accounts WHERE user_id = ?', [user]);

@@ -1,3 +1,4 @@
+import { balanceTimeline } from './movement-dates.mjs';
 import { decimal, toCents } from './money.mjs';
 
 export class PiggybankError extends Error {}
@@ -33,6 +34,17 @@ export function assertReservations(balances, banks) {
   for (const accountId of new Set(banks.map(bank => bank.account_id))) {
     if (BigInt(accountAllocation(balances[accountId] || '0.00', banks.filter(bank => bank.account_id === accountId)).free.replace('.', '')) < 0n) {
       throw new PiggybankError('El saldo libre no alcanza. Libera dinero de tus alcancías antes de continuar.');
+    }
+  }
+}
+
+export function assertReservationTimeline(movements, accounts, adjustments, banks, today) {
+  if (!banks.length) return;
+  for (const { date, balances } of balanceTimeline(movements, accounts, adjustments, today)) {
+    try { assertReservations(balances, banks); }
+    catch (error) {
+      if (date === today || !(error instanceof PiggybankError)) throw error;
+      throw new PiggybankError('El saldo libre no alcanzaría para cubrir las alcancías el ' + date.split('-').reverse().join('/') + '. Revisa tus movimientos futuros.');
     }
   }
 }

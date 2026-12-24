@@ -1,3 +1,11 @@
+## Movimientos con fecha futura · 24/12/2026
+
+El alta de gastos, ingresos y transferencias y la edición privada permiten una fecha posterior a hoy en Lima. El aviso muestra fecha completa, importe y cuentas, ofrece «Usar hoy» y exige confirmar la fecha antes de programar. Cambiar datos o cerrar el borrador borra la confirmación. Tras programar, el siguiente registro vuelve a hoy. La demo conserva el 11/11/2026 como fecha de referencia y se reinicia al recargar.
+
+Se guarda una sola fila en `movements`. Al consultar la aplicación desde la fecha elegida, cuenta automáticamente en el historial y los cálculos. Hasta entonces aparece en «Movimientos futuros», fuera del saldo, deuda, presupuestos, ajustes y Excel actuales. Al editar una fecha que cruza el día de hoy se advierte del efecto. Se comprueban la línea de crédito, los pagos de tarjeta y las reservas de alcancías hoy y por cada fecha futura. Sin migraciones ni tareas en segundo plano adicionales. «Pagos futuros» mantiene su flujo independiente. Registrar la misma operación en ambos sitios puede duplicarla.
+
+Compilación, tipos, 78 pruebas locales, integración selectiva y revisión en Chrome local con datos ficticios. STATUS detalla la cobertura y los pendientes. Sin publicación.
+
 ## Ajustes de saldo por cuenta · 23/12/2026
 
 En Cuentas, el menú de tres puntos permite «Ajustar saldo» en cuentas de dinero en PEN y USD. El usuario escribe el saldo total real, incluidas las alcancías, revisa la diferencia y puede indicar un motivo. El detalle muestra «Historial de ajustes» por cuenta con fecha y hora de Lima, saldo anterior, nuevo saldo, diferencia y motivo, desde el más reciente. Una corrección posterior se registra con otro ajuste. Se protege la eliminación de cuentas con historial. Las tarjetas de crédito conservan su propio flujo.

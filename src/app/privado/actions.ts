@@ -23,7 +23,7 @@ import type { ResultSetHeader } from 'mysql2';
 export async function adjustAccount(input: AdjustmentInput) {
   const user = await requireUser();
   try { await adjustBalance(db(), user.id, input); }
-  catch (error) { return { success: false, message: error instanceof AdjustmentError ? error.message : 'No pudimos guardar el ajuste.' }; }
+  catch (error) { return { success: false, message: error instanceof AdjustmentError || error instanceof PiggybankError ? error.message : 'No pudimos guardar el ajuste.' }; }
   revalidatePath('/privado');
   return { success: true, message: 'Saldo ajustado. Puedes consultar el historial en la cuenta.' };
 }
@@ -69,7 +69,7 @@ export async function addMovement(_previous: { message: string; success: boolean
     return { message: error instanceof InputError || error instanceof CreditError || error instanceof PiggybankError ? error.message : 'No pudimos guardar el movimiento. Inténtalo de nuevo.', success: false };
   }
   revalidatePath('/privado');
-  return { message: 'Movimiento guardado.', success: true };
+  return { message: form.get('confirm_future') ? 'Movimiento programado. Puedes revisarlo en Movimientos.' : 'Movimiento guardado.', success: true };
 }
 
 export async function editMovement(_previous: { message: string; success: boolean }, form: FormData) {

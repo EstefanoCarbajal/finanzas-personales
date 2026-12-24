@@ -2,10 +2,10 @@
 import { FinancialPeriodProvider } from '@/components/financial-period';
 import { useWalletHistory } from './use-wallet-history';
 
-import { validatePiggybankName, balanceAfterTopUp, remainingAfterRelease, accountAllocation, assertReservations, validatePiggybank } from "@/lib/piggybank-policy.mjs";
+import { validatePiggybankName, balanceAfterTopUp, remainingAfterRelease, accountAllocation, assertReservationTimeline, validatePiggybank } from "@/lib/piggybank-policy.mjs";
 import type { Piggybank, PiggybankActions } from "./account-detail";
 import CreditCards from "./credit-cards";
-import { creditCards, validateCard } from "@/lib/credit.mjs";
+import { creditCards, assertCreditTimeline, validateCard } from "@/lib/credit.mjs";
 import type { MovementAccount } from "./movement-fields";
 import SettingsWorkspace from "./settings-workspace";
 import { useState, useRef } from "react";
@@ -69,7 +69,9 @@ export default function Dashboard() {
   const [notice, setNotice] = useState("");
 
   const categoriesById = new Map(categories.map(category => [category.id, category]));
-  const sharedMovements = movements.map(m => ({ id: String(m.id), currency: accounts.find(a => a.id === (m.accountId || "cash"))?.currency || "PEN", kind: m.kind || (m.amount > 0 ? "income" : "expense"), description: m.name, occurred_on: m.date, amount: (Math.abs(m.amount) / 100).toFixed(2), account_id: m.accountId || "cash", destination_id: m.destinationId || null, account_type: accounts.find(a => a.id === (m.accountId || "cash"))?.account_type, destination_type: accounts.find(a => a.id === m.destinationId)?.account_type || null, account_name: accounts.find(a => a.id === (m.accountId || "cash"))?.name || "Cuenta", destination_name: accounts.find(a => a.id === m.destinationId)?.name || null, category_id: m.kind === "transfer" ? null : m.categoryId || null, category_icon: categoriesById.get(m.categoryId || "")?.icon, category_color: categoriesById.get(m.categoryId || "")?.color, category_name: m.kind === "transfer" ? null : categoriesById.get(m.categoryId || "")?.name || m.category }));
+  const ledger = movements.map(m => ({ id: String(m.id), currency: accounts.find(a => a.id === (m.accountId || "cash"))?.currency || "PEN", kind: m.kind || (m.amount > 0 ? "income" : "expense"), description: m.name, occurred_on: m.date, amount: (Math.abs(m.amount) / 100).toFixed(2), account_id: m.accountId || "cash", destination_id: m.destinationId || null, account_type: accounts.find(a => a.id === (m.accountId || "cash"))?.account_type, destination_type: accounts.find(a => a.id === m.destinationId)?.account_type || null, account_name: accounts.find(a => a.id === (m.accountId || "cash"))?.name || "Cuenta", destination_name: accounts.find(a => a.id === m.destinationId)?.name || null, category_id: m.kind === "transfer" ? null : m.categoryId || null, category_icon: categoriesById.get(m.categoryId || "")?.icon, category_color: categoriesById.get(m.categoryId || "")?.color, category_name: m.kind === "transfer" ? null : categoriesById.get(m.categoryId || "")?.name || m.category }));
+  const sharedMovements = ledger.filter(m => m.occurred_on <= '2026-11-11');
+  const upcoming = ledger.filter(m => m.occurred_on > '2026-11-11').sort((a, b) => a.occurred_on.localeCompare(b.occurred_on));
   const accountTotals = totals(sharedMovements, accounts, adjustments);
   const cards = creditCards(accounts, sharedMovements);
   const availableByCurrency = Object.fromEntries(['PEN', 'USD'].map(currency => [currency, decimal(cards.filter((card: { currency?: string; available: string }) => (card.currency || 'PEN') === currency).reduce((sum: bigint, card: { available: string }) => sum + toCents(card.available), BigInt(0)))]));
@@ -80,6 +82,7 @@ export default function Dashboard() {
     try {
       const value = prepareAdjustment(current, accountAllocation(current, banks).reserved, input);
       const row = { ...value, account_id: input.accountId, request_id: input.requestId, created_at: new Date().toISOString() };
+      assertReservationTimeline(ledger, accounts, [...adjustments, row], piggybanks, '2026-11-11');
       setAdjustments(rows => rows.some(item => item.request_id === row.request_id) ? rows : [row, ...rows]);
       return { success: true, message: 'Saldo ajustado en la demo.' };
     } catch (error) { return { success: false, message: (error as Error).message }; }
@@ -89,17 +92,16 @@ export default function Dashboard() {
     const destination = accounts.find(a => a.name === movement.destination);
     if (!account || (movement.kind === 'transfer' && (!destination || account.id === destination.id))) return 'Elige una cuenta y destino diferentes.';
     if (account.account_type === 'credit' && movement.kind !== 'expense') return 'Una tarjeta solo admite compras como gasto.';
+    if (destination && (destination.currency || "PEN") !== (account.currency || "PEN")) return "No puedes mezclar PEN y USD en un mismo movimiento.";
     const draft = { ...movement, id: Date.now(), categoryId: categories.find(category => category.name === movement.category && category.kind === movement.kind)?.id, accountId: account.id, destinationId: destination?.id || null };
-    const proposed = { kind: movement.kind, account_id: account.id, destination_id: destination?.id || null, amount: (Math.abs(movement.amount) / 100).toFixed(2) };
-    for (const card of creditCards(accounts, [...sharedMovements, proposed])) {
-      if (BigInt(card.debt.replace('.', '')) < BigInt(0)) return 'El pago no puede superar la deuda de la tarjeta.';
-      if (BigInt(card.available.replace('.', '')) < BigInt(0)) return 'La compra supera el crédito disponible.';
-    }
-    try { assertReservations(totals([...sharedMovements, proposed], accounts, adjustments).accounts, piggybanks); }
-    catch { return 'El saldo libre no alcanza. Libera dinero de tus alcancías antes de continuar.'; }
+    const proposed = { occurred_on: movement.date, kind: movement.kind, account_id: account.id, destination_id: destination?.id || null, amount: (Math.abs(movement.amount) / 100).toFixed(2) };
+    try {
+      assertCreditTimeline([...ledger, proposed], accounts.filter(a => a.account_type === 'credit'), '2026-11-11');
+      assertReservationTimeline([...ledger, proposed], accounts, adjustments, piggybanks, '2026-11-11');
+    } catch (error) { return (error as Error).message; }
     setMovements(current => [draft, ...current]);
     setFormOpen(false);
-    setNotice("Movimiento añadido a la demo. Se borrará al recargar la página.");
+    setNotice(movement.date > "2026-11-11" ? "Movimiento programado en la demo." : "Movimiento añadido a la demo. Se borrará al recargar la página.");
   }
   const piggybankChangeRequests = useRef(new Set<string>());
   const piggybankActions: PiggybankActions = {
@@ -121,6 +123,7 @@ export default function Dashboard() {
         if (!slot) return { success: false, message: 'Ya tienes cuatro alcancías en esta cuenta.' };
         if (toCents(value.amount) > BigInt(accountAllocation(accountTotals.accounts[accountId] || '0.00', existing).free.replace('.', ''))) return { success: false, message: 'El importe supera el dinero libre de esta cuenta.' };
         const bank = { ...value, id: String(form.get('id')), account_id: accountId, slot };
+        assertReservationTimeline(ledger, accounts, adjustments, [...piggybanks, bank], '2026-11-11');
         setPiggybanks(current => current.some(item => item.id === bank.id) ? current : [...current, bank]);
         return { success: true, message: 'Dinero separado. Los cambios de la demo se reinician al recargar.' };
       } catch (error) { return { success: false, message: error instanceof Error ? error.message : 'Revisa los datos de la alcancía.' }; }
@@ -133,6 +136,7 @@ export default function Dashboard() {
         const balance = balanceAfterTopUp(bank.amount, amount);
         const free = accountAllocation(accountTotals.accounts[bank.account_id] || '0.00', piggybanks.filter(item => item.account_id === bank.account_id)).free;
         if (toCents(amount) > toCents(free)) return { success: false, message: 'El saldo libre no alcanza para agregar ese importe.' };
+        assertReservationTimeline(ledger, accounts, adjustments, piggybanks.map(item => item.id === id ? { ...item, amount: balance } : item), '2026-11-11');
         piggybankChangeRequests.current.add(requestId);
         setPiggybanks(current => current.map(item => item.id === id ? { ...item, amount: balance } : item));
         return { success: true, message: 'Dinero agregado a tu alcancía.' };
@@ -158,6 +162,7 @@ export default function Dashboard() {
       if (accounts.some(a => a.id !== id && a.name.localeCompare(value.name, 'es', { sensitivity: 'base' }) === 0)) return { success: false, message: 'Ya tienes una cuenta o tarjeta con ese nombre.' };
       const card = cards.find((card: { id: string }) => card.id === id);
       if (toCents(value.credit_limit) < toCents(card.debt)) return { success: false, message: 'La línea no puede ser menor que la deuda actual.' };
+      assertCreditTimeline(ledger, [{ ...existing, ...value }], '2026-11-11');
       setAccounts(current => current.map(a => a.id === id ? { ...a, ...value } : a));
       return { success: true, message: 'Tarjeta actualizada en la demo.' };
     } catch (error) { return { success: false, message: error instanceof Error ? error.message : 'Revisa los datos.' }; }
@@ -165,7 +170,7 @@ export default function Dashboard() {
     const card = accounts.find(a => a.id === id && a.account_type === 'credit');
     if (!card) return { success: false, message: 'La tarjeta ya no está disponible.' };
     if (toCents(card.opening_debt || '0') > BigInt(0)) return { success: false, message: 'Esta tarjeta tiene deuda inicial y no se puede eliminar.' };
-    if (sharedMovements.some(m => m.account_id === id || m.destination_id === id)) return { success: false, message: 'Esta tarjeta tiene movimientos asociados. Conservamos su historial.' };
+    if (ledger.some(m => m.account_id === id || m.destination_id === id)) return { success: false, message: 'Esta tarjeta tiene movimientos asociados. Conservamos su historial.' };
     setAccounts(current => current.filter(a => a.id !== id));
     return { success: true, message: 'Tarjeta eliminada de la demo.' };
   }} cards={cards} accounts={cashAccounts} today="2026-11-11" create={async form => {
@@ -207,7 +212,7 @@ export default function Dashboard() {
           }} />
         </>}
 
-        {section === "Movimientos" && <MovementsWorkspace><MovementsTable movements={sharedMovements} demo notice={notice} /></MovementsWorkspace>}
+        {section === "Movimientos" && <MovementsWorkspace><MovementsTable movements={sharedMovements} upcoming={upcoming} demo notice={notice} /></MovementsWorkspace>}
         {section === "Cuentas" && <AccountsDemo adjustments={adjustments} adjustAccount={adjustAccount} notice={notice} movements={sharedMovements} piggybanks={piggybanks} piggybankActions={piggybankActions} creditSection={cardWorkspace} currencyTotals={accountTotals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={accountTotals.accounts} saveOrder={async ids => { setAccounts(current => [...ids.map(id => current.find(account => account.id === id)!).filter(Boolean), ...current.filter(a => a.account_type === 'credit')]); return { success: true, message: 'Orden actualizado en la demo.' }; }} toggleSummaryAccount={async (id, selected) => { if (!accounts.some(account => account.id === id && account.account_type !== 'credit')) return { success: false, message: 'La cuenta ya no está disponible.' }; setAccounts(current => current.map(account => account.id === id ? { ...account, summary_selected: selected } : account)); return { success: true, message: selected ? 'Cuenta incluida en el total de la demo.' : 'Cuenta excluida del total de la demo.' }; }} renameAccount={async (id, name, bank) => {
           const trimmed = name.trim();
           if (!trimmed || trimmed.length > 80) return { success: false, message: 'Escribe un nombre de hasta 80 caracteres.' };
@@ -219,7 +224,7 @@ export default function Dashboard() {
           if (adjustments.some(row => row.account_id === id)) return { success: false, message: 'Conservamos esta cuenta porque tiene ajustes de saldo.' };
           if (demoGoals.some(goal => goal.account_id === id)) return { success: false, message: 'Esta cuenta tiene metas de ahorro asociadas.' };
           if (piggybanks.some(bank => bank.account_id === id)) return { success: false, message: 'Libera sus alcancías antes de eliminar esta cuenta.' };
-          if (sharedMovements.some(movement => movement.account_id === id || movement.destination_id === id)) return { success: false, message: 'Esta cuenta tiene movimientos asociados y no se puede eliminar.' };
+          if (ledger.some(movement => movement.account_id === id || movement.destination_id === id)) return { success: false, message: 'Esta cuenta tiene movimientos asociados y no se puede eliminar.' };
           setAccounts(current => current.filter(account => account.id !== id));
           return { success: true, message: 'Cuenta eliminada en la demo.' };
         }} onAddAccount={(name, currency = 'PEN', bank = 'BCP', openingBalance = '0.00') => setAccounts(current => [...current, { id: crypto.randomUUID(), name, currency, bank_code: bank, opening_balance: openingBalance || '0.00', summary_selected: true }])} />}
@@ -228,13 +233,13 @@ export default function Dashboard() {
           if (!category) return { success: false, message: 'La categoría ya no está disponible.' };
           if (!name || name.length > 80 || !['income', 'expense'].includes(input.kind) || !validCategoryIcon(input.icon)) return { success: false, message: 'Revisa el nombre, tipo e icono.' };
           if (categories.some(item => item.id !== id && item.kind === input.kind && item.name.localeCompare(name, 'es', { sensitivity: 'base' }) === 0)) return { success: false, message: 'Ya tienes una categoría con ese nombre y tipo.' };
-          if (input.kind !== category.kind && (budgets.limits.some(limit => limit.category_id === id) || sharedMovements.some(movement => movement.category_id === id))) return { success: false, message: 'Esta categoría está en uso. Puedes cambiar nombre e icono, pero conserva su tipo.' };
+          if (input.kind !== category.kind && (budgets.limits.some(limit => limit.category_id === id) || ledger.some(movement => movement.category_id === id))) return { success: false, message: 'Esta categoría está en uso. Puedes cambiar nombre e icono, pero conserva su tipo.' };
           setCategories(current => current.map(item => item.id === id ? { ...item, ...input, name, color: input.color === 'auto' ? null : input.color } : item));
           return { success: true, message: 'Categoría actualizada en la demo.' };
         }} removeCategory={async id => {
           if (!categories.some(item => item.id === id)) return { success: false, message: 'La categoría ya no está disponible.' };
           if (budgets.limits.some(limit => limit.category_id === id)) return { success: false, message: 'Esta categoría tiene presupuestos asociados.' };
-          if (sharedMovements.some(movement => movement.category_id === id)) return { success: false, message: 'Esta categoría tiene movimientos asociados y no se puede eliminar.' };
+          if (ledger.some(movement => movement.category_id === id)) return { success: false, message: 'Esta categoría tiene movimientos asociados y no se puede eliminar.' };
           setCategories(current => current.filter(item => item.id !== id));
           return { success: true, message: 'Categoría eliminada en la demo.' };
         }} onAddCategory={(name, kind, icon, color) => setCategories(current => [...current, { id: crypto.randomUUID(), name, kind, icon, color }])} />}
@@ -247,6 +252,6 @@ export default function Dashboard() {
 
         <footer><span>Vista previa · Datos ficticios</span></footer>
       </div>
-    <MovementModal open={formOpen} onClose={() => setFormOpen(false)} demo><DemoMovementForm onAdd={addMovement} accounts={accounts} categories={categories} modal /></MovementModal>
+    <MovementModal open={formOpen} onClose={() => setFormOpen(false)} demo><DemoMovementForm open={formOpen} onAdd={addMovement} accounts={accounts} categories={categories} modal /></MovementModal>
   </DashboardShell></FinancialPeriodProvider>;
 }

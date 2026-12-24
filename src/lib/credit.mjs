@@ -1,3 +1,4 @@
+import { balanceTimeline, todayLima } from './movement-dates.mjs';
 import { toCents, decimal, totals } from './money.mjs';
 import { BANK_CODES } from './banks.mjs';
 import { catalogBank, catalogCardName, modelsFor } from './card-catalog.mjs';
@@ -118,9 +119,17 @@ export function creditCards(accounts, movements) {
 export async function checkCreditLedger(connection, userId) {
   const [cards] = await connection.execute("SELECT id, account_type, credit_limit, opening_debt FROM accounts WHERE user_id = ? AND account_type = 'credit' FOR UPDATE", [userId]);
   if (!cards.length) return;
-  const [movements] = await connection.execute('SELECT kind, account_id, destination_id, amount FROM movements WHERE user_id = ? FOR UPDATE', [userId]);
-  for (const card of creditCards(cards, movements)) {
-    if (BigInt(card.debt.replace('.', '')) < 0n) throw new CreditError('El cambio dejaría un pago mayor que la deuda de la tarjeta. Revisa primero sus pagos.');
-    if (BigInt(card.available.replace('.', '')) < 0n) throw new CreditError('El cambio supera la línea de crédito disponible. Revisa el importe o los movimientos de la tarjeta.');
+  const [movements] = await connection.execute('SELECT kind, account_id, destination_id, amount, occurred_on FROM movements WHERE user_id = ? FOR UPDATE', [userId]);
+  assertCreditTimeline(movements, cards, todayLima());
+}
+
+export function assertCreditTimeline(movements, cards, today) {
+  for (const { date, balances } of balanceTimeline(movements, cards, [], today)) {
+    for (const card of cards) {
+      const debt = -BigInt(balances[card.id].replace('.', ''));
+      const hint = date > today ? ' Revisa los movimientos futuros del ' + date.split('-').reverse().join('/') + '.' : '';
+      if (debt < 0n) throw new CreditError('El cambio dejaría un pago mayor que la deuda de la tarjeta.' + hint);
+      if (debt > toCents(card.credit_limit)) throw new CreditError('El cambio supera la línea de crédito disponible.' + hint);
+    }
   }
 }

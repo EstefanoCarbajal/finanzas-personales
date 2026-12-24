@@ -110,8 +110,9 @@ export async function readScheduledPayments(pool, userId) {
 export async function readPlanning(pool, userId, month, day = 1) {
   const limits = await readBudgetLimits(pool, userId);
   const { start, end } = summaryPeriod(month, day);
+  const today = todayLima();
   const [expenses] = await pool.execute(`SELECT category_id, amount, kind, currency, occurred_on FROM movements
-    WHERE user_id = ? AND kind = 'expense' AND occurred_on BETWEEN ? AND ?`, [userId, start, end]);
+    WHERE user_id = ? AND kind = 'expense' AND occurred_on BETWEEN ? AND ?`, [userId, start, end < today ? end : today]);
   const budgets = monthlyBudgets(limits, expenses, month, day).map(({ used, movements, ...budget }) => ({ ...budget, spent: decimal(used) }));
   return { budgets, payments: await readScheduledPayments(pool, userId) };
 }

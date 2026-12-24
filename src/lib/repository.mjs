@@ -1,3 +1,4 @@
+import { todayLima, movementDateError } from './movement-dates.mjs';
 import { readAdjustments } from './adjustments.mjs';
 import { checkCreditLedger } from './credit.mjs';
 import { checkAccountReservations } from './piggybanks.mjs';
@@ -7,7 +8,7 @@ import { tokenHash, verifyPassword, dummyHash } from './password.mjs';
 
 export class InputError extends Error {}
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
-export const todayLima = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+export { todayLima };
 
 export function validateMovement(input) {
   const { kind, account_id, destination_id, category_id, request_id, amount, occurred_on } = input;
@@ -16,9 +17,8 @@ export function validateMovement(input) {
   let cents;
   try { cents = toCents(amount); } catch { throw new InputError('Introduce un importe con hasta dos decimales.'); }
   if (cents <= 0n) throw new InputError('El importe debe ser mayor que cero.');
-  if (typeof occurred_on !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(occurred_on) || occurred_on < '1900-01-01' || occurred_on > todayLima()) throw new InputError('Selecciona una fecha válida, no futura.');
-  const date = new Date(`${occurred_on}T00:00:00Z`);
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== occurred_on) throw new InputError('La fecha no existe.');
+  const error = movementDateError(occurred_on, input.confirm_future, todayLima());
+  if (error) throw new InputError(error);
   if (kind === 'transfer') {
     if (!uuid(destination_id) || destination_id === account_id || category_id) throw new InputError('Elige otra cuenta de destino; una transferencia no tiene categoría.');
   } else if (!uuid(category_id) || destination_id) throw new InputError('Elige una categoría para el ingreso o gasto.');
@@ -100,18 +100,20 @@ export async function deleteMovement(pool, userId, movementId) {
   finally { connection.release(); }
 }
 
-export async function readDashboard(pool, userId, includeHistory = false) {
+export async function readDashboard(pool, userId, includeHistory = false, today = todayLima()) {
   const [accounts] = await pool.execute('SELECT id, name, sort_order, account_type, currency, bank_code, credit_network, credit_model, credit_limit, opening_debt, opening_balance, last_four, summary_selected FROM accounts WHERE user_id = ? ORDER BY name', [userId]);
   const normalizedAccounts = accounts.map(account => ({ ...account, summary_selected: Boolean(account.summary_selected) }));
   const [categories] = await pool.execute('SELECT id, name, kind, icon, color FROM categories WHERE user_id = ? ORDER BY name', [userId]);
-  const [movements] = await pool.execute(`SELECT m.id, m.kind, m.account_id, m.destination_id, m.amount, m.description, m.occurred_on, m.category_id, m.currency,
+  const [ledger] = await pool.execute(`SELECT m.id, m.kind, m.account_id, m.destination_id, m.amount, m.description, m.occurred_on, m.category_id, m.currency,
     a.name AS account_name, a.account_type, d.account_type AS destination_type, d.name AS destination_name, c.name AS category_name, c.icon AS category_icon, c.color AS category_color
     FROM movements m JOIN accounts a ON a.id = m.account_id AND a.user_id = m.user_id
     LEFT JOIN accounts d ON d.id = m.destination_id AND d.user_id = m.user_id
     LEFT JOIN categories c ON c.id = m.category_id AND c.user_id = m.user_id
     WHERE m.user_id = ? ORDER BY m.occurred_on DESC, m.created_at DESC, m.id`, [userId]);
+  const movements = ledger.filter(m => m.occurred_on <= today);
+  const upcoming = ledger.filter(m => m.occurred_on > today).reverse();
   const adjustments = await readAdjustments(pool, userId, { history: includeHistory });
-  return { accounts: normalizedAccounts, categories, movements, adjustments: includeHistory ? adjustments : [],
+  return { accounts: normalizedAccounts, categories, movements, upcoming, adjustments: includeHistory ? adjustments : [],
     totals: totals(movements, normalizedAccounts, adjustments) };
 }
 

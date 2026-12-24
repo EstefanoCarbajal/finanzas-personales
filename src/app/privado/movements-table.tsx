@@ -63,7 +63,7 @@ function MovementRow({ movement: m, accountContext, children }: {
   </li>;
 }
 
-export default function MovementsTable({ movements, demo = false, notice, accounts = [], categories = [], today = '', accountContext, readOnly = false }: { movements: PrivateMovement[]; demo?: boolean; notice?: string; accounts?: MovementAccount[]; categories?: MovementCategory[]; today?: string; accountContext?: string; readOnly?: boolean }) {
+export default function MovementsTable({ movements, upcoming = [], demo = false, notice, accounts = [], categories = [], today = '', accountContext, readOnly = false }: { movements: PrivateMovement[]; upcoming?: PrivateMovement[]; demo?: boolean; notice?: string; accounts?: MovementAccount[]; categories?: MovementCategory[]; today?: string; accountContext?: string; readOnly?: boolean }) {
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState('');
   const [query, setQuery] = useState('');
@@ -101,7 +101,7 @@ export default function MovementsTable({ movements, demo = false, notice, accoun
   const [removeState, removeAction, removePending] = useActionState((_previous: { message: string; success: boolean }, form: FormData) => removeMovement(form), { message: '', success: false });
   useEffect(() => { if (editing) editDialog.current?.showModal(); }, [editing]);
   useEffect(() => { if (removing) removeDialog.current?.showModal(); }, [removing]);
-  useEffect(() => { if (removeState.success) { removeDialog.current?.close(); setRemoving(null); } }, [removeState.success]);
+  useEffect(() => { if (removeState.success) { removeDialog.current?.close(); setRemoving(null); } }, [removeState]);
   const months = useMemo(() => [...new Set([...(initialMonth ? [initialMonth] : []), ...movements.map(m => currentSummaryMonth(m.occurred_on, day))])].sort().reverse(), [movements, initialMonth, day]);
   const search = normalizeSearch(query.trim());
   const filtered = useMemo(() => movements.filter(m => {
@@ -123,6 +123,18 @@ export default function MovementsTable({ movements, demo = false, notice, accoun
     } catch { setExportError('No pudimos exportar. Inténtalo de nuevo.'); }
     finally { setExporting(false); }
   }
+  function movementRow(m: PrivateMovement) {
+    return <MovementRow key={m.id} movement={m} accountContext={accountContext}>
+      {!demo && !readOnly && <button type="button" className={d.options} popoverTarget={menuId}
+        aria-label={`Opciones de ${m.description}`} onClick={event => {
+          const button = event.currentTarget;
+          const rect = button.getBoundingClientRect();
+          setMenu({ movement: m, button, top: rect.bottom + 116 <= window.innerHeight ? rect.bottom : Math.max(8, rect.top - 116), right: window.innerWidth - rect.right });
+        }}>
+        <Icon path="M12 5v.5M12 12v.5M12 19v.5" />
+      </button>}
+    </MovementRow>;
+  }
   return <div className={d.dashboard}>
     <section aria-labelledby="ledger-title">
       <div className={d.heading}>
@@ -135,6 +147,11 @@ export default function MovementsTable({ movements, demo = false, notice, accoun
         </button>
       </div>
       {exportError && <p role="alert">{exportError}</p>}
+      {upcoming.length > 0 && <details className={d.upcoming} open>
+        <summary>Movimientos futuros ({upcoming.length})</summary>
+        <p>Contarán desde la fecha indicada en Lima. El saldo actual y el Excel solo incluyen movimientos hasta hoy.</p>
+        <ul className={d.list} aria-label="Movimientos futuros">{upcoming.map(movementRow)}</ul>
+      </details>}
       <div className={d.panel}>
         <div className={d.controls}>
           <label className={d.search}>
@@ -163,19 +180,10 @@ export default function MovementsTable({ movements, demo = false, notice, accoun
           </div>
         </div>
         {filtered.length ? <ul className={d.list} aria-label="Historial">
-          {filtered.map(m => <MovementRow key={m.id} movement={m} accountContext={accountContext}>
-            {!demo && !readOnly && <button type="button" className={d.options} popoverTarget={menuId}
-              aria-label={`Opciones de ${m.description}`} onClick={event => {
-                const button = event.currentTarget;
-                const rect = button.getBoundingClientRect();
-                setMenu({ movement: m, button, top: rect.bottom + 116 <= window.innerHeight ? rect.bottom : Math.max(8, rect.top - 116), right: window.innerWidth - rect.right });
-              }}>
-              <Icon path="M12 5v.5M12 12v.5M12 19v.5" />
-            </button>}
-          </MovementRow>)}
+          {filtered.map(movementRow)}
         </ul> : <div className={d.empty}>
           <Icon path="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6" />
-          <h3>{movements.length ? 'Sin resultados' : 'Aún no hay movimientos'}</h3>
+          <h3>{movements.length ? 'Sin resultados' : upcoming.length ? 'Sin movimientos hasta hoy' : 'Aún no hay movimientos'}</h3>
           {movements.length > 0 && hasFilters && <button onClick={resetFilters}>Ver todos</button>}
         </div>}
       </div>

@@ -24,6 +24,29 @@ test('MySQL: alcancías aisladas, límite atómico, idempotencia y protección d
     for (const id of users) await pool.execute('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)', [id, `piggybank-${id}@example.invalid`, 'not-a-login-hash']);
     for (const [id, currency, type] of [[account, 'PEN', 'asset'], [other, 'PEN', 'asset'], [usd, 'USD', 'asset'], [card, 'PEN', 'credit']]) await pool.execute('INSERT INTO accounts (id, user_id, name, currency, account_type, opening_balance, credit_limit) VALUES (?, ?, ?, ?, ?, ?, ?)', [id, users[0], id, currency, type, type === 'credit' ? '0.00' : '100.00', type === 'credit' ? '500.00' : null]);
     await pool.execute('INSERT INTO categories (id, user_id, name, kind) VALUES (?, ?, ?, ?)', [category, users[0], 'Prueba', 'expense']);
+    await t.test('un movimiento futuro cuenta una sola vez al llegar su fecha y protege las reservas', async () => {
+      const date = '2099-06-08';
+      const draft = { ...movement('20.01'), occurred_on: date, confirm_future: date };
+      await assert.rejects(saveMovement(pool, users[1], draft), /disponible/);
+      await saveMovement(pool, users[0], draft);
+      await assert.rejects(saveMovement(pool, users[0], draft), /ya fue registrado/);
+      const before = await readDashboard(pool, users[0]);
+      assert.equal(before.movements.length, 0);
+      assert.equal(before.totals.accounts[account], '100.00');
+      assert.equal(before.upcoming.length, 1);
+      const id = before.upcoming[0].id;
+      const after = await readDashboard(pool, users[0], false, date);
+      assert.equal(after.movements.length, 1);
+      assert.equal(after.upcoming.length, 0);
+      assert.equal(after.totals.accounts[account], '79.99');
+      await assert.rejects(createPiggybank(pool, users[0], makeBank('80.00')), /movimientos futuros/);
+      await assert.rejects(updateMovement(pool, users[0], id, { ...draft, occurred_on: '2099-06-09' }), /Confirma/);
+      await updateMovement(pool, users[0], id, movement('10.00'));
+      assert.equal((await readDashboard(pool, users[0])).totals.accounts[account], '90.00');
+      await updateMovement(pool, users[0], id, draft);
+      await deleteMovement(pool, users[0], id);
+      assert.equal((await readDashboard(pool, users[0])).upcoming.length, 0);
+    });
     await t.test('propietario, tarjeta, saldo, reenvíos y monedas', async () => {
       await assert.rejects(createPiggybank(pool, users[1], makeBank()), /disponible/);
       await assert.rejects(createPiggybank(pool, users[0], makeBank('1.00', card)), /disponible/);

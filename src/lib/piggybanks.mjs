@@ -1,11 +1,10 @@
 import { readAdjustments } from './adjustments.mjs';
-import { totals } from './money.mjs';
-import { PiggybankError, assertReservations, validatePiggybank, remainingAfterRelease, balanceAfterTopUp, validatePiggybankName } from './piggybank-policy.mjs';
+import { todayLima } from './movement-dates.mjs';
+import { PiggybankError, assertReservationTimeline, validatePiggybank, remainingAfterRelease, balanceAfterTopUp, validatePiggybankName } from './piggybank-policy.mjs';
 
 const checkId = id => {
   if (typeof id !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)) throw new PiggybankError('Selecciona una cuenta o alcancía válida.');
 };
-const todayLima = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 export async function readPiggybanks(pool, userId) {
   const [banks] = await pool.execute('SELECT id, account_id, slot, name, amount, target_on FROM account_piggybanks WHERE user_id = ? ORDER BY account_id, slot', [userId]);
@@ -17,9 +16,9 @@ export async function checkAccountReservations(connection, userId) {
   const [banks] = await connection.execute('SELECT account_id, amount FROM account_piggybanks WHERE user_id = ? FOR UPDATE', [userId]);
   if (!banks.length) return;
   const [accounts] = await connection.execute('SELECT id, account_type, opening_balance, opening_debt FROM accounts WHERE user_id = ? FOR UPDATE', [userId]);
-  const [movements] = await connection.execute('SELECT kind, account_id, destination_id, amount FROM movements WHERE user_id = ? FOR UPDATE', [userId]);
+  const [movements] = await connection.execute('SELECT kind, account_id, destination_id, amount, occurred_on FROM movements WHERE user_id = ? FOR UPDATE', [userId]);
   const adjustments = await readAdjustments(connection, userId, { lock: true });
-  assertReservations(totals(movements, accounts, adjustments).accounts, banks);
+  assertReservationTimeline(movements, accounts, adjustments, banks, todayLima());
 }
 
 // A reservation is an allocation, never a movement, expense or transfer.
