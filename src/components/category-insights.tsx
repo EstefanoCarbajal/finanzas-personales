@@ -14,7 +14,7 @@ import MovementModal from './movement-modal';
 import palette from './category-color.module.css';
 import s from './category-insights.module.css';
 
-type ChartProps = { categories: CategoryItem[]; movements: PrivateMovement[] };
+type ChartProps = { upcoming: PrivateMovement[]; categories: CategoryItem[]; movements: PrivateMovement[] };
 type Kind = 'income' | 'expense';
 type Breakdown = Segment & { movements: PrivateMovement[] };
 type Slice = Omit<Breakdown, 'icon' | 'tone' | 'amountLabel' | 'shareLabel'> & { amount: bigint; share: number };
@@ -39,27 +39,28 @@ export default function CategoryInsights(props: ChartProps) {
   return <><CategoryChart {...props} kind="expense" /><CategoryChart {...props} kind="income" /></>;
 }
 
-export function CategoryMonth({ label, month, setMonth, periodLabel }: {
-  label: string; month: string; setMonth: (month: string) => void; periodLabel: string;
+export function CategoryMonth({ allowFuture = false, label, month, setMonth, periodLabel }: {
+  allowFuture?: boolean; label: string; month: string; setMonth: (month: string) => void; periodLabel: string;
 }) {
   const { currentMonth } = useFinancialPeriod();
+  const maxMonth = allowFuture ? '9999-12' : currentMonth;
   return <div className={s.month}>
     <button type="button" aria-label={`Mes anterior de ${label}`} disabled={month <= '0002-01'} onClick={() => setMonth(shiftMonth(month, -1))}><Chevron back /></button>
     <label title={periodLabel}>
       <span>{monthLabel(month)}</span>
       <span className={s.compactMonth}>{monthLabel(month, 'short')}</span>
-      <input aria-label={`Mes de ${label}`} type="month" value={month} min="0002-01" max={currentMonth}
+      <input aria-label={`Mes de ${label}`} type="month" value={month} min="0002-01" max={maxMonth}
         onChange={event => { if (event.target.value && event.target.validity.valid) setMonth(event.target.value); }}
         onClick={event => { if ('showPicker' in event.currentTarget) { event.preventDefault(); event.currentTarget.showPicker(); } }}
         onKeyDown={event => {
           if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.showPicker?.(); }
         }} />
     </label>
-    <button type="button" aria-label={`Mes siguiente de ${label}`} disabled={month >= currentMonth} onClick={() => setMonth(shiftMonth(month, 1))}><Chevron /></button>
+    <button type="button" aria-label={`Mes siguiente de ${label}`} disabled={month >= maxMonth} onClick={() => setMonth(shiftMonth(month, 1))}><Chevron /></button>
   </div>;
 }
 
-function CategoryChart({ movements, categories, kind }: ChartProps & { kind: Kind }) {
+function CategoryChart({ upcoming, movements, categories, kind }: ChartProps & { kind: Kind }) {
   const period = useFinancialPeriod();
   const [month, setMonth] = useState(period.month);
   const [currency, setCurrency] = useState('PEN');
@@ -67,8 +68,14 @@ function CategoryChart({ movements, categories, kind }: ChartProps & { kind: Kin
   const label = title.toLowerCase();
   const { start, end } = summaryPeriod(month, period.day);
   const periodLabel = period.day === 1 ? monthLabel(month) : formatPeriodRange(start, end);
-  const data = useMemo(() => categoryInsights(movements, month, currency, kind, period.day),
-    [movements, month, currency, kind, period.day]);
+  const future = month > period.currentMonth;
+  const [includeUpcoming, setIncludeUpcoming] = useState(false);
+  const canProject = month === period.currentMonth && upcoming.some(m =>
+    m.kind === kind && (m.currency || 'PEN') === currency && m.occurred_on >= start && m.occurred_on <= end);
+  const projected = future || (canProject && includeUpcoming);
+  const data = useMemo(() => categoryInsights(
+    future ? upcoming : projected ? [...movements, ...upcoming] : movements, month, currency, kind, period.day),
+    [movements, upcoming, future, projected, month, currency, kind, period.day]);
   return <section className={`${s.dashboard} ${palette.scope}`} data-kind={kind} aria-labelledby={`insights-${kind}-title`}>
     <header className={s.header}>
       <h2 id={`insights-${kind}-title`}>
@@ -80,14 +87,19 @@ function CategoryChart({ movements, categories, kind }: ChartProps & { kind: Kin
         {title} por categoría
       </h2>
       <div className={s.filters}>
-        <CategoryMonth label={label} month={month} setMonth={setMonth} periodLabel={periodLabel} />
+        <CategoryMonth allowFuture label={label} month={month} setMonth={value => { setMonth(value); setIncludeUpcoming(false); }} periodLabel={periodLabel} />
         <div className={s.currency} role="group" aria-label={`Moneda de los ${label}`}>
-          {['PEN', 'USD'].map(item => <button type="button" key={item} aria-pressed={currency === item} onClick={() => setCurrency(item)}>{item}</button>)}
+          {['PEN', 'USD'].map(item => <button type="button" key={item} aria-pressed={currency === item} onClick={() => { setCurrency(item); setIncludeUpcoming(false); }}>{item}</button>)}
         </div>
       </div>
     </header>
-    {period.day !== 1 && <p className={s.period}>{periodLabel}</p>}
-    <Distribution categories={categories} data={data} kind={kind} currency={currency} periodLabel={periodLabel} />
+    {(period.day !== 1 || projected || canProject) && <p className={s.period}>
+      {[projected && 'Proyección mensual', period.day !== 1 && periodLabel].filter(Boolean).join(' · ')}
+      {canProject && <button type="button" className={s.projection} onClick={() => setIncludeUpcoming(!includeUpcoming)}>
+        {projected ? 'Ver hasta hoy' : 'Ver proyección'}
+      </button>}
+    </p>}
+    <Distribution categories={categories} data={data} kind={kind} currency={currency} periodLabel={projected ? 'Proyección · ' + periodLabel : periodLabel} />
   </section>;
 }
 

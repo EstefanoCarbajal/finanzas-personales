@@ -63,9 +63,9 @@ const groups = [
   { kind: 'income', label: 'Ingresos', arrow: '↙' },
 ];
 
-export default function CategoriesSection({ budgets, categories, creation, editCategory, removeCategory, movements, demo = false }: {
+export default function CategoriesSection({ upcoming, budgets, categories, creation, editCategory, removeCategory, movements, demo = false }: {
   budgets: BudgetProps; categories: CategoryItem[]; creation: ReactNode; editCategory: EditCategory;
-  removeCategory: RemoveCategory; movements: PrivateMovement[]; demo?: boolean;
+  removeCategory: RemoveCategory; movements: PrivateMovement[]; upcoming: PrivateMovement[]; demo?: boolean;
 }) {
   const [editing, setEditing] = useState<CategoryItem | null>(null);
   const [removing, setRemoving] = useState(false);
@@ -178,6 +178,6 @@ export default function CategoriesSection({ budgets, categories, creation, editC
         onClose={() => setRemoving(false)} onRemoved={closeEditor} />}
     </section>
     <CategoryBudgets {...budgets} categories={categories} movements={movements} demo={demo} />
-    <CategoryInsights movements={movements} categories={categories} />
+    <CategoryInsights upcoming={upcoming} movements={movements} categories={categories} />
   </>;
 }

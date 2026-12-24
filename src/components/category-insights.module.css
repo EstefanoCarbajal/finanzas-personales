@@ -50,6 +50,7 @@
   box-shadow: 0 2px 0 var(--theme-shade);
 }
 .dashboard button:focus-visible, .month label:focus-within { outline: 3px solid var(--theme-strong); outline-offset: 2px; }
+.projection { margin-inline-start: 8px; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; background: transparent; border: 0; cursor: pointer; padding: 6px; }
 .period { margin: 10px 0 0; color: var(--subtle); font-size: 13px; text-align: end; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .body { margin-top: 20px; display: grid; grid-template-columns: 37% minmax(0, 1fr); align-items: center; gap: 4%; }

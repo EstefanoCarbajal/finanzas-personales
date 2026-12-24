@@ -228,7 +228,7 @@ export default function Dashboard() {
           setAccounts(current => current.filter(account => account.id !== id));
           return { success: true, message: 'Cuenta eliminada en la demo.' };
         }} onAddAccount={(name, currency = 'PEN', bank = 'BCP', openingBalance = '0.00') => setAccounts(current => [...current, { id: crypto.randomUUID(), name, currency, bank_code: bank, opening_balance: openingBalance || '0.00', summary_selected: true }])} />}
-        {section === "Categorías" && <CategoriesDemo budgets={budgets} categories={categories} movements={sharedMovements} editCategory={async (id, input) => {
+        {section === "Categorías" && <CategoriesDemo upcoming={upcoming} budgets={budgets} categories={categories} movements={sharedMovements} editCategory={async (id, input) => {
           const category = categories.find(item => item.id === id), name = input.name.trim();
           if (!category) return { success: false, message: 'La categoría ya no está disponible.' };
           if (!name || name.length > 80 || !['income', 'expense'].includes(input.kind) || !validCategoryIcon(input.icon)) return { success: false, message: 'Revisa el nombre, tipo e icono.' };

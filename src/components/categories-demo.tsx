@@ -52,12 +52,12 @@ export function useDemoBudgets(): BudgetProps {
   };
 }
 
-export default function CategoriesDemo({ budgets, categories, onAddCategory, editCategory, removeCategory, movements }: {
+export default function CategoriesDemo({ upcoming, budgets, categories, onAddCategory, editCategory, removeCategory, movements }: {
   budgets: BudgetProps; categories: CategoryItem[];
-  movements: PrivateMovement[];
+  movements: PrivateMovement[]; upcoming: PrivateMovement[];
   onAddCategory: (name: string, kind: string, icon: string, color: string | null) => void;
   editCategory: EditCategory; removeCategory: RemoveCategory;
 }) {
-  return <CategoriesSection demo budgets={budgets} categories={categories} movements={movements} editCategory={editCategory} removeCategory={removeCategory}
+  return <CategoriesSection upcoming={upcoming} demo budgets={budgets} categories={categories} movements={movements} editCategory={editCategory} removeCategory={removeCategory}
     creation={<DemoSetupForm category existing={categories} onCreate={onAddCategory} />} />;
 }

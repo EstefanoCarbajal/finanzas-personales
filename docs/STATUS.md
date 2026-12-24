@@ -1,3 +1,9 @@
+## Proyección por categoría · 24/12/2026
+
+Se conectaron los movimientos futuros a ambos gráficos de Categorías y se habilitaron las flechas y el selector de mes. Chrome en localhost con identidad ficticia y TLS en la base de pruebas confirmó diciembre de 2026 con S/ 0.00 reales y S/ 7.77 proyectados, retorno a cifras reales, avance con Enter a enero de 2027 con S/ 123.45 y detalle, febrero vacío mediante selector y límite vigente de presupuestos. Sin desbordamiento horizontal a 320, 390 y 1440 px. Se eliminaron el usuario y sus datos de prueba.
+
+Pasaron build, typecheck y 82 pruebas locales. Se verificó Gastos en privado. Quedan sin revisión interactiva Ingresos y la demo. Sin migraciones ni publicación.
+
 ## Flujo de dos ramas · 24/12/2026
 
 Tras la limpieza de ramas se actualizaron AGENTS.md y el README para trabajar únicamente con `codex/flujo-local` y `main`. Se eliminaron los ejemplos de creación de ramas y se ajustaron las comprobaciones de PowerShell para exigir el nombre exacto de la rama de desarrollo.

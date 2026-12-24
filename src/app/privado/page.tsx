@@ -87,7 +87,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
 
           <AccountsWorkspace adjustments={data.adjustments} adjustAccount={adjustAccount} movements={data.movements} piggybanks={piggybanks} piggybankActions={{ create: addPiggybank, release: freePiggybank, topUp: increasePiggybank, rename: changePiggybankName }} today={today} creditSection={cardWorkspace} currencyTotals={data.totals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={data.totals.accounts} saveOrder={updateAccountOrder} toggleSummaryAccount={toggleAccountSummary} renameAccount={editAccount} removeAccount={removeAccount} accountForm={<SetupForms />} />
         </>}
-        {section === 'categorias' && <CategoriesSection budgets={{ limits, save: addBudget, manage: manageBudget }} categories={data.categories} movements={data.movements} creation={<SetupForms category />} editCategory={editCategory} removeCategory={removeCategory} />}
+        {section === 'categorias' && <CategoriesSection upcoming={data.upcoming} budgets={{ limits, save: addBudget, manage: manageBudget }} categories={data.categories} movements={data.movements} creation={<SetupForms category />} editCategory={editCategory} removeCategory={removeCategory} />}
         {section === 'metas' && goals && habits && <HabitsRewards data={habits} today={today}>
           <GoalsPanel accounts={cashAccounts} goals={goals} today={today} />
         </HabitsRewards>}

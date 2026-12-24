@@ -1,3 +1,9 @@
+## Proyección por categoría · 24/12/2026
+
+En Categorías, los gráficos de gastos e ingresos de privado y demo permiten avanzar con las flechas o el selector de mes. Los períodos futuros muestran movimientos programados y su detalle según la moneda y el día de corte. El período actual permite alternar entre cifras reales y proyección si hay movimientos futuros del tipo y moneda elegidos. La selección de cada gráfico es independiente. Presupuestos y saldos conservan cifras reales.
+
+Pasaron build, typecheck y 82 pruebas locales. Se verificó Gastos en privado. Quedan sin revisión interactiva Ingresos y la demo. Sin migraciones ni publicación.
+
 ## Política permanente de dos ramas · 24/12/2026
 
 El proyecto usa exclusivamente `codex/flujo-local` para desarrollar y `main` para publicar, en local y en GitHub. Las tareas se separan mediante commits. No se crean ramas adicionales ni se recuperan ramas eliminadas. Las referencias históricas a otras ramas describen entregas anteriores. Cada publicación sigue requiriendo autorización expresa para los cambios concretos.
