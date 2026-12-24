@@ -1070,3 +1070,7 @@ Hostinger notificó 10 avisos de mysql2, 8 de Next.js y 3 de dependencias de Exc
 ## Trabajo entre computadoras
 
 La [guía del README](../README.md#flujo-de-trabajo-entre-computadoras) documenta cómo preparar otra PC, sincronizar la rama de desarrollo y publicar solo por orden expresa. Se revisaron los comandos, la rama y los enlaces. Cambio documental local sin despliegue.
+
+## Exportación individual · 18/12/2026
+
+La copia SQL puntual se conserva fuera de Git en backups/. El destino debe tener el esquema hasta 026, un administrador con el mismo correo y solo datos iniciales. Se reasigna user_id y se conservan las credenciales y permisos del destino. Se comprobó el contenido en tablas temporales de MariaDB. Queda pendiente importar y verificar el destino.

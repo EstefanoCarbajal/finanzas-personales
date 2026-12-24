@@ -1250,3 +1250,7 @@ Se documentó en AGENTS.md y PROJECT_CONTEXT.md el desarrollo local por defecto 
 ## Trabajo entre computadoras
 
 La [guía del README](../README.md#flujo-de-trabajo-entre-computadoras) documenta cómo preparar otra PC, sincronizar la rama de desarrollo y publicar solo por orden expresa. Se revisaron los comandos, la rama y los enlaces. Cambio documental local sin despliegue.
+
+## Exportación individual · 18/12/2026
+
+Se generó un SQL privado desde una lectura consistente de desarrollo. Se compararon los registros de 15 tablas con el resultado en tablas temporales de la base de pruebas, usando otro identificador. Se verificó el rechazo sin administrador y ante una segunda carga. Se ejecutó el cuerpo como bloque anónimo de MariaDB, sin crear la rutina ni probar las claves foráneas en destino. No se modificaron registros persistentes ni código de la app. Pendientes el respaldo de destino, la importación con permisos de rutinas y tablas temporales y la comprobación en el despliegue.
