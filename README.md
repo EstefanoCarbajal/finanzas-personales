@@ -10,7 +10,7 @@ Aplicación en español para registrar ingresos y gastos, planificar pagos, ahor
 
 | Entorno | Dónde se trabaja | Qué se guarda |
 |---|---|---|
-| Desarrollo | [localhost](http://localhost:3000/login) en cada computadora | Código en una rama `codex/...` y datos ficticios en `u519053982_finanzas_test` |
+| Desarrollo | [localhost](http://localhost:3000/login) en cada computadora | Código en `codex/flujo-local` y datos ficticios en `u519053982_finanzas_test` |
 | GitHub | [Repositorio](https://github.com/EstefanoCarbajal/finanzas-personales) | Commits enviados a cada rama. Las credenciales y MySQL se gestionan aparte |
 | Producción | [Finanzas Personales](https://finanzas.tuclickweb.com/) | Código de `main`, variables de hPanel y datos reales en `u519053982_finanzas_prod` |
 
@@ -30,7 +30,7 @@ Lee [AGENTS.md](AGENTS.md), [acuerdos](docs/PROJECT_CONTEXT.md) e [historial](do
 
 ### Primera vez en otra computadora
 
-Instala Git, Node.js 24 con npm y, si vas a usarlo, Codex. Inicia sesión en GitHub con acceso al repositorio. Los comandos son para PowerShell. La rama de ejemplo es `codex/flujo-local`. Sustitúyela por la última rama compartida si el trabajo ha continuado en otra.
+Instala Git, Node.js 24 con npm y, si vas a usarlo, Codex. Inicia sesión en GitHub con acceso al repositorio. Los comandos son para PowerShell. En todas las computadoras y en GitHub se usan solo dos ramas. Desarrolla en `codex/flujo-local` y reserva `main` para producción. No crees ramas adicionales.
 
 ```powershell
 Set-Location "$HOME\Documents"
@@ -53,14 +53,14 @@ git fetch origin
 git branch -vv
 ```
 
-Si hay cambios pendientes, revísalos y guárdalos en su rama antes de cambiar de rama. Con el árbol limpio, continúa en la rama compartida.
+Si hay cambios pendientes, revísalos y consérvalos al volver a `codex/flujo-local`. Antes de actualizar desde GitHub, guarda los avances en esa rama y comprueba que el árbol esté limpio.
 
 ```powershell
 git switch codex/flujo-local
 git pull --ff-only origin codex/flujo-local
 ```
 
-Detente si falla algún paso. Si las ramas divergieron, compara los commits de ambos equipos y resuelve los conflictos sin descartar trabajo ni forzar el envío. Si cambió `package-lock.json`, detén el servidor local con Ctrl+C y ejecuta `npm ci`. Para una mejora independiente puedes crear una rama desde el desarrollo sincronizado con `git switch -c codex/inversiones`. Conserva estas instrucciones al cambiar de rama.
+Detente si falla algún paso. Si las ramas divergieron, compara los commits de ambos equipos y resuelve los conflictos sin descartar trabajo ni forzar el envío. Si cambió `package-lock.json`, detén el servidor local con Ctrl+C y ejecuta `npm ci`. Separa las mejoras independientes mediante commits en `codex/flujo-local`.
 
 Para iniciar el servidor desde una copia nueva o sincronizada, sigue [Ejecutar localmente](#ejecutar-localmente).
 
@@ -80,7 +80,7 @@ El commit queda en esa PC. Para compartirlo, comprueba la rama y envíala a GitH
 
 ```powershell
 $rama = git branch --show-current
-if ($rama -notlike 'codex/*') { throw 'Cambia a la rama de desarrollo antes de continuar.' }
+if ($rama -cne 'codex/flujo-local') { throw 'Cambia a codex/flujo-local antes de continuar.' }
 git push -u origin $rama
 git rev-parse HEAD
 git ls-remote origin "refs/heads/$rama"
@@ -95,11 +95,11 @@ Confirma que los dos identificadores coincidan. Anota rama, commit, pruebas y pe
 1. Desde la rama de desarrollo limpia, ejecuta `git fetch origin`, `git log --oneline origin/main..HEAD` y `git diff --stat origin/main...HEAD`. Revisa el contenido completo con `git diff origin/main...HEAD`. Excluye cambios ajenos al alcance, secretos y archivos generados accidentalmente.
 2. Verifica la base de pruebas, ejecuta `npm test`, `npm run typecheck`, las pruebas de integración pertinentes y `npm run build`. Revisa de nuevo `git status -sb`. Detente ante fallos.
 3. Si cambia el esquema, prueba la migración incremental en pruebas, comprueba el respaldo de producción y define el orden compatible con el despliegue automático. Git no migra MySQL. No reimportes la base completa ni uses datos reales en QA.
-4. Si toda la rama está aprobada y permite avance directo, ejecuta **una línea cada vez**. Detente ante cualquier error. Si hay divergencias o trabajo sin aprobar, prepara una integración separada y vuelve a validarla.
+4. Si toda la rama está aprobada y permite avance directo, ejecuta **una línea cada vez**. Detente ante cualquier error. Si hay divergencias o trabajo sin aprobar, revisa el alcance en `codex/flujo-local` y vuelve a validarlo antes de actualizar `main`.
 
 ```powershell
 $rama = git branch --show-current
-if ($rama -notlike 'codex/*') { throw 'Revisa la rama de origen.' }
+if ($rama -cne 'codex/flujo-local') { throw 'La rama de origen debe ser codex/flujo-local.' }
 git switch main
 git pull --ff-only origin main
 git merge --ff-only $rama
@@ -112,7 +112,7 @@ git log --oneline origin/main..HEAD
 git push origin main
 ```
 
-6. Comprueba el commit y el estado del despliegue en hPanel. Verifica el acceso, la redirección de visitantes sin sesión en `/privado` y `/demo`, la directiva `noindex` y la función modificada. Informa qué se comprobó y qué quedó pendiente. Si algo falla, revisa los registros y el impacto sobre MySQL antes de proponer una reversión. Para el siguiente trabajo vuelve a una rama de desarrollo.
+6. Comprueba el commit y el estado del despliegue en hPanel. Verifica el acceso, la redirección de visitantes sin sesión en `/privado` y `/demo`, la directiva `noindex` y la función modificada. Informa qué se comprobó y qué quedó pendiente. Si algo falla, revisa los registros y el impacto sobre MySQL antes de proponer una reversión. Al terminar, ejecuta `git switch codex/flujo-local`.
 
 ## Funciones de la aplicación
 

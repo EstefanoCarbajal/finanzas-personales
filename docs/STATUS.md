@@ -1,3 +1,9 @@
+## Flujo de dos ramas · 24/12/2026
+
+Tras la limpieza de ramas se actualizaron AGENTS.md y el README para trabajar únicamente con `codex/flujo-local` y `main`. Se eliminaron los ejemplos de creación de ramas y se ajustaron las comprobaciones de PowerShell para exigir el nombre exacto de la rama de desarrollo.
+
+Se revisaron las dos ramas locales, las referencias de seguimiento y el diff documental. Sin cambios de código, compilación, pruebas de aplicación ni publicación. No se configuraron restricciones en GitHub.
+
 ## Proyección mensual y preparación de todas las ramas · 24/12/2026
 
 - Se habilitaron meses posteriores al actual en el Resumen, el desglose de ingresos y gastos, el retorno a hoy y la proyección opcional del período en curso. Se separó la selección para otros módulos. La entrega parte de `7fc9334`, ya confirmado en GitHub en la publicación anterior. Se integró el historial de `origin/codex/lista-de-tareas` conservando los dos textos de exportación individual y las notas de desarrollo en ambos documentos.

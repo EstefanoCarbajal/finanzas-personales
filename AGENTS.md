@@ -1,15 +1,18 @@
 # Instrucciones del proyecto
 
-## Regla permanente de desarrollo y publicación · 18/12/2026
+## Regla permanente de ramas, desarrollo y publicación · 24/12/2026
+
+**Usar únicamente `codex/flujo-local` para desarrollo y `main` para producción, tanto en local como en GitHub. No crear ramas adicionales ni recuperar las eliminadas, ni siquiera para tareas temporales, correcciones, pruebas, respaldos o publicaciones.**
 
 **Desarrollar siempre en local. Solo actualizar producción cuando el usuario lo pida expresamente para los cambios concretos de esa entrega.** Este acuerdo prevalece sobre las notas históricas del proyecto.
 
-- Crear o continuar una rama de trabajo `codex/...` que conserve estas instrucciones y los avances pendientes. Revisar y probar en localhost con datos ficticios. Antes de iniciar la aplicación, el proceso de pagos o pruebas con MySQL, comprobar que la base sea `u519053982_finanzas_test`. Nunca usar la base de producción para desarrollo ni pruebas.
+- Al iniciar cada sesión, comprobar `git status -sb` y `git branch --show-current`. Antes de editar, situarse en `codex/flujo-local` sin perder cambios pendientes. En otra computadora, usar la misma rama de GitHub. Separar las tareas mediante commits en esa rama.
+- Revisar y probar en localhost con datos ficticios. Antes de iniciar la aplicación, el proceso de pagos o pruebas con MySQL, comprobar que la base sea `u519053982_finanzas_test`. Nunca usar la base de producción para desarrollo ni pruebas.
 - «Desarrolla» y «muéstrame los cambios» implican trabajar y revisar en local. «Guarda los avances» significa guardar en la rama de desarrollo. Ninguna de estas instrucciones ni una aprobación del diseño o las pruebas autoriza publicar.
 - Hostinger despliega automáticamente desde `main`. Sin una instrucción como «actualiza producción» o su equivalente explícito, no integrar en `main`, hacer push a esa rama, fusionar PR hacia ella, desplegar, revertir producción ni modificar su configuración o datos. La autorización de una entrega no se extiende a la siguiente.
 - Al publicar, revisar el alcance del diff, ejecutar las pruebas pertinentes y compilar. Si hay cambios de esquema, probar la migración incremental en la base de pruebas y verificar el respaldo antes de aplicarla en producción. No reemplazar la base real. Integrar solo lo autorizado, verificar el despliegue en https://finanzas.tuclickweb.com/ e informar qué se comprobó y qué queda pendiente.
 
-Consulta la [guía operativa del README](README.md#flujo-de-trabajo-entre-computadoras) al iniciar cada sesión. Guardar significa hacer commit local. Para continuar en otra PC, enviar la rama de desarrollo a GitHub cuando el usuario solicite sincronizarla y comprobar el commit remoto.
+Consulta la [guía operativa del README](README.md#flujo-de-trabajo-entre-computadoras) al iniciar cada sesión. Guardar significa hacer commit local en `codex/flujo-local`. Para continuar en otra PC, enviar esa rama a GitHub cuando el usuario solicite sincronizarla y comprobar el commit remoto. Después de publicar, volver a `codex/flujo-local`.
 
 ## Continuidad y alcance de esta guía
 
@@ -18,7 +21,7 @@ Estado contrastado con el código y la documentación del repositorio el **13/11
 Antes de trabajar:
 
 1. Leer `docs/PROJECT_CONTEXT.md` (acuerdos y alcance) y `docs/STATUS.md` (entregas, verificaciones y pendientes). Consultar `docs/QA.md` para reproducir el escenario privado con identidad ficticia.
-2. Revisar rama, cambios locales y archivos afectados. Trabajar en ramas de mejora, con prefijo `codex/` para ramas nuevas; `main` debe conservar la última versión revisada e integrada. No descartar cambios ajenos ni modificar manualmente archivos generados como `next-env.d.ts`.
+2. Revisar los cambios locales y los archivos afectados. Mantener en `main` la última versión autorizada para producción. No descartar cambios ajenos ni modificar manualmente archivos generados como `next-env.d.ts`.
 3. Contrastar el historial con la implementación: los apartados antiguos de STATUS describen su fecha, no necesariamente el presente. README y QA se reconciliaron el 13/11/2026; distinguen cobertura actual, resultados históricos y pendientes. No tratar las primeras entregas como limitaciones actuales.
 
 Al cerrar cada entrega, actualizar **ambos** `docs/PROJECT_CONTEXT.md` y `docs/STATUS.md` con decisiones, cambios, validaciones realmente ejecutadas y pendientes. Distinguir evidencia histórica, inspección de código y comprobaciones nuevas; no declarar QA, integración o despliegue si no se realizaron.

@@ -1,3 +1,9 @@
+## Política permanente de dos ramas · 24/12/2026
+
+El proyecto usa exclusivamente `codex/flujo-local` para desarrollar y `main` para publicar, en local y en GitHub. Las tareas se separan mediante commits. No se crean ramas adicionales ni se recuperan ramas eliminadas. Las referencias históricas a otras ramas describen entregas anteriores. Cada publicación sigue requiriendo autorización expresa para los cambios concretos.
+
+Se revisaron las instrucciones de AGENTS.md y el flujo del README. La regla es documental y no modifica la configuración de GitHub.
+
 ## Proyección del Resumen mensual · 24/12/2026
 
 Las flechas del Resumen permiten consultar meses futuros en privado y demo. La vista «Proyección mensual» calcula ingresos, gastos, balance y gráficos por categoría con los movimientos programados del período y moneda elegidos. Las transferencias aparecen solo en la actividad. El saldo de cuentas sigue siendo el de hoy. Se puede volver al mes actual con un botón. Si quedan movimientos programados en el período actual, «Ver proyección» combina los ya registrados con los previstos para el cierre y «Ver hasta hoy» recupera las cifras reales.
