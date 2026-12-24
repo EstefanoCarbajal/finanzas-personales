@@ -52,6 +52,27 @@ export function categoryInsights(movements, month, currency, kind = 'expense', d
   return { total, count, groups: [...groups.values()].sort((a, b) => a.amount === b.amount ? a.name.localeCompare(b.name, 'es') : a.amount > b.amount ? -1 : 1) };
 }
 
+/**
+ * @template {{ occurred_on: string, currency?: string }} T
+ * @param {T[]} movements
+ * @param {T[]} upcoming
+ */
+export function monthlyOverview(movements, upcoming, month, currency, day, today, includeUpcoming) {
+  const { start, end } = summaryPeriod(month, day);
+  const matches = m => (m.currency || 'PEN') === currency && m.occurred_on >= start && m.occurred_on <= end;
+  const scheduled = upcoming.filter(matches);
+  const future = start > today;
+  const projected = future || (includeUpcoming && scheduled.length > 0);
+  const actual = movements.filter(matches);
+  const rows = projected ? [...actual, ...scheduled] : actual;
+  const income = categoryInsights(rows, month, currency, 'income', day);
+  const expense = categoryInsights(rows, month, currency, 'expense', day);
+  const recent = rows.sort((a, b) => future
+    ? a.occurred_on.localeCompare(b.occurred_on)
+    : b.occurred_on.localeCompare(a.occurred_on)).slice(0, 4);
+  return { income, expense, recent, future, projected, scheduledCount: scheduled.length };
+}
+
 export function summaryCategories(groups) {
   if (groups.length <= 6) return groups;
   const rest = groups.slice(5);

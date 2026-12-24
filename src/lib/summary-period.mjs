@@ -17,10 +17,16 @@ export function currentSummaryMonth(today, day) {
 export function summaryPeriod(month, day) {
   const startMonth = day === 1 ? month : shiftMonth(month, -1);
   const start = cutoff(startMonth, day);
+  if (month === '9999-12' && day === 1) return { start, end: '9999-12-31' };
   const next = cutoff(shiftMonth(startMonth, 1), day);
   const last = new Date(next + 'T00:00:00Z');
   last.setUTCDate(last.getUTCDate() - 1);
   return { start, end: last.toISOString().slice(0, 10) };
+}
+
+export function selectedSummaryMonth(value, current, section) {
+  if (typeof value !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value)) return null;
+  return section === 'resumen' || value <= current ? value : null;
 }
 
 const shortMonths = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'set.', 'oct.', 'nov.', 'dic.'];

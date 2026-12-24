@@ -8,6 +8,7 @@ type Period = {
   currentMonth: string;
   month: string;
   selectedMonth: string | null;
+  summaryMonth: string | null;
   selectMonth: (month: string | null) => void;
   sectionHref: (section: string) => string;
 };
@@ -24,7 +25,9 @@ export function FinancialPeriodProvider({ day, today, initialMonth = null, demo 
   day: number; today: string; initialMonth?: string | null; demo?: boolean; children: ReactNode;
 }) {
   const currentMonth = currentSummaryMonth(today, day);
-  const [selectedMonth, setSelectedMonth] = useState(initialMonth);
+  const [summaryMonth, setSelectedMonth] = useState(initialMonth);
+  // Other sections (especially budgets and posted history) use actual periods only.
+  const selectedMonth = summaryMonth && summaryMonth <= currentMonth ? summaryMonth : null;
   function selectMonth(value: string | null) {
     setSelectedMonth(value);
     if (!demo) {
@@ -37,5 +40,5 @@ export function FinancialPeriodProvider({ day, today, initialMonth = null, demo 
   function sectionHref(section: string) {
     return '/privado?' + new URLSearchParams(selectedMonth ? { seccion: section, mes: selectedMonth } : { seccion: section });
   }
-  return <PeriodContext.Provider value={{ day, currentMonth, selectedMonth, month: selectedMonth ?? currentMonth, selectMonth, sectionHref }}>{children}</PeriodContext.Provider>;
+  return <PeriodContext.Provider value={{ day, currentMonth, summaryMonth, selectedMonth, month: selectedMonth ?? currentMonth, selectMonth, sectionHref }}>{children}</PeriodContext.Provider>;
 }

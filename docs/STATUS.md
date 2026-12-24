@@ -1,3 +1,10 @@
+## Proyección mensual y preparación de todas las ramas · 24/12/2026
+
+- Se habilitaron meses posteriores al actual en el Resumen, el desglose de ingresos y gastos, el retorno a hoy y la proyección opcional del período en curso. Se separó la selección para otros módulos. La entrega parte de `7fc9334`, ya confirmado en GitHub en la publicación anterior. Se integró el historial de `origin/codex/lista-de-tareas` conservando los dos textos de exportación individual y las notas de desarrollo en ambos documentos.
+- Pasaron `npm run build`, `npm run typecheck` y `npm test` (82/82). Las cuatro pruebas nuevas cubren el corte personalizado, la proyección opcional, el cambio de año, transferencias, PEN y USD, períodos vacíos y parámetros de URL. Sin migraciones, cambios de escritura ni modificaciones en la base real.
+- Chrome en localhost con usuario ficticio y TLS en la base exclusiva de pruebas. Con S/ 500 de saldo se comprobó la proyección de diciembre de S/ 475 y su desactivación. Al avanzar con Enter a enero de 2027 y recargar, se verificó el balance proyectado de S/ 1,089.45, los detalles de ingresos y gastos y una transferencia sin efecto en los gráficos. Se revisaron febrero vacío, regreso a hoy, el enlace al historial y la demo con un gasto futuro que desapareció al recargar. Sin errores de página ni desbordamiento horizontal a 320, 390 y 1440 px. Sesión cerrada e identidad eliminada.
+- El usuario autorizó una actualización conjunta de todas las ramas locales y remotas existentes, con publicación desde `main`. Al preparar este registro quedan por confirmar las referencias finales y los recursos servidos por HTTPS. No se ha probado en un móvil físico ni se ha repetido la suite completa de integración.
+
 ## Programar movimientos con confirmación · 24/12/2026
 
 - Rama local `codex/flujo-local`. Se incorporaron el aviso de fecha, la confirmación específica en cliente y servidor y la lista de próximos movimientos en demo y privado. Se separaron los movimientos vigentes de los futuros en las lecturas y se validaron saldos por fecha. Sin migraciones ni publicación.

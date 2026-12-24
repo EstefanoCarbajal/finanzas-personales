@@ -4,7 +4,7 @@ import { useFinancialPeriod } from '@/components/financial-period';
 import type { CategoryItem } from '@/components/categories-section';
 import palette from '@/components/category-color.module.css';
 import { SummaryDistribution, formatChartAmount } from '@/components/category-insights';
-import { categoryInsights, ratioPercent } from '@/lib/category-insights.mjs';
+import { monthlyOverview, ratioPercent } from '@/lib/category-insights.mjs';
 import SelectedAvatar from '@/components/selected-avatar';
 import HistoryCategoryIcon from '@/components/history-category-icon';
 import MovementModal from '@/components/movement-modal';
@@ -15,13 +15,18 @@ import s from './monthly-summary.module.css';
 
 import { currentSummaryMonth, formatPeriodRange, shiftMonth, summaryPeriod } from '@/lib/summary-period.mjs';
 const monthName = (value: string, showYear = true) => new Intl.DateTimeFormat('es-PE', { month: 'long', year: showYear ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`));
-type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; today: string; initialDay: number; saveDay: (day: number) => Promise<{ success: boolean; message: string }>; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
+type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; upcoming: PrivateMovement[]; today: string; initialDay: number; saveDay: (day: number) => Promise<{ success: boolean; message: string }>; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
 
-export default function MonthlySummary({ categories, movements, today, initialDay, saveDay, balances, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
+export default function MonthlySummary({ categories, movements, upcoming, today, initialDay, saveDay, balances, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
   const [day, setDay] = useState(initialDay);
   const currentMonth = currentSummaryMonth(today, day);
-  const { selectedMonth, selectMonth, sectionHref } = useFinancialPeriod();
-  const month = selectedMonth ?? currentMonth;
+  const { summaryMonth, selectMonth, sectionHref } = useFinancialPeriod();
+  const month = summaryMonth ?? currentMonth;
+  const [includeUpcoming, setIncludeUpcoming] = useState(false);
+  function viewMonth(value: string | null) {
+    setIncludeUpcoming(false);
+    selectMonth(value);
+  }
   const { start, end } = summaryPeriod(month, day);
   const [savingDay, startSaveDay] = useTransition();
   const [dayError, setDayError] = useState('');
@@ -41,7 +46,7 @@ export default function MonthlySummary({ categories, movements, today, initialDa
         const result = await saveDay(next);
         if (!result.success) { setDayError(result.message); return; }
         setDay(next);
-        selectMonth(null);
+        viewMonth(null);
         setEditing(false);
       } catch { setDayError('No se pudo guardar el inicio del mes. Inténtalo de nuevo.'); }
     });
@@ -62,22 +67,18 @@ export default function MonthlySummary({ categories, movements, today, initialDa
   }
   const [kind, setKind] = useState<'expense' | 'income'>('expense');
   const [selectedCurrency, setSelectedCurrency] = useState('PEN');
-  const hasDollars = movements.some(movement => movement.currency === 'USD');
+  const hasDollars = movements.some(m => m.currency === 'USD') || upcoming.some(m => m.currency === 'USD');
   const currency = hasDollars ? selectedCurrency : 'PEN';
-  const totals = useMemo(() => {
-    const income = categoryInsights(movements, month, currency, 'income', day);
-    const expense = categoryInsights(movements, month, currency, 'expense', day);
-    const recent = movements.filter(m => (m.currency || 'PEN') === currency && m.occurred_on >= start && m.occurred_on <= end)
-      .sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)).slice(0, 4);
-    return { income, expense, recent };
-  }, [movements, month, currency, day, start, end]);
+  const totals = useMemo(() => monthlyOverview(movements, upcoming, month, currency, day, today, includeUpcoming),
+    [movements, upcoming, month, currency, day, today, includeUpcoming]);
+  const periodLabel = (totals.projected ? 'Proyección · ' : '') + formatPeriodRange(start, end);
   const net = totals.income.total - totals.expense.total;
   const largest = net >= 0 ? totals.income.total : totals.expense.total;
   return <div className={`${s.summary} ${palette.scope}`}>
     <section className={s.hero} aria-labelledby="balance-title">
       <div className={s.heroCopy}>
         <div className={s.balanceHeading}>
-          <h2 id="balance-title">Saldo en cuentas</h2>
+          <h2 id="balance-title">{totals.projected ? 'Saldo actual en cuentas' : 'Saldo en cuentas'}</h2>
           <button type="button" className={s.visibilityToggle} onClick={toggleBalance} disabled={visibilityPending} aria-pressed={balanceHidden} aria-label={balanceHidden ? 'Mostrar saldo en cuentas' : 'Ocultar saldo en cuentas'}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>{balanceHidden && <path d="M3 3l18 18"/>}</svg>
             {balanceHidden ? 'Mostrar' : 'Ocultar'}
@@ -93,7 +94,7 @@ export default function MonthlySummary({ categories, movements, today, initialDa
     <section aria-labelledby="month-title">
       <div className={s.sectionHeading}>
         <div className={s.monthHeading}>
-          <h2 id="month-title">Resumen mensual</h2>
+          <h2 id="month-title">{totals.projected ? 'Proyección mensual' : 'Resumen mensual'}</h2>
           {hasDollars && <div className={s.currency} role="group" aria-label="Moneda del resumen mensual">
             {['PEN', 'USD'].map(code => <button type="button" key={code} aria-pressed={code === currency}
               onClick={() => setSelectedCurrency(code)}>{code}</button>)}
@@ -115,10 +116,10 @@ export default function MonthlySummary({ categories, movements, today, initialDa
             </span>
           </button>
           <div className={s.monthArrows}>
-            <button type="button" aria-label="Ver mes anterior" onClick={() => selectMonth(shiftMonth(month, -1))}>
+            <button type="button" aria-label="Ver mes anterior" disabled={month <= '1000-01'} onClick={() => viewMonth(shiftMonth(month, -1))}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
             </button>
-            <button type="button" aria-label="Ver mes siguiente" disabled={month >= currentMonth} onClick={() => selectMonth(shiftMonth(month, 1))}>
+            <button type="button" aria-label="Ver mes siguiente" disabled={month >= '9999-12'} onClick={() => viewMonth(shiftMonth(month, 1))}>
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
             </button>
           </div>
@@ -146,6 +147,15 @@ export default function MonthlySummary({ categories, movements, today, initialDa
           </div>
         </fieldset>
       </MovementModal>
+      {(totals.future || totals.scheduledCount > 0) && <div className={s.forecast}>
+        <div role="status">
+          <strong>{totals.scheduledCount === 1 ? '1 movimiento programado' : totals.scheduledCount + ' movimientos programados'}</strong>
+          <span>{totals.projected ? 'La proyección no cambia tu saldo actual.' : 'El resumen muestra solo lo registrado hasta hoy.'}</span>
+        </div>
+        {totals.future
+          ? <button type="button" onClick={() => viewMonth(null)}>Volver al mes actual</button>
+          : <button type="button" onClick={() => setIncludeUpcoming(!includeUpcoming)}>{includeUpcoming ? 'Ver hasta hoy' : 'Ver proyección'}</button>}
+      </div>}
       <div className={s.metrics}>
         {(['income', 'expense'] as const).map(type => {
           const isIncome = type === 'income';
@@ -176,9 +186,9 @@ export default function MonthlySummary({ categories, movements, today, initialDa
     </section>
     <div className={s.details}>
       <SummaryDistribution categories={categories} kind={kind} onChange={setKind} currency={currency}
-        data={totals[kind]} periodLabel={formatPeriodRange(start, end)} />
-      <section className={s.card} aria-labelledby="recent-title"><div className={s.cardHeading}><h2 id="recent-title">Últimos movimientos</h2>{demo ? <button className={s.textLink} aria-label="Ver todos los movimientos" onClick={onViewMovements}>Ver todos ↗</button> : <a className={s.textLink} aria-label="Ver todos los movimientos" href={sectionHref('movimientos')}>Ver todos ↗</a>}</div>
-        {totals.recent.length ? <ul className={s.activity}>{totals.recent.map(item => <li key={item.id}><span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">{item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}</span><div><strong>{item.description}</strong><small>{item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}{item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')} · {new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}</small></div><b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>{item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{formatChartAmount(toCents(item.amount), currency)}</b></li>)}</ul> : <div className={s.empty}><span aria-hidden="true">↔</span><h3>Sin movimientos este mes</h3><button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button></div>}
+        data={totals[kind]} periodLabel={periodLabel} />
+      <section className={s.card} aria-labelledby="recent-title"><div className={s.cardHeading}><h2 id="recent-title">{totals.future ? 'Próximos movimientos' : totals.projected ? 'Movimientos del mes' : 'Últimos movimientos'}</h2>{demo ? <button className={s.textLink} aria-label="Ver todos los movimientos" onClick={onViewMovements}>Ver todos ↗</button> : <a className={s.textLink} aria-label="Ver todos los movimientos" href={sectionHref('movimientos')}>Ver todos ↗</a>}</div>
+        {totals.recent.length ? <ul className={s.activity}>{totals.recent.map(item => <li key={item.id}><span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">{item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}</span><div><strong>{item.description}</strong><small>{item.occurred_on > today && 'Programado · '}{item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}{item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')} · {new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}</small></div><b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>{item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{formatChartAmount(toCents(item.amount), currency)}</b></li>)}</ul> : <div className={s.empty}><span aria-hidden="true">↔</span><h3>{totals.future ? 'Sin movimientos programados' : 'Sin movimientos este mes'}</h3><button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button></div>}
       </section>
     </div>
   </div>;

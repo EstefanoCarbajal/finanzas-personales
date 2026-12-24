@@ -1,3 +1,11 @@
+## Proyección del Resumen mensual · 24/12/2026
+
+Las flechas del Resumen permiten consultar meses futuros en privado y demo. La vista «Proyección mensual» calcula ingresos, gastos, balance y gráficos por categoría con los movimientos programados del período y moneda elegidos. Las transferencias aparecen solo en la actividad. El saldo de cuentas sigue siendo el de hoy. Se puede volver al mes actual con un botón. Si quedan movimientos programados en el período actual, «Ver proyección» combina los ya registrados con los previstos para el cierre y «Ver hasta hoy» recupera las cifras reales.
+
+Se respeta el día de corte. La URL del Resumen privado conserva el mes futuro al recargar. La selección futura se limita al Resumen para mantener el historial y los presupuestos en períodos reales. Los pagos pendientes del módulo Pagos futuros siguen su propio ciclo. No hay cambios de esquema ni de persistencia.
+
+El propietario autorizó expresamente aplicar esta entrega en las nueve ramas locales y las cinco existentes en GitHub, incluida `main` con publicación. Se conservaron las dos notas históricas de la rama remota de tareas. Compilación, tipos, 82 pruebas y revisión en Chrome local correctas. STATUS detalla el alcance previo a publicar.
+
 ## Movimientos con fecha futura · 24/12/2026
 
 El alta de gastos, ingresos y transferencias y la edición privada permiten una fecha posterior a hoy en Lima. El aviso muestra fecha completa, importe y cuentas, ofrece «Usar hoy» y exige confirmar la fecha antes de programar. Cambiar datos o cerrar el borrador borra la confirmación. Tras programar, el siguiente registro vuelve a hoy. La demo conserva el 11/11/2026 como fecha de referencia y se reinicia al recargar.

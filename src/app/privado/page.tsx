@@ -1,5 +1,5 @@
 import { FinancialPeriodProvider } from '@/components/financial-period';
-import { currentSummaryMonth } from '@/lib/summary-period.mjs';
+import { currentSummaryMonth, selectedSummaryMonth } from '@/lib/summary-period.mjs';
 import SummaryGoal from '@/components/summary-goal';
 import CreditCards from '@/components/credit-cards';
 import { creditCards } from '@/lib/credit.mjs';
@@ -57,7 +57,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const summaryDay = await readSummaryStartDay(db(), user.id);
   const today = todayLima();
   const currentMonth = currentSummaryMonth(today, summaryDay);
-  const selectedMonth = typeof params.mes === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(params.mes) && params.mes <= currentMonth ? params.mes : null;
+  const selectedMonth = selectedSummaryMonth(params.mes, currentMonth, section);
   const month = selectedMonth ?? currentMonth;
   const data = await readDashboard(db(), user.id, section === 'cuentas', today);
   const cashAccounts = data.accounts.filter((account: { account_type: string }) => account.account_type !== 'credit');
@@ -77,7 +77,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
         {section === 'tareas' && <TaskList today={today} categoriesEnabled={taskCategories} tasks={await readTasks(db(), user.id, taskCategories)} save={saveTask} />}
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
-          <SummaryWithRegistration categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balances={data.totals.byCurrency ?? {}} />
+          <SummaryWithRegistration upcoming={data.upcoming} categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balances={data.totals.byCurrency ?? {}} />
           <SummaryGoal goal={goals?.[0]} />
         </>}
         {section === 'movimientos' && data && <>
