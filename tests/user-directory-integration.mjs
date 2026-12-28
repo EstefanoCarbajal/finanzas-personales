@@ -17,6 +17,7 @@ test('directorio: autorización, edición y borrado completo aislado', async t =
   const password = 'Ficticia-pruebas-12345'; const newPassword = 'Otra-ficticia-12345';
   const bucket = tokenHash('create-user:' + admin);
   const tables = ['account_piggybanks','piggybank_requests','reward_redemptions','personal_rewards','habit_completions','habits','budgets','scheduled_payments','goal_contributions','goals','movements','user_preferences','categories','accounts','sessions'];
+  tables.unshift('personal_tasks', 'personal_task_categories');
   const resetLimit = () => pool.execute('DELETE FROM login_limits WHERE bucket = ?', [bucket]);
   try {
     await pool.execute('INSERT INTO users (id,email,password_hash) VALUES (?,?,?)', [admin, emails[0], await hashPassword(password)]);
@@ -52,6 +53,7 @@ test('directorio: autorización, edición y borrado completo aislado', async t =
       await resetLimit();
     });
     await t.test('borrado confirmado limpia módulos y no toca al otro usuario', async () => {
+      await pool.execute('INSERT INTO personal_tasks (user_id,id,title,category) VALUES (?,?,?,?)', [target,randomUUID(),'Leer','Estudio']);
       const account = randomUUID(), destination = randomUUID();
       for (const id of [account, destination]) await pool.execute('INSERT INTO accounts (id,user_id,name) VALUES (?,?,?)', [id,target,id]);
       const data = await readDashboard(pool, target); const category = data.categories.find(category => category.kind === 'expense').id;

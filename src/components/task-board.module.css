@@ -1,17 +1,5 @@
-.board {
-  margin-top: 40px;
-  border-top: 1px solid var(--theme-line);
-  padding-top: 26px;
-  scroll-margin-top: 92px;
-  overflow-anchor: auto;
-}
-.title, .total, .heading, .cardHeading, .foot, .date, .tray { display: flex; align-items: center; }
-.title { justify-content: space-between; margin-bottom: 18px; gap: 10px; }
-.title span { font-size: 10px; font-weight: 900; color: var(--theme-strong); letter-spacing: 1.5px; }
-.title h2 { margin: 4px 0 0; font-size: 28px; letter-spacing: -.9px; color: var(--theme-ink); }
-.total { gap: 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
-.total b { color: var(--theme-ink); font-weight: 900; }
-.total svg { margin-left: 9px; transform: rotate(7deg); filter: drop-shadow(0 3px var(--theme-shade)); }
+.board { scroll-margin-top: 92px; }
+.heading, .cardHeading, .foot, .date, .tray { display: flex; align-items: center; }
 .lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 22px); }
 .board [data-stage=todo] { --tone: #7054ac; --pastel: #e8defe; }
 .board [data-stage=doing] { --tone: #995514; --pastel: #ffe4ab; }
@@ -28,7 +16,7 @@
     color-mix(in srgb, var(--pastel) 38%, var(--paper));
 }
 .heading { gap: 10px; padding: 2px 3px 15px; color: var(--tone); }
-.heading h3 { color: inherit; margin: 0; font: 900 17px/1.2 var(--font-body); letter-spacing: -.4px; }
+.board .heading h2 { color: inherit; margin: 0; font: 900 17px/1.2 var(--font-body); letter-spacing: -.4px; }
 .heading b { margin-left: auto; font-size: 13px; min-width: 28px; text-align: center; background: var(--paper); padding: 3px 8px; border-radius: 10px; }
 .symbol { display: grid; place-items: center; background: var(--pastel); width: 39px; height: 39px; border-radius: 14px; box-shadow: 0 3px 0 color-mix(in srgb,var(--tone) 30%,var(--pastel)); }
 .symbol svg { width: 23px; height: 23px; }
@@ -58,16 +46,25 @@
   border-radius: 12px;
   -webkit-touch-callout: none;
 }
-.star { color: #a56508; margin: 7px 0 0 auto; display: flex; }
-.star svg { width: 18px; }
-.foot { gap: 8px; justify-content: flex-end; margin-top: 4px; }
-.date { margin-right: auto; gap: 5px; font-weight: 800; font-size: 12px; padding: 5px 9px; border-radius: 9px; color: var(--tone); background: color-mix(in srgb,var(--pastel) 66%,var(--paper)); }
+.card .star, .card .edit {
+  flex: 0 0 44px;
+  padding: 0;
+  color: var(--muted);
+  background: transparent;
+  border-radius: 12px;
+}
+.card .star { margin: -4px -9px -4px auto; }
+.card .star[aria-pressed=true] { color: #a56508; }
+.star[aria-pressed=true] svg { fill: #ffce51; }
+.star svg, .edit svg { width: 17px; height: 17px; }
+.foot { gap: 0; justify-content: flex-end; margin-top: 4px; }
+.date { min-width: 0; overflow-wrap: anywhere; margin-right: auto; gap: 5px; font-weight: 800; font-size: 12px; padding: 5px 9px; border-radius: 9px; color: var(--tone); background: color-mix(in srgb,var(--pastel) 66%,var(--paper)); }
 .date svg { width: 15px; height: 15px; flex: none; }
 .date[data-late=true] { background: var(--theme-expenseBg); color: var(--theme-expense); }
 .move, .stamp { display: grid; place-items: center; }
-.stamp { border-radius: 50%; width: 21px; height: 21px; background: var(--tone); color: var(--paper); }
+.stamp { margin-right: 4px; flex: none; border-radius: 50%; width: 21px; height: 21px; background: var(--tone); color: var(--paper); }
 .stamp svg { width: 16px; stroke-width: 3px; }
-.move { position: relative; width: 42px; height: 40px; color: var(--muted); border-radius: 12px; margin-right: -4px; }
+.move { position: relative; flex: 0 0 44px; height: 44px; color: var(--muted); border-radius: 12px; margin-right: -4px; }
 .move select { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .move:focus-within { outline: 3px solid var(--theme-strong); outline-offset: 1px; }
 .empty { display: grid; place-items: center; align-content: center; gap: 10px; padding: 24px 6px; color: var(--tone); font-size: 13px; font-weight: 800; border-radius: 17px; border: 2px dashed color-mix(in srgb, var(--tone) 30%,transparent); text-align: center; }
@@ -77,7 +74,7 @@
 .tray { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 @media (hover: hover) {
-  .move:hover, .grip:hover { color: var(--tone); background: var(--pastel); }
+  .move:hover, .grip:hover, .card button:hover { color: var(--tone); background: var(--pastel); }
   .card:hover { border-color: var(--tone); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -96,15 +93,11 @@
   .card { padding-inline: 9px; }
   .cardHeading strong { font-size: 14px; }
   .heading { gap: 7px; }
-  .heading h3 { font-size: 15px; }
+  .board .heading h2 { font-size: 15px; }
 }
 @media (max-width: 760px) {
-  .board { margin-top: 28px; padding-top: 19px; }
-  .title h2 { font-size: 24px; }
-  .total { font-size: 12px; }
-  .total svg { width: 35px; margin-left: 3px; }
   .lanes { grid-template-columns: minmax(0, 1fr); gap: 17px; }
-  .heading h3 { font-size: 17px; }
+  .board .heading h2 { font-size: 17px; }
   .heading { padding: 3px 4px 13px; gap: 10px; }
   .grip { flex-basis: 42px; height: 44px; }
   .tray {
@@ -124,6 +117,16 @@
   .tray > div { flex: 1; padding: 12px 1px; display: grid; justify-items: center; gap: 5px; border-radius: 12px; color: var(--tone); background: var(--pastel); font-weight: 900; font-size: 12px; }
   .tray [data-over=true] { outline: 3px solid var(--tone); }
 }
-@media (max-width: 370px) { .total svg { display: none; } }
 
-.category { display: block; color: var(--theme-strong); overflow-wrap: anywhere; margin-top: 4px; }
+.category { display: block; color: var(--muted); margin-top: 5px; font-size: 12px; }
+.category svg { width: 15px; height: 15px; }
+@media (min-width: 901px) and (max-width: 1050px) {
+  .heading { padding-inline: 0; gap: 4px; }
+  .heading .symbol { width: 32px; height: 34px; }
+  .heading b { min-width: 23px; padding-inline: 5px; }
+  .foot .stamp { display: none; }
+  .date { padding-inline: 5px; }
+  .date svg { display: none; }
+  .cardHeading { gap: 3px; }
+  .grip { flex-basis: 24px; }
+}

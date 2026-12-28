@@ -30,8 +30,8 @@ import PlanningPanel from './planning-panel';
 import GoalsPanel from './goals-panel';
 import HabitsRewards from './habits-rewards';
 import TaskList from '@/components/task-list';
-import { readTasks, taskCategoriesAvailable } from '@/lib/tasks.mjs';
-import { saveTask } from './task-actions';
+import { readTasks, readTaskCategories, taskCategoriesAvailable } from '@/lib/tasks.mjs';
+import { saveTask, saveTaskCategory } from './task-actions';
 import PrivateDashboardShell from './private-dashboard-shell';
 import AccountsWorkspace from '@/components/accounts-workspace';
 import CategoriesSection from '@/components/categories-section';
@@ -74,7 +74,9 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
 
   return <FinancialPeriodProvider day={summaryDay} saveDay={updateSummaryStartDay} today={today} initialMonth={selectedMonth}><PrivateDashboardShell active={section} avatar={avatar} saveAvatarAction={updateAvatar} accounts={data.accounts} categories={data.categories} today={today} requestId={randomUUID()} sessionAction={<form action={signOut}><button type="submit">Cerrar sesión</button></form>}>
       <div className="content">
-        {section === 'tareas' && <TaskList today={today} categoriesEnabled={taskCategories} tasks={await readTasks(db(), user.id, taskCategories)} save={saveTask} />}
+        {section === 'tareas' && <TaskList today={today} categoriesEnabled={taskCategories}
+          catalog={await readTaskCategories(db(), user.id)} saveCategory={saveTaskCategory}
+          tasks={await readTasks(db(), user.id, taskCategories)} save={saveTask} />}
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
           <SummaryWithRegistration upcoming={data.upcoming} categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} balances={data.totals.byCurrency ?? {}} />

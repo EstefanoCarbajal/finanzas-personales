@@ -2,6 +2,7 @@ import nextEnv from '@next/env';
 import { randomUUID } from 'node:crypto';
 import { createDatabasePool } from '../src/lib/database.mjs';
 import { hashPassword } from '../src/lib/password.mjs';
+import { seedTaskCategories } from '../src/lib/tasks.mjs';
 
 nextEnv.loadEnvConfig(process.cwd());
 const email = (process.env.INITIAL_USER_EMAIL || '').trim().toLowerCase();
@@ -17,6 +18,7 @@ try {
   if (Number(count.total) !== 0) throw new Error('Ya existe un usuario. Este comando solo crea la cuenta inicial.');
   const id = randomUUID();
   await connection.execute('INSERT INTO users (id, email, password_hash) VALUES (?, ?, ?)', [id, email, hash]);
+  await seedTaskCategories(connection, id);
   await connection.execute('INSERT INTO user_admins (user_id) VALUES (?)', [id]);
   for (const [name, kind] of [['Ingresos', 'income'], ['Alimentación', 'expense'], ['Transporte', 'expense'], ['Vivienda', 'expense'], ['Ocio', 'expense'], ['Salud', 'expense'], ['Otros', 'expense']]) {
     await connection.execute('INSERT INTO categories (id, user_id, name, kind) VALUES (?, ?, ?, ?)', [randomUUID(), id, name, kind]);

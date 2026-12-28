@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { validateTaskCategory } from '../src/lib/task-categories.mjs';
 import { taskTitle, taskCategory, changeTask, readTasks, taskCategoriesAvailable, TaskError } from '../src/lib/tasks.mjs';
 import { calendarDays, taskViews, taskOrder, validTaskDate, stageFlags, stageOf } from '../src/lib/task-calendar.mjs';
 
@@ -60,6 +61,16 @@ test('Categoría opcional de tarea', () => {
   assert.equal(taskCategory(' '), null);
   assert.equal(taskCategory(null), null);
   for (const value of [false, 'a'.repeat(41), 'a\nb']) assert.throws(() => taskCategory(value), TaskError);
+});
+
+test('Las categorías de tareas validan nombre, estilo y coincidencia antes de guardar', () => {
+  const change = { type: 'create', id: randomUUID(), name: '  Paseos  ', icon: 'pet', color: 'auto' };
+  const saved = validateTaskCategory([], change);
+  assert.equal(saved.name, 'Paseos');
+  for (const extra of [{ name: '  ' }, { name: 'Todas' }, { name: 'Sin categoría' }, { icon: 'other' }, { color: '#eee' }, { type: 'edit' }, { type: 'delete' }, { id: 'abc' }]) {
+    assert.throws(() => validateTaskCategory([], { ...change, ...extra }), TaskError);
+  }
+  assert.throws(() => validateTaskCategory([saved], { ...change, name: 'paseos', id: randomUUID() }), TaskError);
 });
 
 test('Antes de la migración 027 las tareas se leen y guardan sin perder categorías en silencio', async () => {

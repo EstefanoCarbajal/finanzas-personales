@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { stageOf, taskOrder } from '@/lib/task-calendar.mjs';
-import SelectedAvatar from './selected-avatar';
+import { CategoryName } from './task-categories';
 import type { Task } from './task-list';
 import s from './task-board.module.css';
 
@@ -19,9 +19,10 @@ const icons = {
   move: 'M3 8h17l-4-4m5 12H4l4 4',
   star: 'm12 2 3 6.5 7 1-5 5 1 7-6-3.5-6 3.5 1-7-5-5 7-1z',
   check: 'm5 12 5 5L20 7',
+  edit: 'M14 5l5 5M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1Z',
 };
 function Icon({ name }: { name: keyof typeof icons }) {
-  return <svg viewBox="0 0 24 24" fill={name === 'star' ? '#ffce51' : 'none'} stroke="currentColor"
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20" aria-hidden="true">
     <path d={icons[name]} />
   </svg>;
@@ -32,9 +33,10 @@ type Gesture = {
   dx: number; dy: number; active: boolean;
 };
 
-export default function TaskBoard({ tasks, today, when, pending, move }: {
+export default function TaskBoard({ tasks, today, when, pending, move, edit, toggleImportant }: {
   tasks: Task[]; today: string; when: (date: string | null) => string; pending: boolean;
   move: (id: string, stage: Stage) => void;
+  edit: (task: Task) => void; toggleImportant: (task: Task) => void;
 }) {
   const board = useRef<HTMLElement>(null);
   const cards = useRef(new Map<string, HTMLLIElement>());
@@ -100,7 +102,7 @@ export default function TaskBoard({ tasks, today, when, pending, move }: {
 
   function start(event: PointerEvent<HTMLLIElement>, task: Task) {
     const target = event.target as Element;
-    if (!event.isPrimary || event.button !== 0 || pending || gesture.current || target.closest('label')) return;
+    if (!event.isPrimary || event.button !== 0 || pending || gesture.current || target.closest('label, button')) return;
     if (event.pointerType === 'touch' && !target.closest('[data-grip]')) return;
     gesture.current = {
       task, pointer: event.pointerId, startX: event.clientX, startY: event.clientY,
@@ -155,14 +157,18 @@ export default function TaskBoard({ tasks, today, when, pending, move }: {
             {[5, 11, 17].map(y => <g key={y}><circle cx="5" cy={y} r="1.65"/><circle cx="11" cy={y} r="1.65"/></g>)}
           </svg>
         </span>
-        <strong>{task.title}{task.category && <small className={s.category}>{task.category}</small>}</strong>
-        {task.important && <span className={s.star} aria-label="Importante"><Icon name="star" /></span>}
+        <strong>{task.title}{task.category && <small className={s.category}><CategoryName name={task.category} /></small>}</strong>
+        <button type="button" className={s.star} aria-label={'Importante: ' + task.title} aria-pressed={task.important}
+          title={task.important ? 'Quitar de importantes' : 'Marcar como importante'} disabled={preview || pending}
+          onClick={() => toggleImportant(task)}><Icon name="star" /></button>
       </div>
       <div className={s.foot}>
         <span className={s.date} data-late={!task.done && !!task.due_on && task.due_on < today}>
           <Icon name={task.due_on ? 'calendar' : 'anytime'} />{when(task.due_on)}
         </span>
         {task.done && <span className={s.stamp}><Icon name="check" /></span>}
+        <button type="button" className={s.edit} disabled={preview || pending} title="Editar o eliminar" aria-haspopup="dialog"
+          aria-label={'Editar o eliminar: ' + task.title} onClick={() => edit(task)}><Icon name="edit" /></button>
         <label className={s.move} title="Cambiar estado">
           <Icon name="move" />
           {!preview && <select aria-label={'Mover: ' + task.title} value={stageOf(task)} aria-disabled={pending}
@@ -175,18 +181,14 @@ export default function TaskBoard({ tasks, today, when, pending, move }: {
     </>;
   }
 
-  return <section ref={board} id="mi-tablero" tabIndex={-1} className={s.board} aria-labelledby="board-title" onPointerMove={follow}
+  return <section ref={board} id="mi-tablero" tabIndex={-1} className={s.board} aria-label="Mi tablero" onPointerMove={follow}
     onPointerUp={drop} onPointerCancel={cancel} onLostPointerCapture={cancel}>
-    <div className={s.title}>
-      <div><span>POR ESTADO</span><h2 id="board-title">Mi tablero</h2></div>
-      <div className={s.total}><b>{groups.done.length} de {tasks.length}</b> cumplidas <SelectedAvatar width={42} height={42} /></div>
-    </div>
     <div className={s.lanes}>
       {stages.map(stage => <section key={stage} className={s.lane} data-drop={stage} data-stage={stage}
         data-over={over === stage && dragging && stageOf(dragging) !== stage} aria-label={names[stage]}>
         <div className={s.heading}>
           <span className={s.symbol}><Icon name={stage} /></span>
-          <h3>{names[stage]}</h3>
+          <h2>{names[stage]}</h2>
           <b key={groups[stage].length}>{groups[stage].length}</b>
         </div>
         <ul className={s.cards}>

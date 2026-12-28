@@ -11,6 +11,8 @@ import SettingsWorkspace from "./settings-workspace";
 import { useState, useRef } from "react";
 import DashboardShell, { navigation } from "./dashboard-shell";
 import TaskList, { applyTaskChange, type Task } from "./task-list";
+import { initialTaskCategories, validateTaskCategory } from "@/lib/task-categories.mjs";
+import type { TaskCategory } from "./task-categories";
 import MonthlySummary from "@/app/privado/monthly-summary";
 import HabitsDemo from "./habits-demo";
 import MovementsWorkspace from "./movements-workspace";
@@ -40,6 +42,8 @@ const money = (cents: number) => new Intl.NumberFormat("es-PE", { style: "curren
 
 
 export default function Dashboard() {
+  const [taskCatalog, setTaskCatalog] = useState<TaskCategory[]>(() => initialTaskCategories.map((item, i) =>
+    ({ ...item, id: '00000000-0000-4000-8000-00000000000' + i })));
   const [tasks, setTasks] = useState<Task[]>([
     { id: 'budget', title: 'Revisar el presupuesto de la semana', important: true, done: false, due_on: '2026-11-11' },
     { id: 'trip', category: 'Personales', title: 'Separar dinero para el viaje', important: false, done: false, in_progress: true, due_on: '2026-11-11' },
@@ -194,7 +198,25 @@ export default function Dashboard() {
   }} />;
   return <FinancialPeriodProvider demo day={summaryDay} saveDay={async day => { setSummaryDay(day); return { success: true, message: "" }; }} today="2026-11-11"><DashboardShell demo active={navigation.find(item => item.label === section)!.id} onNewMovement={() => setFormOpen(true)} onNavigate={id => { setSection(navigation.find(item => item.id === id)!.label); setNotice(""); }}>
       <div className="content">
-        {section === "Mis tareas" && <TaskList demo today="2026-11-11" tasks={tasks} save={async change => {
+        {section === "Mis tareas" && <TaskList demo today="2026-11-11" tasks={tasks} catalog={taskCatalog}
+          saveCategory={async change => {
+            const item = validateTaskCategory(taskCatalog, change);
+            if (change.type === 'create') {
+              setTaskCatalog(current => current.some(c => c.id === item.id) ? current : [...current, item]);
+            } else {
+              setTaskCatalog(current => change.type === 'delete' ? current.filter(c => c.id !== change.id)
+                : current.map(c => c.id === change.id ? item : c));
+              setTasks(current => current.map(task => task.category !== change.previous ? task
+                : { ...task, category: change.type === 'delete' ? null : item.name }));
+            }
+            return '';
+          }} save={async change => {
+          if ((change.type === 'create' || change.type === 'edit') && change.category && !taskCatalog.some(c => c.name === change.category)) {
+            const category = { type: 'create', id: crypto.randomUUID(), name: change.category, icon: 'tag', color: 'teal' };
+            try { validateTaskCategory(taskCatalog, category); }
+            catch (error) { return error instanceof Error ? error.message : 'Categoría inválida.'; }
+            setTaskCatalog(current => [...current, category]);
+          }
           setTasks(current => applyTaskChange(current, change));
           return '';
         }} />}
