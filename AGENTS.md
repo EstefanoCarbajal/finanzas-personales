@@ -14,51 +14,17 @@
 
 Consulta la [guía operativa del README](README.md#flujo-de-trabajo-entre-computadoras) al iniciar cada sesión. Guardar significa hacer commit local en `codex/flujo-local`. Para continuar en otra PC, enviar esa rama a GitHub cuando el usuario solicite sincronizarla y comprobar el commit remoto. Después de publicar, volver a `codex/flujo-local`.
 
-## Continuidad y alcance de esta guía
+## Continuidad y alcance · 28/12/2026
 
-Estado contrastado con el código y la documentación del repositorio el **13/11/2026**. Esta guía resume lo construido y las decisiones disponibles; no supone acceso automático a conversaciones de otros chats.
+1. Leer [contexto vigente](docs/PROJECT_CONTEXT.md), [estado y pendientes](docs/STATUS.md) y [procedimientos de QA](docs/QA.md). Los archivos `*_HISTORY.md` conservan evidencia de entregas anteriores. Sus permisos y procedimientos antiguos no se trasladan a la sesión actual.
+2. Revisar cambios locales y archivos afectados. Conservar trabajo ajeno y no modificar manualmente archivos generados como `next-env.d.ts`. Respetar el lockfile y evitar cambios innecesarios de dependencias.
+3. Al cerrar cada entrega, actualizar **ambos** `docs/PROJECT_CONTEXT.md` y `docs/STATUS.md` con decisiones, cambios, verificaciones realizadas y pendientes. Separar evidencia histórica de comprobaciones nuevas.
 
-Antes de trabajar:
+## Producto y arquitectura
 
-1. Leer `docs/PROJECT_CONTEXT.md` (acuerdos y alcance) y `docs/STATUS.md` (entregas, verificaciones y pendientes). Consultar `docs/QA.md` para reproducir el escenario privado con identidad ficticia.
-2. Revisar los cambios locales y los archivos afectados. Mantener en `main` la última versión autorizada para producción. No descartar cambios ajenos ni modificar manualmente archivos generados como `next-env.d.ts`.
-3. Contrastar el historial con la implementación: los apartados antiguos de STATUS describen su fecha, no necesariamente el presente. README y QA se reconciliaron el 13/11/2026; distinguen cobertura actual, resultados históricos y pendientes. No tratar las primeras entregas como limitaciones actuales.
-
-Al cerrar cada entrega, actualizar **ambos** `docs/PROJECT_CONTEXT.md` y `docs/STATUS.md` con decisiones, cambios, validaciones realmente ejecutadas y pendientes. Distinguir evidencia histórica, inspección de código y comprobaciones nuevas; no declarar QA, integración o despliegue si no se realizaron.
-
-## Producto y restricciones acordadas
-
-- Aplicación personal de ingresos, gastos, cuentas, categorías, resumen mensual, presupuestos, pagos futuros, metas de ahorro, hábitos y recompensas; evolución posterior a producto para otros usuarios.
-- Next.js + TypeScript + MySQL en el plan **Hostinger Business existente**, sin nuevos servicios de pago. Supabase no es necesario ni una migración obligatoria.
-- Interfaz en español, responsive, moneda inicial **PEN**, formato `es-PE` y fechas de negocio en **America/Lima**. No confundir fechas civiles de Lima con timestamps UTC de sesiones/base.
-- La aplicación está publicada con acceso privado y registro público cerrado. Solo el administrador puede crear usuarios. Mantener la separación de entornos y verificar permisos, respaldo, restauración, recuperación de acceso y cookies seguras.
-- Fuera del alcance inicial: conexiones bancarias, IA, SMS/WhatsApp, suscripciones cobradas a usuarios, premios comerciales, planes familiares, múltiples monedas y cálculo de intereses de tarjetas.
-
-## Arquitectura y mapa del código
-
-- Dependencias actuales en `package.json` y `package-lock.json`: Next.js **16.4.6**, React/React DOM **19.3.1**, TypeScript y `mysql2/promise`. Respetar el lockfile; no actualizar dependencias sin necesidad de la entrega.
-- App Router en `src/app`. `/` redirige a `/privado`; `/login` autentica; `/privado` exige sesión y es dinámico; `/demo` es pública y aislada.
-- Las seis secciones privadas se eligen con `/privado?seccion=resumen|movimientos|cuentas|planificacion|metas|habitos`. La demo navega con estado React; no son seis rutas independientes.
-- `src/server/auth.ts` y `db.ts`: frontera del servidor con `server-only`, sesión y pool MySQL. `src/lib/database.mjs`: configuración del pool; decimales como cadenas (`decimalNumbers: false`), fechas como cadenas y TLS según entorno.
-- `src/lib/repository.mjs`: acceso, sesiones, validación/persistencia de movimientos y lectura del dashboard. `money.mjs`: importes exactos. `planning.mjs`, `goals.mjs`, `habits.mjs` y `profile.mjs`: lógica y persistencia por módulo. Mantener estas utilidades `.mjs` compatibles con las pruebas Node existentes.
-- `src/app/privado/actions.ts`, `profile-actions.ts` y `src/app/login/actions.ts`: Server Actions autenticadas y revalidación. La página privada orquesta lecturas; componentes de cliente gestionan interacción y formularios.
-- `src/components`: shell, avatares, menú de perfil, espacios de movimientos/cuentas, campos, modal y tablero de hábitos compartidos entre demo/privado. `src/components/dashboard.tsx` compone la demo; los paneles privados están en `src/app/privado`.
-- Estilos globales en `src/app/globals.css`, `typography.css` y `avatar-theme.css`; vistas compartidas con CSS Modules. No introducir otro framework visual sin una razón acordada.
-
-## Funcionalidad construida
-
-| Módulo | Estado implementado |
-| --- | --- |
-| Acceso privado | Login, sesiones persistentes, revocación al salir y límite persistente de intentos; sin registro público ni recuperación automática. |
-| Resumen | Saldo acumulado, métricas y actividad por mes, navegación a meses anteriores sin avanzar al futuro, gastos por categoría y accesos rápidos. Modal compartido para registrar sin abandonar el resumen. |
-| Movimientos | Ingresos, gastos y transferencias; filtros combinables de texto/mes/tipo, historial por fecha, balance de selección y CSV filtrado. No existe edición/borrado desde la interfaz. |
-| Cuentas y categorías | Creación con validación de nombre/duplicados; categorías de ingreso/gasto y saldos derivados de movimientos. Cuentas nuevas con saldo cero. |
-| Planificación privada | Presupuesto mensual por categoría de gasto; pagos futuros que se pueden confirmar o cancelar. No hay motor de recurrencia automática. |
-| Metas privadas | Creación con cuenta de ahorro, objetivo y fecha opcional; aportes transaccionales mediante transferencias e historial de avance. |
-| Hábitos y recompensas | Hábitos iniciales/personalizados, registro diario, puntos acumulados, premios personales y límite semanal de canje. |
-| Perfil | Seis avatares originales con vista previa, confirmación y tema de toda la interfaz. Preferencia privada persistida por usuario en MySQL. |
-
-En la demo, movimientos, cuentas, categorías, hábitos, canjes y avatar se simulan **solo en memoria**; se restablecen al recargar. Hábitos también se reinicia al salir de su sección. Planificación y metas tienen vistas ilustrativas, sin las acciones persistentes del privado. Los ejemplos usan noviembre de 2026 (hábitos: 11/11/2026), no la fecha actual del usuario.
+- Aplicación privada en español para Hostinger Business sin servicios de pago adicionales. Mantener `es-PE`, PEN y USD separados, fechas civiles de Lima y diseño responsive. Fuera del alcance las conexiones bancarias, IA, SMS/WhatsApp, suscripciones, premios comerciales, planes familiares e intereses de tarjetas.
+- Consultar [el mapa de las ocho secciones](docs/PROJECT_CONTEXT.md#acceso-y-navegación) y [la arquitectura](README.md#arquitectura-y-reglas). `/privado` y `/demo` requieren sesión. Solo el administrador crea usuarios. La demo simula operaciones en memoria, sin invocar acciones financieras privadas.
+- Mantener las utilidades de `src/lib` compatibles con las pruebas Node. Usar Server Actions autenticadas en `src/app/privado` y controles compartidos en `src/components`. Mantener CSS global y módulos existentes sin introducir otro framework visual sin acuerdo.
 
 ## Seguridad, datos y migraciones
 
@@ -67,25 +33,24 @@ En la demo, movimientos, cuentas, categorías, hábitos, canjes y avatar se simu
 - Contraseñas con `scrypt` y sal aleatoria. Sesiones opacas aleatorias de siete días; solo su hash se guarda en MySQL. Cookie HttpOnly, SameSite=Lax, Path=/; en producción Secure y prefijo `__Host-`. Logout revoca sesión en base y elimina cookie.
 - El login limita intentos en ventanas de 15 minutos mediante buckets persistentes por correo y global. No sustituirlo por estado de proceso o navegador.
 - Conexión de pruebas documentada en Hostinger con TLS y validación de certificado (`DB_SSL=true`). El servicio informa **MariaDB 11.8.9**; no dar por probada compatibilidad con otro motor/versión. Autorizar solo la IP necesaria para acceso remoto.
-- La base exclusiva autorizada es `u519053982_finanzas_test`; las migraciones 001–006 constan como aplicadas en STATUS. No ejecutar migraciones sobre bases de otros sitios ni cambiar la cuenta del propietario durante QA.
-- `migrations/001_private_finances.sql`: usuarios, sesiones, límites, cuentas, categorías y movimientos. `002_planning.sql`: presupuestos/pagos. `003_goals.sql`: metas/aportes. `004_habits_rewards.sql`: hábitos, marcas, premios y canjes. `005_profile_avatar.sql`: preferencias. `006_avatar_validation.sql`: rechazo de avatar ENUM vacío, incluso sin modo estricto.
+- Usar exclusivamente `u519053982_finanzas_test` para desarrollo y QA. Consultar [migraciones](migrations) y [estado por entorno](docs/STATUS.md). Hay dos archivos 013 distintos. No ejecutar migraciones sobre bases de otros sitios ni cambiar la cuenta del propietario durante QA.
 - `scripts/migrate.mjs` comprueba SHA-256 en `schema_migrations` y obtiene un bloqueo de migración. **No editar migraciones aplicadas ni sus checksums**; añadir una nueva. Conservar finales LF según `.gitattributes`. DDL autoconfirma: un fallo parcial exige revisar el estado antes de reintentar.
 - `db:create-user` solo crea la cuenta inicial cuando no hay usuarios; no usarlo para recrear una cuenta existente. Retirar la contraseña inicial temporal tras verificar acceso.
 - No reactivar la antigua instancia MariaDB de `.local-db`. La carpeta sigue excluida de Git y también contiene el identificador del fixture de QA; no confundir ese uso con una base local activa.
-- No persistir datos financieros en localStorage, sessionStorage, IndexedDB u otra solución de navegador. La demo no debe escribir en MySQL ni llamar a acciones privadas.
+- No persistir datos financieros en localStorage, sessionStorage, IndexedDB u otra solución de navegador. No persistir las operaciones simuladas de la demo en MySQL.
 
 ## Reglas de negocio que deben conservarse
 
 - Importes positivos en **DECIMAL(13,2)**; convertir cadenas decimales a céntimos `BigInt` para reglas y acumulados con `money.mjs`. No usar coma flotante para los cálculos monetarios privados. La demo actual usa céntimos enteros en su estado y adapta a las utilidades compartidas; no extrapolarla como almacenamiento definitivo.
-- Ingreso/gasto requiere categoría del tipo correcto; transferencia exige cuentas distintas y carece de categoría. Fecha de movimiento real, no futura, validada con fecha civil de Lima.
+- Ingreso/gasto requiere categoría del tipo correcto; transferencia exige cuentas distintas y carece de categoría. Validar fecha civil de Lima. Para fechas futuras exigir confirmación vigente y comprobar crédito y reservas en cada fecha afectada.
 - Una transferencia es **una sola fila**: disminuye origen y aumenta destino; no cambia ingresos, gastos ni saldo total. Aportes de ahorro tampoco son gastos.
 - Conservar `request_id` y restricciones únicas para rechazar reenvíos duplicados. Mantener transacciones, bloqueos y rollback en operaciones de varias escrituras.
-- El saldo total es acumulado aunque cambie el mes del Resumen. Métricas, gráfico y actividad son mensuales; transferencias solo aparecen como actividad y cambios de saldos por cuenta. El gráfico agrupa categorías menores cuando hay más de seis.
-- Pago programado no modifica saldo ni gasto. Confirmarlo crea exactamente un gasto y cambia su estado en la misma transacción, usando el ID del pago como clave de idempotencia. Cancelarlo no crea movimiento.
+- El saldo acumula saldo inicial, movimientos vigentes y ajustes por moneda. Respetar el corte configurado y separar proyección y cifras vigentes. Métricas, gráfico y actividad son mensuales; transferencias solo aparecen como actividad y cambios de saldos por cuenta. El gráfico agrupa categorías menores cuando hay más de seis.
+- Pago programado no modifica saldo ni gasto. Confirmarlo manual o automáticamente crea exactamente un gasto y cambia su estado en la misma transacción, usando el ID del pago como clave de idempotencia. Cancelarlo no crea movimiento.
 - Aportar a una meta crea transferencia y aporte en una sola transacción, entre cuentas propias distintas. El progreso puede superar el objetivo monetario; la barra visual se limita al 100%.
 - Hábitos iniciales: agua, pasos, lectura, ahorro y alimentación saludable. Cada hábito completado suma **10 puntos**, una vez por hábito/día, para hoy o los seis días anteriores. El indicador semanal representa días con actividad, no una racha.
 - Puntos personales virtuales sin equivalencia monetaria; saldo = acumulado menos canjeado. Premio configurable desde 10 puntos, saldo suficiente y **un canje por usuario por semana ISO**. No premiar cantidad de gastos. Un premio que cuesta dinero requiere registrar gasto cuando se pague; el canje no lo crea automáticamente.
-- CSV: conservar filtros, BOM, separador punto y coma y protección contra fórmulas. La inspección del archivo descargado está documentada; su apertura en Excel sigue pendiente.
+- Excel XLSX con filtros vigentes. Conservar las celdas de texto como cadenas y excluir ajustes y movimientos posteriores a hoy.
 
 ## Diseño y comportamiento acordados
 
@@ -94,31 +59,17 @@ En la demo, movimientos, cuentas, categorías, hábitos, canjes y avatar se simu
 - Sidebar con icono y nombre de módulo, sin subtítulos. Scroll propio con altura/zoom limitado. Hasta 900 px, navegación en diálogo nativo con fondo aislado, Escape, devolución de foco y bloqueo de desplazamiento.
 - Topbar minimalista con título, indicador Demo/Privado, acción «Nuevo movimiento» y perfil; botón de acción de 44 px en móvil. El botón del Resumen «Registrar movimiento» abre el modal. Padding superior de escritorio de 26 px.
 - Resumen y Cuentas con poco texto: nombres directos, cifras protagonistas, estados vacíos breves y aviso demo compacto. No reintroducir frases decorativas eliminadas por preferencia del usuario.
-- En Movimientos, la zona verde corresponde al formulario «Anota tu movimiento»; historial debajo y a todo el ancho. No restaurar el antiguo resumen de saldo/ingresos/gastos sobre el formulario.
+- Conservar la separación de próximos movimientos e historial y el detalle de ajustes por cuenta. Consultar [las reglas vigentes](docs/PROJECT_CONTEXT.md) antes de modificar saldos, reservas, crédito o proyecciones.
 - Ante errores de formulario, conservar datos. Después de guardar movimiento, limpiar solo descripción/importe y mantener selecciones; bloquear controles durante guardado. Modal: cierre manual conserva borrador en memoria, éxito cierra y actualiza resumen, cierre bloqueado mientras guarda. Conservar normalización de coma decimal en campos compartidos.
-- Avatar/tema: koala/lima, zorro/durazno, gato/lavanda, panda/menta, conejo/rosa, oso/arena. Catálogo/paletas en `avatars.mjs` y `avatar-themes.mjs`; tema derivado de identificador, sin guardar colores arbitrarios. Vista previa solo en menú hasta «Aplicar avatar y colores»; privado persiste en `user_preferences`, demo solo en memoria.
+- Avatar/tema: koala/lima, zorro/durazno, gato/lavanda, tigre/oscuro, conejo/rosa, oso/arena. Catálogo/paletas en `avatars.mjs` y `avatar-themes.mjs`; tema derivado de identificador, sin guardar colores arbitrarios. Vista previa solo en menú hasta «Aplicar avatar y colores»; privado persiste en `user_preferences`, demo solo en memoria.
 - Aplicar temas a las seis secciones y al modal; conservar koala de marca y colores semánticos de ingresos, gastos y errores. Respetar movimiento reducido, teclado, foco visible, cierre exterior/Escape, contraste y acceso al cierre de sesión.
 
 ## Ejecución y validación
 
-- `npm ci` instala el lockfile; `npm run dev` inicia desarrollo; `npm run build` compila con webpack; `npm run start` sirve el build. `next.config.mjs` permite `127.0.0.1` como origen adicional de desarrollo; reiniciar servidor al cambiar configuración.
-- `package.json` admite Node >=22; Node 24 es el objetivo recomendado aún pendiente de validar en Hostinger. El historial registra ejecución local en Node 26.13.0; no asumir paridad con producción.
-- Al cambiar código, ejecutar **`npm run build` y `npm run typecheck`**. Tras generar tipos con build, comprobar typecheck. Ejecutar `npm test` para reglas afectadas; actualmente contiene siete pruebas locales de dinero, fechas, contraseñas, perfil y contraste. No hay script lint ni suite automatizada de navegador configurados.
-- Si se modifican reglas monetarias, permisos o persistencia, ampliar/ejecutar pruebas relevantes. `npm run test:integration` ejecuta `tests/integration.mjs` y `tests/profile-integration.mjs`; exige `TEST_DB_NAME` idéntico a `DB_NAME` y crea/limpia usuarios ficticios exclusivamente en la base de pruebas. No ejecutarlo contra producción.
-- QA interactivo privado: `node tests/ui-fixture.mjs create` y `cleanup`, con `UI_TEST_PASSWORD` temporal y base confirmada. Usar identidad ficticia aislada, limpiar al finalizar y no probar mutaciones con credenciales del propietario. `scripts/check-access.mjs` comprueba login/logout HTTP; consultar sus requisitos antes de ejecutarlo.
-- Revisar responsive (incluidos 320 px, 390 px y escritorio), teclado, estados vacíos, errores/espera, foco, cierre de diálogos y ausencia de desbordamiento. Demo debe restablecer ejemplos al recargar.
-- Antes de cerrar, `git diff --check`, revisar diff y actualizar contexto/estado. Para entregas solo documentales no es obligatorio recompilar; indicar el alcance de las comprobaciones.
-
-## Pendientes reales al cierre de esta auditoría
-
-1. QA con sesión privada ficticia autorizada de los rediseños recientes: resumen, modal de registro, movimientos, cuentas/categorías, hábitos, perfil/temas, espera/errores y logout. El QA privado inicial y la integración histórica no sustituyen esa revisión de interfaz nueva.
-2. Comprobar sidebar con zoom elevado y CSV en Excel; completar validación en Node 24/entorno Hostinger.
-3. Diseñar y probar respaldo/restauración y recuperación de acceso; verificar HTTPS/cookies de producción antes de publicar o introducir datos reales.
-4. Actualizar las aserciones de interfaz de `scripts/check-access.mjs` antes de reutilizarlo: aún busca «Tus cuentas» y «Movimientos guardados» en el resumen, textos de la interfaz anterior. QA documenta esta limitación detectada por inspección; el script no se ejecutó en esta entrega.
-README y QA actualizados el 13/11/2026: documentan cuentas/categorías y módulos privados persistentes, siete pruebas locales e integración adicional de perfil, con resultados históricos separados de pendientes. No hay recurrencia automática de pagos.
-
-La auditoría documental no constituye una auditoría exhaustiva de seguridad ni una nueva verificación remota. Consultar STATUS para el alcance y resultado de cada entrega.
-
+- Seguir [QA](docs/QA.md) para el entorno, identidad ficticia, limpieza y regresión. `npm run dev` y `npm run start` también arrancan el proceso de pagos. Confirmar primero la base de pruebas.
+- Al cambiar código ejecutar **`npm run build` y después `npm run typecheck`**. Ejecutar `npm test` para las reglas afectadas. Si cambian reglas monetarias, permisos o persistencia, ampliar y ejecutar las pruebas pertinentes de integración con `TEST_DB_NAME` idéntico a `DB_NAME`.
+- Revisar responsive a 320 y 390 px y en escritorio, teclado, estados vacíos, espera, errores, foco, diálogos y desbordamiento. La demo debe restablecer los ejemplos al recargar.
+- Antes de cerrar, revisar el diff y ejecutar `git diff --check`. Para entregas solo documentales no es obligatorio recompilar. Registrar el alcance de las comprobaciones y consultar los [pendientes vigentes](docs/STATUS.md#pendientes-para-la-próxima-revisión).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

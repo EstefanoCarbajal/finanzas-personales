@@ -1,8 +1,14 @@
 # Finanzas personales
 
-Tarjetas de crédito disponibles en Cuentas y Configuración: línea, deuda inicial, compras categorizadas y pagos manuales parciales o totales desde cuentas propias. El saldo de cuentas se separa de la deuda; pagar la tarjeta no duplica el gasto. Solo últimos cuatro dígitos opcionales, sin vinculación bancaria ni cálculo de intereses/cuotas. Requiere migración 009.
+Aplicación privada en español para gestionar cuentas, movimientos, presupuestos, pagos, ahorro, hábitos y tareas. Usa Next.js, TypeScript y MySQL en el plan Hostinger Business existente.
 
-Aplicación en español para registrar ingresos y gastos, planificar pagos, ahorrar y llevar hábitos con recompensas personales. Construida con Next.js, TypeScript y MySQL para el plan Hostinger Business existente, sin nuevos servicios de pago.
+| Para… | Consulta |
+| --- | --- |
+| Retomar el trabajo y conocer los pendientes | [Estado del proyecto](docs/STATUS.md) |
+| Entender las ocho secciones, los saldos y las proyecciones | [Contexto y reglas](docs/PROJECT_CONTEXT.md) |
+| Configurar el equipo y ejecutar la aplicación | [Flujo de trabajo](#flujo-de-trabajo-entre-computadoras) y [arranque local](#ejecutar-localmente) |
+| Probar sin tocar datos reales | [Guía de QA](docs/QA.md) |
+| Trabajar con un agente de desarrollo | [Instrucciones del proyecto](AGENTS.md) |
 
 ## Flujo de trabajo entre computadoras
 
@@ -49,6 +55,7 @@ Desde la carpeta del proyecto, empieza por revisar el estado.
 
 ```powershell
 git status -sb
+git branch --show-current
 git fetch origin
 git branch -vv
 ```
@@ -93,7 +100,7 @@ Confirma que los dos identificadores coincidan. Anota rama, commit, pruebas y pe
 **Solo con orden expresa de publicación.** La autorización vale para esa entrega. No fusionar una solicitud de cambios hacia `main`, desplegar desde hPanel ni cambiar datos o configuración de producción sin esa orden.
 
 1. Desde la rama de desarrollo limpia, ejecuta `git fetch origin`, `git log --oneline origin/main..HEAD` y `git diff --stat origin/main...HEAD`. Revisa el contenido completo con `git diff origin/main...HEAD`. Excluye cambios ajenos al alcance, secretos y archivos generados accidentalmente.
-2. Verifica la base de pruebas, ejecuta `npm test`, `npm run typecheck`, las pruebas de integración pertinentes y `npm run build`. Revisa de nuevo `git status -sb`. Detente ante fallos.
+2. Verifica la base de pruebas, ejecuta `npm test`, las pruebas de integración pertinentes, `npm run build` y después `npm run typecheck`. Revisa de nuevo `git status -sb`. Detente ante fallos.
 3. Si cambia el esquema, prueba la migración incremental en pruebas, comprueba el respaldo de producción y define el orden compatible con el despliegue automático. Git no migra MySQL. No reimportes la base completa ni uses datos reales en QA.
 4. Si toda la rama está aprobada y permite avance directo, ejecuta **una línea cada vez**. Detente ante cualquier error. Si hay divergencias o trabajo sin aprobar, revisa el alcance en `codex/flujo-local` y vuelve a validarlo antes de actualizar `main`.
 
@@ -116,26 +123,15 @@ git push origin main
 
 ## Funciones de la aplicación
 
-El acceso al panel y a la demo requiere una sesión válida.
+El [mapa del panel](docs/PROJECT_CONTEXT.md#acceso-y-navegación) detalla las ocho secciones. El Resumen separa PEN y USD y permite explorar meses futuros. Movimientos exporta el historial filtrado a Excel. Cuentas distingue dinero libre, reservas, ajustes y deuda de tarjetas.
 
-| Área | Panel privado | Demo |
-| --- | --- | --- |
-| Resumen | Saldo acumulado, métricas mensuales, categorías, actividad y registro en modal. | Datos ficticios y registro en memoria. |
-| Movimientos | Ingresos, gastos, transferencias, búsqueda, filtros y CSV. | Simulación en memoria con filtros y CSV. |
-| Cuentas y categorías | Creación, nombres de cuenta editables y bajas sin vínculos; categorías con nombre/tipo/icono editables y eliminación sin movimientos/presupuestos/pagos. Tipo conservado si la categoría está en uso. | Altas, edición y bajas sin uso en memoria hasta recargar. |
-| Categorías · Tus presupuestos | Límites mensuales en soles, avisos y detalle de gastos por categoría. | Alta, edición y eliminación en memoria hasta recargar. |
-| Pagos futuros | Programar, confirmar o cancelar pagos. | Pagos ilustrativos sin confirmación persistente. |
-| Metas y hábitos · Ahorro | Avance por meta, fecha opcional y vista previa del aporte antes de transferir entre cuentas. | Dos ejemplos, creación, edición, eliminación y aportes simulados en memoria. |
-| Metas y hábitos · Rutina y recompensas | Hábitos iniciales/personalizados, puntos diarios y canjes con límite semanal. | Marcas, creación y canjes simulados. |
-| Perfil | Seis avatares originales y temas, guardados por usuario en MySQL. | Selección solo en memoria. |
-
-El registro público está cerrado. No hay verificación de correo ni recuperación automática de contraseña; queda por verificar la restauración del respaldo.
-
-La demo usa ejemplos de noviembre de 2026 (hábitos: 11/11/2026), no la fecha actual. No escribe en MySQL ni persiste en el almacenamiento del navegador. Recargar restablece los ejemplos; los hábitos también se reinician al salir de su sección.
+Un movimiento con fecha futura cuenta desde el día indicado en Lima. Un pago pendiente genera el gasto al confirmarse o procesarse automáticamente. [Elige una sola vía para cada operación](docs/PROJECT_CONTEXT.md#dos-formas-de-planificar-una-operación) para evitar duplicados.
 
 ## Ejecutar localmente
 
-Antes de ejecutar el servidor, el proceso de pagos o pruebas con MySQL, confirma que DB_NAME apunta a la base de pruebas. Para integración, TEST_DB_NAME debe tener el mismo valor. Si hay dudas, detente. Ambas computadoras comparten los datos ficticios de Hostinger. Evita procesos de pagos simultáneos.
+**Antes de iniciar la aplicación, el proceso de pagos o pruebas con MySQL**, comprueba que `DB_NAME` sea `u519053982_finanzas_test`. Para integración y QA privado, confirma también `TEST_DB_NAME` con el mismo valor. Si falta la configuración, sigue [Configurar la base de pruebas](#configurar-la-base-de-pruebas).
+
+`npm run dev` y `npm run start` arrancan Next.js y el [proceso de pagos automáticos](scripts/serve-with-payments.mjs). Las computadoras comparten la base de pruebas. Evita ejecutar varios procesos a la vez. `npm run payments:worker` lo inicia por separado y `npm run payments:run` ejecuta una sola pasada.
 
 ```sh
 npm ci
@@ -159,18 +155,7 @@ Copiar `.env.example` a `.env.local` **solo si el archivo privado no existe**. C
 
 La base autorizada es `u519053982_finanzas_test`. El servicio MySQL de Hostinger informa MariaDB 11.8.9; TLS e integración en ese motor constan como comprobados en [el historial](docs/STATUS.md). Esta actualización documental no volvió a conectarse al alojamiento. No reactivar la antigua instancia local de MariaDB en `.local-db`.
 
-Las primeras ocho migraciones constan como aplicadas exclusivamente a la base de pruebas (001–006: historial inicial; 007: 14/11; 008: 15/11/2026):
-
-| Migración | Contenido |
-| --- | --- |
-| 001_private_finances.sql | Usuarios, sesiones, límites de login, cuentas, categorías y movimientos. |
-| 002_planning.sql | Presupuestos y pagos programados. |
-| 003_goals.sql | Metas y aportes. |
-| 004_habits_rewards.sql | Hábitos, marcas, recompensas y canjes. |
-| 005_profile_avatar.sql | Preferencias de avatar por usuario. |
-| 006_avatar_validation.sql | Rechazo de avatar vacío, incluso sin modo SQL estricto. |
-| 007_account_order.sql | Posición persistente de las cuentas. |
-| 008_category_icons.sql | Iconos opcionales de categorías y catálogo validado por CHECK. |
+El [directorio de migraciones](migrations) contiene 29 archivos SQL de 001 a 028, con dos archivos distintos de prefijo 013. Conservar ambos nombres. La 027 añade categorías de tareas y la 028 registra ajustes de saldo. Consultar el [estado por entorno](docs/STATUS.md) antes de asumir que una migración está aplicada.
 
 Para una instalación nueva en una base exclusiva, `npm run db:migrate` aplica las migraciones pendientes. Comprueba SHA-256 y bloqueo de ejecución; no editar migraciones aplicadas ni checksums. Conservar finales LF según `.gitattributes`. DDL autoconfirma y un fallo parcial requiere revisión antes de reintentar. No ejecutar sobre bases de otros sitios.
 
@@ -178,32 +163,10 @@ La cuenta inicial del proyecto ya existe. Solo en una instalación sin usuarios,
 
 ## Arquitectura y reglas
 
-- Next.js 16.4.6, React/React DOM 19.3.1, TypeScript y `mysql2/promise`; versiones resueltas en `package-lock.json`.
-- App Router en `src/app`; autenticación y pool en `src/server`; lógica/persistencia en `src/lib`; vistas y controles compartidos en `src/components`. Server Actions privadas validan sesión y revalidan el panel.
-- MySQL solo desde servidor, con consultas parametrizadas, propietario tomado de la sesión y referencias compuestas entre datos del mismo usuario.
-- Contraseñas con scrypt; sesiones opacas de siete días con hash en MySQL, cookie HttpOnly/SameSite=Lax y revocación al salir. En producción: HTTPS, cookie Secure y prefijo `__Host-`. Límites de intentos persistentes por correo y global.
-- PEN, formato `es-PE` y fechas de negocio en America/Lima. Importes positivos DECIMAL(13,2); reglas y acumulados privados con cadenas decimales y céntimos BigInt.
-- Transferencias y aportes de ahorro no suman ingresos ni gastos. Pagos futuros no alteran saldos hasta confirmarse; confirmar crea un solo gasto de forma transaccional. Movimientos y aportes rechazan reenvíos duplicados.
-- El saldo del Resumen es acumulado; métricas, categorías y actividad corresponden al mes seleccionado. Hábitos: 10 puntos por hábito/día, hoy y seis días anteriores; canjes con saldo suficiente y máximo uno por semana ISO. Los puntos no tienen equivalencia monetaria.
-- Identidad propia con koala SVG, Nunito local con licencia OFL y seis temas por avatar; teclado, foco visible y movimiento reducido. Sin solicitudes del visitante a Google Fonts.
-
-## Historial de validación y comprobaciones locales
-
-El detalle reproducible está en [docs/QA.md](docs/QA.md); las fechas y resultados por entrega, en [docs/STATUS.md](docs/STATUS.md).
-
-**Realizado y documentado:** build/typecheck en entregas de código; QA privado inicial y módulos persistentes con usuarios ficticios; integración de permisos, dinero, acceso, planificación, metas y hábitos; integración específica de perfil; QA de rediseños en demo e inspección del CSV descargado. Las siete pruebas locales pasaron en la auditoría documental del 13/11. Estos resultados no equivalen a una nueva ejecución completa ni aprueban producción.
-
-**Pendiente en la revisión de noviembre de 2026:** QA autenticado de los rediseños recientes, sus estados de espera/error y logout; sidebar con zoom elevado; apertura del CSV en Excel; Node 24/Hostinger; respaldo/restauración, recuperación de acceso y HTTPS/cookies del despliegue.
-
-Al cambiar código:
-
-```sh
-npm run build
-npm run typecheck
-npm test
-```
-
-`npm test` ejecuta las pruebas locales, sin conexión a MySQL. Si cambian reglas monetarias, permisos o persistencia, ejecutar/ampliar la integración relevante. `npm run test:integration` ejecuta la suite definida en package.json; requiere `TEST_DB_NAME` idéntico a `DB_NAME` y crea/limpia identidades ficticias. Usar exclusivamente la base de pruebas. No hay script lint ni suite automatizada de navegador configurados.
+- [Dependencias y comandos](package.json) con Next.js 16.5.3, React 19.3.1, TypeScript, mysql2 y ExcelJS. Instalar con `npm ci` respetando el lockfile.
+- [App Router](src/app) organiza páginas y acciones autenticadas. [Servidor](src/server) gestiona sesión y conexión. [Lógica de negocio](src/lib) concentra reglas y persistencia. [Componentes](src/components) comparte vistas entre panel y demo.
+- El acceso a MySQL se limita al servidor. Las operaciones privadas obtienen el propietario de la sesión. La demo exige sesión y simula sus cambios en memoria.
+- Al cambiar código, ejecutar `npm run build`, `npm run typecheck` y `npm test`. Consultar [QA](docs/QA.md) para integración y navegador. Registrar resultados y pendientes en [Estado](docs/STATUS.md).
 
 ## Crear usuarios adicionales
 
