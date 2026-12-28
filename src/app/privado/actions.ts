@@ -12,7 +12,7 @@ import { deleteMovement, InputError, saveMovement, updateMovement } from '@/lib/
 import { randomUUID } from 'node:crypto';
 import { manageFuturePayment, deleteBudget, updateBudget, cancelPayment, PlanningInputError, saveBudget, schedulePayment, settlePayment } from '@/lib/planning.mjs';
 import { manageGoal, contributeToGoal, createGoal, GoalInputError } from '@/lib/goals.mjs';
-import { createHabit, createPersonalReward, HabitInputError, markHabitComplete, redeemPersonalReward } from '@/lib/habits.mjs';
+import { createHabit, manageHabit, createPersonalReward, managePersonalReward, HabitInputError, markHabitComplete, redeemPersonalReward } from '@/lib/habits.mjs';
 import { saveAccountOrder } from '@/lib/account-order.mjs';
 import { createCategory, saveCategoryIcon, updateCategory, deleteCategory, CategoryInputError } from '@/lib/categories.mjs';
 import { renameAccount, deleteAccount, AccountInputError } from '@/lib/accounts.mjs';
@@ -199,10 +199,20 @@ export async function addGoalContribution(_previous: { message: string; success:
 
 export async function addHabit(_previous: { message: string; success: boolean }, form: FormData) {
   const user = await requireUser();
-  try { await createHabit(db(), user.id, Object.fromEntries(form)); }
+  let restored;
+  try { restored = await createHabit(db(), user.id, Object.fromEntries(form)); }
   catch (error) { return { message: error instanceof HabitInputError ? error.message : 'No pudimos guardar el hábito.', success: false }; }
   revalidatePath('/privado');
-  return { message: 'Hábito añadido. Cada día completado suma 10 puntos.', success: true };
+  return { message: restored ? 'Hábito recuperado con su historial.' : 'Hábito añadido. Cada día completado suma 10 puntos.', success: true };
+}
+
+export async function changeHabit(_previous: { message: string; success: boolean }, form: FormData) {
+  const user = await requireUser();
+  const input = Object.fromEntries(form);
+  try { await manageHabit(db(), user.id, input); }
+  catch (error) { return { message: error instanceof HabitInputError ? error.message : 'No pudimos actualizar el hábito.', success: false }; }
+  revalidatePath('/privado');
+  return { message: input.operation === 'delete' ? 'Hábito eliminado.' : 'Hábito actualizado.', success: true };
 }
 
 export async function completeHabit(_previous: { message: string; success: boolean }, form: FormData) {
@@ -219,6 +229,15 @@ export async function addPersonalReward(_previous: { message: string; success: b
   catch (error) { return { message: error instanceof HabitInputError ? error.message : 'No pudimos guardar la recompensa.', success: false }; }
   revalidatePath('/privado');
   return { message: 'Recompensa añadida a tu lista personal.', success: true };
+}
+
+export async function changeReward(_previous: { message: string; success: boolean }, form: FormData) {
+  const user = await requireUser();
+  const input = Object.fromEntries(form);
+  try { await managePersonalReward(db(), user.id, input); }
+  catch (error) { return { message: error instanceof HabitInputError ? error.message : 'No pudimos actualizar la recompensa.', success: false }; }
+  revalidatePath('/privado');
+  return { message: input.operation === 'delete' ? 'Recompensa eliminada.' : 'Recompensa actualizada.', success: true };
 }
 
 export async function redeemReward(_previous: { message: string; success: boolean }, form: FormData) {

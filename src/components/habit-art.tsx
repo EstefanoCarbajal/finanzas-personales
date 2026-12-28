@@ -46,12 +46,6 @@ export function Trophy() {
   </svg>;
 }
 
-export function GiftIcon() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7C-2 7 9-5 12 7Zm0 0c14 0 3-12 0 0Z" />
-  </svg>;
-}
-
 export function rewardStyle(name: string) {
   const text = name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (/pelic|cine|serie|netflix/.test(text)) return { tone: 'coral', art: 'movie' };

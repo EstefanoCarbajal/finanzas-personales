@@ -30,28 +30,83 @@ async function ensureDefaults(pool, userId) {
   for (const name of DEFAULT_HABITS) await pool.execute('INSERT IGNORE INTO habits (id, user_id, name, is_default) VALUES (?, ?, ?, TRUE)', [randomUUID(), userId, name]);
 }
 
-export async function createHabit(pool, userId, input) {
+function habitName(input) {
   if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 80) throw new HabitInputError('Escribe un hábito de hasta 80 caracteres.');
-  try { await pool.execute('INSERT INTO habits (id, user_id, name) VALUES (?, ?, ?)', [randomUUID(), userId, input.name.trim()]); }
+  return input.name.trim();
+}
+
+export async function createHabit(pool, userId, input) {
+  const name = habitName(input);
+  const [restored] = await pool.execute('UPDATE habits SET active = TRUE, name = ? WHERE user_id = ? AND name = ? AND active = FALSE', [name, userId, name]);
+  if (restored.affectedRows) return true;
+  try {
+    await pool.execute('INSERT INTO habits (id, user_id, name) VALUES (?, ?, ?)', [randomUUID(), userId, name]);
+    return false;
+  }
   catch (error) { if (error.code === 'ER_DUP_ENTRY') throw new HabitInputError('Ya tienes un hábito con ese nombre.'); throw error; }
+}
+
+export async function manageHabit(pool, userId, input) {
+  if (!uuid(input.habit_id) || !['rename', 'delete'].includes(input.operation)) throw new HabitInputError('Acción no válida.');
+  const remove = input.operation === 'delete';
+  const ids = [userId, input.habit_id];
+  try {
+    const [result] = remove
+      ? await pool.execute('UPDATE habits SET active = FALSE WHERE user_id = ? AND id = ? AND active = TRUE', ids)
+      : await pool.execute('UPDATE habits SET name = ? WHERE user_id = ? AND id = ? AND active = TRUE', [habitName(input), ...ids]);
+    if (!result.affectedRows) throw new HabitInputError('Este hábito no está disponible.');
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') throw new HabitInputError('Ya existe un hábito con ese nombre. Si lo eliminaste, vuelve a crearlo para recuperarlo.');
+    throw error;
+  }
 }
 
 export async function markHabitComplete(pool, userId, input) {
   if (!uuid(input.habit_id) || !validDay(input.day)) throw new HabitInputError('El hábito o día no es válido.');
   const today = todayLima();
   if (input.day > today || input.day < shiftDay(today, -6)) throw new HabitInputError('Solo puedes registrar hábitos de hoy o de los últimos siete días.');
-  const [[habit]] = await pool.execute('SELECT id FROM habits WHERE user_id = ? AND id = ? AND active = TRUE', [userId, input.habit_id]);
-  if (!habit) throw new HabitInputError('Este hábito no está disponible.');
-  try { await pool.execute('INSERT INTO habit_completions (id, user_id, habit_id, completed_on, points) VALUES (?, ?, ?, ?, ?)', [randomUUID(), userId, habit.id, input.day, POINTS_PER_HABIT]); }
+  try {
+    const [result] = await pool.execute(
+      "INSERT INTO habit_completions (id, user_id, habit_id, completed_on, points) SELECT ?, user_id, id, ?, ? FROM habits WHERE user_id = ? AND id = ? AND active = TRUE FOR UPDATE",
+      [randomUUID(), input.day, POINTS_PER_HABIT, userId, input.habit_id]);
+    if (!result.affectedRows) throw new HabitInputError('Este hábito no está disponible.');
+  }
   catch (error) { if (error.code === 'ER_DUP_ENTRY') throw new HabitInputError('Ese hábito ya está marcado para este día.'); throw error; }
 }
 
-export async function createPersonalReward(pool, userId, input) {
+function rewardFields(input) {
   if (typeof input.name !== 'string' || !input.name.trim() || input.name.trim().length > 100) throw new HabitInputError('Escribe una recompensa de hasta 100 caracteres.');
   const raw = typeof input.cost_points === 'string' ? input.cost_points : '';
   if (!/^\d{1,6}$/.test(raw) || Number(raw) < 10) throw new HabitInputError('El canje debe costar al menos 10 puntos.');
-  try { await pool.execute('INSERT INTO personal_rewards (id, user_id, name, cost_points) VALUES (?, ?, ?, ?)', [randomUUID(), userId, input.name.trim(), Number(raw)]); }
-  catch (error) { if (error.code === 'ER_DUP_ENTRY') throw new HabitInputError('Ya tienes una recompensa con ese nombre.'); throw error; }
+  return [input.name.trim(), Number(raw)];
+}
+
+export async function createPersonalReward(pool, userId, input) {
+  const [name, cost] = rewardFields(input);
+  const [restored] = await pool.execute(
+    'UPDATE personal_rewards SET active = TRUE, name = ?, cost_points = ? WHERE user_id = ? AND name = ? AND active = FALSE',
+    [name, cost, userId, name]);
+  if (restored.affectedRows) return;
+  try {
+    await pool.execute('INSERT INTO personal_rewards (id, user_id, name, cost_points) VALUES (?, ?, ?, ?)', [randomUUID(), userId, name, cost]);
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') throw new HabitInputError('Ya tienes una recompensa con ese nombre.');
+    throw error;
+  }
+}
+
+export async function managePersonalReward(pool, userId, input) {
+  if (!uuid(input.reward_id) || !['edit', 'delete'].includes(input.operation)) throw new HabitInputError('Acción no válida.');
+  const ids = [userId, input.reward_id];
+  try {
+    const [result] = input.operation === 'delete'
+      ? await pool.execute('UPDATE personal_rewards SET active = FALSE WHERE user_id = ? AND id = ? AND active = TRUE', ids)
+      : await pool.execute('UPDATE personal_rewards SET name = ?, cost_points = ? WHERE user_id = ? AND id = ? AND active = TRUE', [...rewardFields(input), ...ids]);
+    if (!result.affectedRows) throw new HabitInputError('La recompensa no está disponible.');
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') throw new HabitInputError('Ya existe una recompensa con ese nombre. Si la eliminaste, vuelve a crearla para recuperarla.');
+    throw error;
+  }
 }
 
 export async function redeemPersonalReward(pool, userId, input) {
@@ -61,8 +116,11 @@ export async function redeemPersonalReward(pool, userId, input) {
   try {
     await connection.beginTransaction();
     await connection.execute('SELECT id FROM users WHERE id = ? FOR UPDATE', [userId]);
-    const [[reward]] = await connection.execute('SELECT id, cost_points FROM personal_rewards WHERE id = ? AND user_id = ? AND active = TRUE FOR UPDATE', [input.reward_id, userId]);
+    const [[reward]] = await connection.execute('SELECT id, name, cost_points FROM personal_rewards WHERE id = ? AND user_id = ? AND active = TRUE FOR UPDATE', [input.reward_id, userId]);
     if (!reward) throw new HabitInputError('La recompensa no está disponible.');
+    if (input.name !== reward.name || input.cost_points !== String(reward.cost_points)) {
+      throw new HabitInputError('La recompensa cambió. Actualiza la página y revisa el canje.');
+    }
     const [[weekly]] = await connection.execute('SELECT id FROM reward_redemptions WHERE user_id = ? AND week_key = ? FOR UPDATE', [userId, week]);
     if (weekly) throw new HabitInputError('Ya canjeaste una recompensa esta semana.');
     const [[balance]] = await connection.execute(`SELECT
