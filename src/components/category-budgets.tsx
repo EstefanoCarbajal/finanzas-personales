@@ -9,7 +9,7 @@ import { formatPeriodRange, summaryPeriod } from '@/lib/summary-period.mjs';
 import BudgetControls, { type ManageBudget } from './budget-controls';
 import type { CategoryItem } from './categories-section';
 import CategoryIcon from './category-icon';
-import { CategoryMonth, Details, monthLabel } from './category-insights';
+import { Details, monthLabel } from './category-insights';
 import { useFinancialPeriod } from './financial-period';
 import MovementModal from './movement-modal';
 import catalog from './categories.module.css';
@@ -28,7 +28,7 @@ type Props = BudgetProps & { categories: CategoryItem[]; movements: PrivateMovem
 
 export default function CategoryBudgets({ limits, categories, movements, save, manage, demo }: Props) {
   const period = useFinancialPeriod();
-  const [month, setMonth] = useState(period.month);
+  const { month } = period;
   const [detail, setDetail] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const { start, end } = summaryPeriod(month, period.day);
@@ -50,19 +50,21 @@ export default function CategoryBudgets({ limits, categories, movements, save, m
     return () => clearTimeout(timer);
   }, [notice]);
 
+  if (month > period.currentMonth) return <section className={charts.dashboard}>
+    <h2>Tus presupuestos</h2>
+    <p className={charts.period}>Los presupuestos muestran gastos registrados hasta el mes actual.</p>
+  </section>;
+
   return <section className={`${charts.dashboard} ${palette.scope} ${s.panel}`} aria-labelledby="budget-heading">
     <header className={charts.header}>
       <h2 id="budget-heading" tabIndex={-1}>
         <span className={charts.arrow} aria-hidden="true"><Wallet /></span>Tus presupuestos
       </h2>
       <div className={`${charts.filters} ${s.tools}`}>
-        <CategoryMonth label="presupuestos" month={month} periodLabel={label}
-          setMonth={next => { setMonth(next); setNotice(''); }} />
         <BudgetForm key={month} month={month} label={label} categories={expenses}
           budgets={budgets} save={save} demo={demo} onSuccess={setNotice} />
       </div>
     </header>
-    {period.day !== 1 && <p className={charts.period}>{label}</p>}
     <p role="status" className={catalog.status}>{notice}</p>
     {budgets.length ? <div className={s.grid}>
       {budgets.map((budget, index) => {

@@ -53,13 +53,10 @@ test('una moneda con solo datos futuros y los períodos vacíos son independient
   assert.deepEqual(empty.recent, []);
 });
 
-test('la URL acepta meses futuros solo en Resumen y rechaza formatos inválidos', () => {
-  const select = (value, section = 'resumen') => selectedSummaryMonth(value, '2026-12', section);
+test('el mes compartido admite períodos futuros y rechaza formatos inválidos', () => {
+  const select = selectedSummaryMonth;
   assert.equal(select('2027-01'), '2027-01');
-  for (const section of ['movimientos', 'pagos', 'categorias', 'cuentas']) {
-    assert.equal(select('2027-01', section), null);
-    assert.equal(select('2026-10', section), '2026-10');
-  }
+  assert.equal(select('2026-10'), '2026-10');
   for (const value of [null, ['2027-01'], '2027-1', '2027-13', '2026-00', '10000-01']) assert.equal(select(value), null);
   assert.equal(summaryPeriod('9999-12', 1).end, '9999-12-31');
 });

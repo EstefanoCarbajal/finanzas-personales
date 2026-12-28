@@ -98,6 +98,11 @@
 .dialog[data-variant=payment] .surface { background:var(--theme-surface); }
 .dialog[data-variant=payment] .heading { margin-bottom:14px; }
 .dialog[data-variant=payment] .close:hover:not(:disabled) { background:var(--theme-line); }
+.dialog[data-variant=period] { width:min(484px,calc(100% - 16px)); }
+.dialog[data-variant=period] .surface { padding:clamp(16px,4.5vw,26px); padding-bottom:max(20px,env(safe-area-inset-bottom)); }
+.dialog[data-variant=period] .heading { margin-bottom:16px; }
+.dialog[data-variant=period] .heading h2 { font-size:clamp(20px,5vw,24px); }
+.dialog[data-variant=period] .close:focus-visible { outline-color:var(--theme-strong); }
 .dialog[data-variant=category] { width:min(540px,calc(100% - 16px)); }
 .dialog[data-variant=category] .surface { padding:clamp(16px,4vw,24px); }
 .dialog[data-variant=category] .heading { margin-bottom:12px; }

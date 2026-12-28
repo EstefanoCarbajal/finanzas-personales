@@ -192,7 +192,7 @@ export default function Dashboard() {
       return { success: !error, message: error || 'Pago registrado en la demo.' };
     } catch { return { success: false, message: 'Revisa el importe y la fecha.' }; }
   }} />;
-  return <FinancialPeriodProvider demo day={summaryDay} today="2026-11-11"><DashboardShell demo active={navigation.find(item => item.label === section)!.id} onNewMovement={() => setFormOpen(true)} onNavigate={id => { setSection(navigation.find(item => item.id === id)!.label); setNotice(""); }}>
+  return <FinancialPeriodProvider demo day={summaryDay} saveDay={async day => { setSummaryDay(day); return { success: true, message: "" }; }} today="2026-11-11"><DashboardShell demo active={navigation.find(item => item.label === section)!.id} onNewMovement={() => setFormOpen(true)} onNavigate={id => { setSection(navigation.find(item => item.id === id)!.label); setNotice(""); }}>
       <div className="content">
         {section === "Mis tareas" && <TaskList demo today="2026-11-11" tasks={tasks} save={async change => {
           setTasks(current => applyTaskChange(current, change));
@@ -205,7 +205,7 @@ export default function Dashboard() {
         </>}
         {section === "Configuración" && <SettingsWorkspace demo creditCards={cardWorkspace} />}
         {section === "Resumen" && <>
-          <MonthlySummary upcoming={upcoming} categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} today="2026-11-11" initialDay={summaryDay} saveDay={async day => { setSummaryDay(day); return { success: true, message: "" }; }} balances={accountTotals.byCurrency ?? {}} demo onRegister={() => setFormOpen(true)} onViewMovements={() => setSection("Movimientos")} movements={sharedMovements} />
+          <MonthlySummary upcoming={upcoming} categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} today="2026-11-11" balances={accountTotals.byCurrency ?? {}} demo onRegister={() => setFormOpen(true)} onViewMovements={() => setSection("Movimientos")} movements={sharedMovements} />
           <SummaryGoal demo goal={demoGoals[0]} onOpen={() => {
             setSection("Metas y hábitos");
             requestAnimationFrame(() => document.getElementById("goals-heading")?.focus());

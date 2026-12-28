@@ -8,6 +8,8 @@ import { themeVariables } from '@/lib/avatar-themes.mjs';
 import SelectedAvatar, { AvatarContext } from './selected-avatar';
 import NotificationCenter from './notification-center';
 
+import MonthControl from './month-control';
+
 export const navigation = [
   { id: "resumen", label: "Resumen" },
   { id: "movimientos", label: "Movimientos" },
@@ -42,12 +44,12 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
   active: NavigationId; demo?: boolean; avatar?: string; saveAvatarAction?: SaveAvatarAction;
   onNavigate?: (section: NavigationId) => void; onNewMovement: () => void; sessionAction?: ReactNode; children: ReactNode;
 }) {
-  const { sectionHref } = useFinancialPeriod();
+  const { sectionHref, setAllMovements } = useFinancialPeriod();
+  const hasMonth = active === "resumen" || active === "movimientos" || active === "categorias";
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(avatar);
   useEffect(() => { setTheme(avatar); }, [avatar]);
-  const current = navigation.find(item => item.id === active)!;
   const close = () => drawer.current?.close();
   useEffect(() => {
     if (!open) return;
@@ -61,12 +63,12 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
 
   function destination(id: NavigationId, content: ReactNode, className: string) {
     return onNavigate
-      ? <button type="button" className={className} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={() => { onNavigate(id); close(); }}>{content}</button>
+      ? <button type="button" className={className} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={() => { setAllMovements(false); onNavigate(id); close(); }}>{content}</button>
       : <a className={className} href={sectionHref(id)} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={close}>{content}</a>;
   }
   function sidebar(mobile = false) {
     return <>
-      <div className={styles.brandRow}><a className={styles.brand} href={demo ? "/demo" : "/privado"} aria-label="Finanzas personales, inicio"><SelectedAvatar width={48} height={48} /><span>finanzas<span className={styles.brandSub}>PERSONALES</span></span></a>{mobile && <button type="button" className={styles.closeButton} aria-label="Cerrar menú" onClick={close}><Icon name="close" /></button>}</div>
+      <div className={styles.brandRow}><a className={styles.brand} href={demo ? "/demo" : sectionHref("resumen")} onClick={onNavigate ? event => { event.preventDefault(); setAllMovements(false); onNavigate("resumen"); close(); } : undefined} aria-label="Finanzas personales, inicio"><SelectedAvatar width={48} height={48} /><span>finanzas<span className={styles.brandSub}>PERSONALES</span></span></a>{mobile && <button type="button" className={styles.closeButton} aria-label="Cerrar menú" onClick={close}><Icon name="close" /></button>}</div>
       <nav className={styles.navigation} aria-label="Navegación principal">
         <p className={styles.groupLabel}>TU DÍA A DÍA</p>
         {navigation.map(item => <div key={item.id} data-section={item.id}>{item.id === "configuracion" && <p className={styles.groupLabel}>MI CUENTA</p>}{item.id === "metas" && <p className={styles.groupLabel}>CONSTRUYE TU FUTURO</p>}{destination(item.id, <><span className={styles.navIcon}><Icon name={item.id} /></span><span className={styles.navCopy}><strong>{item.label}</strong></span><span className={styles.activeDot} /></>, `${styles.navItem} ${active === item.id ? styles.active : ""}`)}</div>)}
@@ -79,10 +81,10 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
     <aside className={styles.sidebar}>{sidebar()}</aside>
     <dialog ref={drawer} className={styles.drawer} aria-label="Menú de navegación" onClose={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) close(); }}><div className={styles.drawerInner}>{sidebar(true)}</div></dialog>
     <main className={styles.main}>
-      <header className={styles.topbar}>
+      <header className={styles.topbar} data-period={hasMonth}>
         <div className={styles.topContext}>
           <button type="button" className={styles.menuButton} aria-label="Abrir menú de navegación" aria-haspopup="dialog" aria-expanded={open} onClick={() => { drawer.current?.showModal(); setOpen(true); }}><Icon name="menu" /></button>
-          <strong className={styles.sectionTitle}>{current.label}</strong>
+          {hasMonth && <div className={styles.periodSlot}><MonthControl movements={active === "movimientos"} /></div>}
         </div>
         <div className={styles.topActions}>
           

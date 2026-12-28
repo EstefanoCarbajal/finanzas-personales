@@ -8,7 +8,11 @@ type Period = {
   currentMonth: string;
   month: string;
   selectedMonth: string | null;
-  summaryMonth: string | null;
+  today: string;
+  saveDay: (day: number) => Promise<{ success: boolean; message: string }>;
+  revision: number;
+  allMovements: boolean;
+  setAllMovements: (all: boolean) => void;
   selectMonth: (month: string | null) => void;
   sectionHref: (section: string) => string;
 };
@@ -21,14 +25,18 @@ export function useFinancialPeriod() {
   return period;
 }
 
-export function FinancialPeriodProvider({ day, today, initialMonth = null, demo = false, children }: {
-  day: number; today: string; initialMonth?: string | null; demo?: boolean; children: ReactNode;
+export function FinancialPeriodProvider({ day, today, saveDay, initialMonth = null, demo = false, children }: {
+  day: number; today: string; saveDay: Period['saveDay']; initialMonth?: string | null; demo?: boolean; children: ReactNode;
 }) {
   const currentMonth = currentSummaryMonth(today, day);
   const [summaryMonth, setSelectedMonth] = useState(initialMonth);
+  const [revision, setRevision] = useState(0);
+  const [allMovements, setAllMovements] = useState(false);
   // Other sections (especially budgets and posted history) use actual periods only.
   const selectedMonth = summaryMonth && summaryMonth <= currentMonth ? summaryMonth : null;
   function selectMonth(value: string | null) {
+    setAllMovements(false);
+    setRevision(previous => previous + 1);
     setSelectedMonth(value);
     if (!demo) {
       const url = new URL(window.location.href);
@@ -38,7 +46,7 @@ export function FinancialPeriodProvider({ day, today, initialMonth = null, demo 
     }
   }
   function sectionHref(section: string) {
-    return '/privado?' + new URLSearchParams(selectedMonth ? { seccion: section, mes: selectedMonth } : { seccion: section });
+    return '/privado?' + new URLSearchParams(summaryMonth ? { seccion: section, mes: summaryMonth } : { seccion: section });
   }
-  return <PeriodContext.Provider value={{ day, currentMonth, summaryMonth, selectedMonth, month: selectedMonth ?? currentMonth, selectMonth, sectionHref }}>{children}</PeriodContext.Provider>;
+  return <PeriodContext.Provider value={{ day, today, saveDay, revision, allMovements, setAllMovements, currentMonth, selectedMonth, month: summaryMonth ?? currentMonth, selectMonth, sectionHref }}>{children}</PeriodContext.Provider>;
 }

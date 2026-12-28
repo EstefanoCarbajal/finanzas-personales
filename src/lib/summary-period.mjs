@@ -24,9 +24,9 @@ export function summaryPeriod(month, day) {
   return { start, end: last.toISOString().slice(0, 10) };
 }
 
-export function selectedSummaryMonth(value, current, section) {
+export function selectedSummaryMonth(value) {
   if (typeof value !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value)) return null;
-  return section === 'resumen' || value <= current ? value : null;
+  return value;
 }
 
 const shortMonths = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'set.', 'oct.', 'nov.', 'dic.'];

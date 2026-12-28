@@ -1,0 +1,206 @@
+.monthControl, .panel {
+  --paper: var(--theme-raised, #fff);
+  --secondary: color-mix(in srgb, var(--theme-muted) 75%, var(--theme-ink));
+  font-variant-numeric: tabular-nums;
+}
+
+.monthControl {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  padding: 4px;
+  background: var(--paper);
+  border: 1px solid var(--theme-line);
+  border-radius: 20px;
+  box-shadow: 0 3px 0 var(--theme-line);
+  container-type: inline-size;
+}
+
+.monthControl button, .panel button, .back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--theme-ink);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+  filter: none;
+  transition: background-color .16s, border-color .16s, box-shadow .16s, transform .16s;
+}
+
+.chevron, .calendar { flex: none; }
+.chevron[data-direction="left"] { transform: rotate(180deg); }
+.chevron[data-direction="down"] { width: 16px; transform: rotate(90deg); }
+.calendar { width: 44px; height: 44px; }
+.trigger { gap: 9px; text-align: left; }
+.trigger .calendar { width: 37px; height: 37px; }
+.copy { display: grid; gap: 1px; min-width: 130px; line-height: 1.2; }
+.copy strong { font-size: 16px; font-weight: 900; letter-spacing: -.025em; }
+.copy small { color: var(--secondary); font-size: 12px; font-weight: 700; }
+.monthControl .arrow { background: var(--theme-soft); }
+
+@container (max-width: 307px) {
+  .trigger { gap: 6px; }
+  .trigger .calendar { width: 31px; height: 31px; }
+  .copy { min-width: 123px; }
+  .copy strong { font-size: 15px; }
+}
+@container (max-width: 284px) {
+  .trigger { gap: 4px; }
+  .trigger .calendar { width: 28px; height: 28px; }
+}
+@container (max-width: 268px) {
+  .trigger .calendar { display: none; }
+  .copy { min-width: 0; }
+}
+
+.picker:not([hidden]), .editor { display: grid; gap: 16px; }
+.year {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--theme-soft);
+  border-radius: 16px;
+  padding: 3px;
+}
+.year strong { font-size: 21px; font-weight: 900; letter-spacing: -.03em; }
+.year button, .back { width: 44px; flex: none; }
+.back { border-radius: 50%; background: var(--theme-soft); }
+.months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.months button {
+  gap: 4px;
+  min-height: 48px;
+  background: var(--paper);
+  border-color: var(--theme-line);
+  box-shadow: 0 2px 0 var(--theme-line);
+}
+.months abbr { display: none; }
+.months button[aria-current] {
+  border-color: var(--theme-strong);
+  color: var(--theme-strong);
+}
+.months button[aria-pressed="true"], .actions .save:enabled {
+  color: var(--theme-deep);
+  background: var(--theme-accent);
+  border-color: var(--theme-shade);
+  box-shadow: 0 3px 0 var(--theme-shade);
+}
+
+.shortcuts, .actions { display: flex; gap: 10px; }
+.shortcuts button, .actions button {
+  flex: 1;
+  padding: 8px;
+  border-color: var(--theme-line);
+}
+.shortcuts button {
+  gap: 7px;
+  background: var(--theme-soft);
+  color: var(--theme-strong);
+  font-size: 14px;
+}
+.shortcuts svg, .settings svg { flex: none; }
+.panel .settings {
+  gap: 10px;
+  padding: 14px 4px 2px;
+  border-radius: 0;
+  border-top-color: var(--theme-line);
+}
+.settings span {
+  margin-inline-start: auto;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--theme-soft);
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.editor { min-width: 0; padding: 0; margin: 0; border: 0; }
+.editor legend { padding: 0 0 10px; font-weight: 800; }
+.modes { display: grid; gap: 10px; }
+.modes label, .preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 16px;
+}
+.modes label {
+  border: 1px solid var(--theme-line);
+  color: var(--theme-ink);
+  background: var(--paper);
+  cursor: pointer;
+}
+.modes label:has(:checked) {
+  background: var(--theme-soft);
+  border-color: var(--theme-strong);
+  box-shadow: inset 0 0 0 1px var(--theme-strong);
+}
+.modes input {
+  flex: 0 0 19px;
+  margin: 0;
+  height: 19px;
+  accent-color: var(--theme-strong);
+}
+.modes span, .preview div { display: grid; gap: 2px; line-height: 1.35; }
+.modes b { font-size: 15px; font-weight: 850; }
+.editor small { color: var(--secondary); font-size: 13px; font-weight: 650; }
+.dayField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--theme-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+.dayField select {
+  width: 90px;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--theme-line);
+  border-radius: 12px;
+  background: var(--paper);
+  color: inherit;
+  font-weight: inherit;
+}
+.preview { background: var(--theme-soft); }
+.preview strong { font-weight: 850; text-wrap: balance; }
+.error { margin: 0; color: var(--theme-error, #983e32); }
+.actions .save { flex: 1.4; background: var(--theme-soft); }
+.actions button { min-height: 48px; }
+
+.monthControl button:focus-visible, .panel button:focus-visible,
+.editor select:focus-visible, .modes label:has(:focus-visible), button.back:focus-visible {
+  outline: 3px solid var(--theme-strong);
+  outline-offset: 2px;
+}
+.monthControl button:focus-visible { outline-offset: -2px; }
+.modes input:focus-visible { outline: none; }
+@media (hover: hover) {
+  .monthControl .arrow:hover:enabled, .year button:hover:enabled, .back:hover:enabled { background: var(--theme-accent); color: var(--theme-deep); }
+  .trigger:hover:enabled { background: var(--theme-soft); }
+  .panel button:hover:enabled:not(.settings), .modes label:hover { border-color: var(--theme-strong); }
+  .months button:hover:enabled { transform: translateY(-1px); }
+  .panel .settings:hover { color: var(--theme-strong); }
+  .settings:hover span { background: var(--theme-accent); color: var(--theme-deep); }
+}
+.monthControl button:active:enabled, .panel button:active:enabled { transform: translateY(2px); box-shadow: none; }
+@media (max-width: 435px) {
+  .months span { display: none; }
+  .months abbr { display: inline; }
+  .months { gap: 9px; }
+  .picker:not([hidden]), .editor { gap: 13px; }
+  .preview .calendar { width: 36px; height: 36px; }
+  .preview strong { font-size: 15px; }
+  .shortcuts button { font-size: 13px; gap: 5px; }
+}
+@media (max-width: 360px) {
+  .shortcuts { flex-direction: column; gap: 6px; }
+  .modes label, .preview { padding: 11px; gap: 9px; }
+  .actions button { font-size: 14px; }
+}

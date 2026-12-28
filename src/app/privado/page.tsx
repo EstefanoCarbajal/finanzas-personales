@@ -57,8 +57,8 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const summaryDay = await readSummaryStartDay(db(), user.id);
   const today = todayLima();
   const currentMonth = currentSummaryMonth(today, summaryDay);
-  const selectedMonth = selectedSummaryMonth(params.mes, currentMonth, section);
-  const month = selectedMonth ?? currentMonth;
+  const selectedMonth = selectedSummaryMonth(params.mes);
+  const month = selectedMonth && selectedMonth <= currentMonth ? selectedMonth : currentMonth;
   const data = await readDashboard(db(), user.id, section === 'cuentas', today);
   const cashAccounts = data.accounts.filter((account: { account_type: string }) => account.account_type !== 'credit');
   const piggybanks = section === 'cuentas' ? await readPiggybanks(db(), user.id) : [];
@@ -72,12 +72,12 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
     section === 'metas' ? readHabitDashboard(db(), user.id, today) : null,
   ]);
 
-  return <FinancialPeriodProvider day={summaryDay} today={today} initialMonth={selectedMonth}><PrivateDashboardShell active={section} avatar={avatar} saveAvatarAction={updateAvatar} accounts={data.accounts} categories={data.categories} today={today} requestId={randomUUID()} sessionAction={<form action={signOut}><button type="submit">Cerrar sesión</button></form>}>
+  return <FinancialPeriodProvider day={summaryDay} saveDay={updateSummaryStartDay} today={today} initialMonth={selectedMonth}><PrivateDashboardShell active={section} avatar={avatar} saveAvatarAction={updateAvatar} accounts={data.accounts} categories={data.categories} today={today} requestId={randomUUID()} sessionAction={<form action={signOut}><button type="submit">Cerrar sesión</button></form>}>
       <div className="content">
         {section === 'tareas' && <TaskList today={today} categoriesEnabled={taskCategories} tasks={await readTasks(db(), user.id, taskCategories)} save={saveTask} />}
         {section === 'resumen' && data && <>
           <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
-          <SummaryWithRegistration upcoming={data.upcoming} categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} initialDay={summaryDay} saveDay={updateSummaryStartDay} balances={data.totals.byCurrency ?? {}} />
+          <SummaryWithRegistration upcoming={data.upcoming} categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} balances={data.totals.byCurrency ?? {}} />
           <SummaryGoal goal={goals?.[0]} />
         </>}
         {section === 'movimientos' && data && <>

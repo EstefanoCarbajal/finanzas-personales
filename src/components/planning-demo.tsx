@@ -11,7 +11,8 @@ export default function PlanningDemo({ categories, accounts }: {
   categories: PlanningCategory[]; accounts: PaymentSourceAccount[];
 }) {
   const [paymentChanges, setPaymentChanges] = useState<Record<string, PlanningPayment | null>>({});
-  const { month } = useFinancialPeriod();
+  const { selectedMonth, currentMonth } = useFinancialPeriod();
+  const month = selectedMonth ?? currentMonth;
   const today = '2026-11-11';
   const basePayments = [
     { id: 'internet', automatic_at: '2026-11-15 14:00:00', automatic_time: '09:00', description: 'Internet de casa', amount: '99.00', due_on: '2026-11-15', category_name: 'Vivienda' },

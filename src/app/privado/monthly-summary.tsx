@@ -7,50 +7,19 @@ import { SummaryDistribution, formatChartAmount } from '@/components/category-in
 import { monthlyOverview, ratioPercent } from '@/lib/category-insights.mjs';
 import SelectedAvatar from '@/components/selected-avatar';
 import HistoryCategoryIcon from '@/components/history-category-icon';
-import MovementModal from '@/components/movement-modal';
 import { useMemo, useState, useTransition } from 'react';
 import { soles, toCents } from '@/lib/money.mjs';
 import type { PrivateMovement } from './movements-table';
 import s from './monthly-summary.module.css';
 
-import { currentSummaryMonth, formatPeriodRange, shiftMonth, summaryPeriod } from '@/lib/summary-period.mjs';
-const monthName = (value: string, showYear = true) => new Intl.DateTimeFormat('es-PE', { month: 'long', year: showYear ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`));
-type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; upcoming: PrivateMovement[]; today: string; initialDay: number; saveDay: (day: number) => Promise<{ success: boolean; message: string }>; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
+import { formatPeriodRange, summaryPeriod } from '@/lib/summary-period.mjs';
+type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; upcoming: PrivateMovement[]; today: string; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
 
-export default function MonthlySummary({ categories, movements, upcoming, today, initialDay, saveDay, balances, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
-  const [day, setDay] = useState(initialDay);
-  const currentMonth = currentSummaryMonth(today, day);
-  const { summaryMonth, selectMonth, sectionHref } = useFinancialPeriod();
-  const month = summaryMonth ?? currentMonth;
-  const [includeUpcoming, setIncludeUpcoming] = useState(false);
-  function viewMonth(value: string | null) {
-    setIncludeUpcoming(false);
-    selectMonth(value);
-  }
+export default function MonthlySummary({ categories, movements, upcoming, today, balances, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
+  const { day, month, selectMonth, sectionHref, revision } = useFinancialPeriod();
+  const [projection, setProjection] = useState<number | null>(null);
+  const includeUpcoming = projection === revision;
   const { start, end } = summaryPeriod(month, day);
-  const [savingDay, startSaveDay] = useTransition();
-  const [dayError, setDayError] = useState('');
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(day);
-  const previewMonth = currentSummaryMonth(today, draft);
-  const preview = summaryPeriod(previewMonth, draft);
-  function openEditor() {
-    setDraft(day);
-    setDayError('');
-    setEditing(true);
-  }
-  function changeDay(next: number) {
-    setDayError('');
-    startSaveDay(async () => {
-      try {
-        const result = await saveDay(next);
-        if (!result.success) { setDayError(result.message); return; }
-        setDay(next);
-        viewMonth(null);
-        setEditing(false);
-      } catch { setDayError('No se pudo guardar el inicio del mes. Inténtalo de nuevo.'); }
-    });
-  }
   const [balanceHidden, setBalanceHidden] = useState(initialBalanceHidden);
   const [visibilityPending, startVisibility] = useTransition();
   const [visibilityError, setVisibilityError] = useState('');
@@ -100,61 +69,15 @@ export default function MonthlySummary({ categories, movements, upcoming, today,
               onClick={() => setSelectedCurrency(code)}>{code}</button>)}
           </div>}
         </div>
-        <div className={s.monthControl} role="group" aria-label="Navegación mensual">
-          <button type="button" className={s.monthTrigger} title="Ajustar período" aria-haspopup="dialog" aria-expanded={editing} aria-label={`Ajustar período de ${monthName(month)}`} onClick={openEditor}>
-            <svg className={s.monthCalendar} width="44" height="46" viewBox="0 0 44 46" fill="none" aria-hidden="true">
-              <rect x="4" y="8" width="36" height="35" rx="8" fill="var(--theme-line)" />
-              <rect x="4" y="5" width="36" height="35" rx="8" fill="var(--theme-surface)" stroke="var(--theme-shade)" />
-              <path d="M4 13a8 8 0 0 1 8-8h20a8 8 0 0 1 8 8v3H4Z" fill="var(--theme-accent)" />
-              <path d="M13 3v6m18-6v6" stroke="var(--theme-ink)" strokeWidth="3" strokeLinecap="round" />
-              <path d="M12 22h3m5 0h3m5 0h3m-19 9h3m5 0h3" stroke="var(--theme-muted)" strokeWidth="3" strokeLinecap="round" />
-              <rect x="26" y="27" width="8" height="8" rx="2.5" fill="var(--theme-strong)" />
-            </svg>
-            <span className={s.monthText}>
-              <span className={s.monthTitle}><strong>{monthName(month, false)}</strong><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></span>
-              <small aria-live="polite">{formatPeriodRange(start, end)}</small>
-            </span>
-          </button>
-          <div className={s.monthArrows}>
-            <button type="button" aria-label="Ver mes anterior" disabled={month <= '1000-01'} onClick={() => viewMonth(shiftMonth(month, -1))}>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
-            </button>
-            <button type="button" aria-label="Ver mes siguiente" disabled={month >= '9999-12'} onClick={() => viewMonth(shiftMonth(month, 1))}>
-              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
-            </button>
-          </div>
-        </div>
       </div>
-      <MovementModal open={editing} onClose={() => setEditing(false)} pending={savingDay} heading="Ajustar período" variant="period">
-        <fieldset disabled={savingDay} className={s.periodEditor}>
-          <legend>¿Cuándo empieza tu mes?</legend>
-          <div className={s.periodModes}>
-            <label><input type="radio" name="summary-mode" checked={draft === 1} onChange={() => setDraft(1)} /><span><b>Mes calendario</b><small>Del primero al último día del mes</small></span></label>
-            <label><input type="radio" name="summary-mode" checked={draft !== 1} onChange={() => setDraft(day > 1 ? day : 25)} /><span><b>Según mi día de pago</b><small>Elijo el día en que empieza mi mes</small></span></label>
-          </div>
-          {draft > 1 && <label className={s.dayField}>Día de inicio <select value={draft} onChange={event => setDraft(Number(event.target.value))}>
-            {Array.from({ length: 30 }, (_, index) => index + 2).map(value => <option key={value} value={value}>{value}</option>)}
-          </select></label>}
-          {draft >= 29 && <small>En meses más cortos se usa el último día disponible.</small>}
-          <div className={s.preview} aria-live="polite" aria-atomic="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18" /></svg>
-            <div><small>Resumen de {monthName(previewMonth)}</small><strong>{formatPeriodRange(preview.start, preview.end)}</strong></div>
-          </div>
-          {dayError && <p className={s.periodError} role="alert">{dayError}</p>}
-          <div className={s.periodActions}>
-            <button type="button" onClick={() => setEditing(false)}>Cancelar</button>
-            <button type="button" className={s.applyPeriod} disabled={day === draft} onClick={() => changeDay(draft)}>{savingDay ? 'Guardando…' : 'Guardar período'}</button>
-          </div>
-        </fieldset>
-      </MovementModal>
       {(totals.future || totals.scheduledCount > 0) && <div className={s.forecast}>
         <div role="status">
           <strong>{totals.scheduledCount === 1 ? '1 movimiento programado' : totals.scheduledCount + ' movimientos programados'}</strong>
           <span>{totals.projected ? 'La proyección no cambia tu saldo actual.' : 'El resumen muestra solo lo registrado hasta hoy.'}</span>
         </div>
         {totals.future
-          ? <button type="button" onClick={() => viewMonth(null)}>Volver al mes actual</button>
-          : <button type="button" onClick={() => setIncludeUpcoming(!includeUpcoming)}>{includeUpcoming ? 'Ver hasta hoy' : 'Ver proyección'}</button>}
+          ? <button type="button" onClick={() => selectMonth(null)}>Volver al mes actual</button>
+          : <button type="button" onClick={() => setProjection(includeUpcoming ? null : revision)}>{includeUpcoming ? 'Ver hasta hoy' : 'Ver proyección'}</button>}
       </div>}
       <div className={s.metrics}>
         {(['income', 'expense'] as const).map(type => {

@@ -54,6 +54,7 @@
   padding-bottom: 16px;
   border-bottom: 1px solid var(--theme-line);
 }
+.controls[data-ledger=true] { grid-template-areas: 'search search' 'types results'; }
 .search { grid-area: search; }
 .month { grid-area: month; }
 .search, .month { position: relative; min-width: 0; }
@@ -197,6 +198,10 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     padding-bottom: 0;
+  }
+  .controls[data-ledger=true] {
+    grid-template-areas: 'search' 'type' 'results';
+    grid-template-columns: minmax(0, 1fr);
   }
   .types { display: none; }
   .controls .typeSelect { display: block; padding-inline: 10px; }

@@ -23,7 +23,7 @@
 .main{min-width:0;flex:1}
 .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:80px;padding:17px clamp(20px,3vw,46px);border-bottom:1px solid #173c320d;background:#fbfdf7f2;backdrop-filter:blur(20px)}
 .topContext{display:flex;align-items:center;gap:12px;min-width:0}
-.sectionTitle{color:#23483c;font-size:19px;font-weight:800;letter-spacing:-.55px;line-height:1.25;text-wrap:balance}
+
 .topActions{display:flex;align-items:center;justify-content:flex-end;gap:18px;flex-shrink:0}
 .modeBadge{display:flex;align-items:center;gap:6px;color:#536b5e;font-size:12px;font-weight:700;white-space:nowrap}
 .modeBadge>span{width:5px;height:5px;flex-shrink:0;border-radius:50%;background:#53815d}
@@ -37,13 +37,13 @@
 .menuButton,.closeButton{display:none;align-items:center;justify-content:center;flex:0 0 44px;height:44px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:#234c3c}.menuButton:hover{background:#eaf0e2;filter:none}
 .drawer{max-width:none;max-height:none;width:min(330px,calc(100vw - 28px));height:100dvh;margin:0;padding:0;border:0;background:var(--shell-forest);color:#fff;overflow-y:auto;overscroll-behavior:contain}.drawer::backdrop{background:#0b281d80;backdrop-filter:blur(5px)}.drawerInner{display:flex;flex-direction:column;min-height:100%;padding:25px 20px 18px}.closeButton{display:flex;flex-basis:32px;height:32px;border-color:#ffffff25;background:#ffffff0a;color:#fff}.closeButton svg{width:18px}
 .shell a:focus-visible,.shell button:focus-visible{outline:3px solid #8cba54;outline-offset:4px}.sidebar a:focus-visible,.sidebar button:focus-visible,.drawer a:focus-visible,.drawer button:focus-visible{outline-color:#fff}
-@media(min-width:901px) and (max-width:1200px){.sidebar{flex-basis:250px;width:250px;padding-inline:14px}.topbar{padding-inline:24px;gap:16px}.topActions{gap:12px}.sectionTitle{font-size:17px}.register{padding-inline:14px}.navCopy strong{font-size:12px}}
-@media(max-width:900px){.shell{display:block}.sidebar{display:none}.topbar{min-height:76px;padding:14px 20px}.menuButton{display:flex}.sectionTitle{font-size:18px}.topActions{gap:14px}.skipLink{left:15px}}
-@media(max-width:600px){.topbar{min-height:72px;padding:12px 16px;gap:12px}.topContext{gap:6px;flex:1}.sectionTitle{font-size:16px;letter-spacing:-.4px}.topActions{gap:10px}.register{width:44px;min-height:44px;padding:0}.register svg{width:21px;height:21px}.register>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.modeBadge{font-size:11px}.modeBadge:not(.demoBadge){display:none}.drawer .navItem{min-height:58px}}
+@media(min-width:901px) and (max-width:1200px){.sidebar{flex-basis:250px;width:250px;padding-inline:14px}.topbar{padding-inline:24px;gap:16px}.topActions{gap:12px}.register{padding-inline:14px}.navCopy strong{font-size:12px}}
+@media(max-width:900px){.shell{display:block}.sidebar{display:none}.topbar{min-height:76px;padding:14px 20px}.menuButton{display:flex}.topActions{gap:14px}.skipLink{left:15px}}
+@media(max-width:600px){.topbar{min-height:72px;padding:12px 16px;gap:12px}.topContext{gap:6px;flex:1}.topActions{gap:10px}.register{width:44px;min-height:44px;padding:0}.register svg{width:21px;height:21px}.register>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.modeBadge{font-size:11px}.modeBadge:not(.demoBadge){display:none}.drawer .navItem{min-height:58px}}
 @media(max-height:850px) and (min-width:901px){.sidebar{padding-top:22px}.navItem{min-height:54px}.encouragement{margin-top:22px;padding-top:15px}.encouragement h2{font-size:18px}.encouragement p{font-size:10px}.profile{min-height:72px;padding-top:18px}}
 @media(prefers-reduced-motion:reduce){.shell *{transition:none!important;scroll-behavior:auto!important}}
-@media(max-width:600px){.topActions{gap:8px}.register svg{box-sizing:border-box;width:28px;height:28px;padding:4px}.sectionTitle{overflow-wrap:anywhere}.topActions .demoBadge{padding:5px 6px;font-size:10px}}
-@media(max-width:355px){.topbar{padding-inline:10px;gap:6px}.topContext{gap:2px}.sectionTitle{font-size:14px}}
+@media(max-width:600px){.topActions{gap:8px}.register svg{box-sizing:border-box;width:28px;height:28px;padding:4px}.topActions .demoBadge{padding:5px 6px;font-size:10px}}
+@media(max-width:355px){.topbar{padding-inline:10px;gap:6px}.topContext{gap:2px}}
 @media(prefers-reduced-motion:no-preference){.drawer[open] .drawerInner{animation:drawerEnter .32s cubic-bezier(.2,.8,.2,1) both}@keyframes drawerEnter{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}}
 
 /* Keep every sidebar block readable on short screens; scroll the rail instead. */
@@ -51,7 +51,7 @@
 .shell{--shell-forest:var(--theme-deep);--shell-lime:var(--theme-accent)}
 .sidebar{background:radial-gradient(ellipse at 0 0,var(--theme-glow),transparent 58%),var(--theme-deep)}
 .topbar{background:color-mix(in srgb,var(--theme-surface) 95%,transparent);border-color:var(--theme-line)}
-.sectionTitle,.menuButton{color:var(--theme-ink)}
+.menuButton{color:var(--theme-ink)}
 .navItem,.brandSub,.groupLabel{color:var(--theme-ondark)}
 .navItem.active,.navItem.active:hover{background:var(--theme-accent);border-color:var(--theme-accent);color:var(--theme-deep)}
 .encouragement{background:linear-gradient(135deg,var(--theme-glow),var(--theme-deep))}
@@ -69,3 +69,36 @@
 
 :global([data-avatar-theme="tiger"]) .sidebar { scrollbar-color:var(--theme-line) transparent; }
 :global([data-avatar-theme="tiger"]) .drawer::backdrop { background:#08090bc9; }
+
+.periodSlot {
+  width: clamp(284px, 24vw, 320px);
+  min-height: 52px;
+}
+.topbar[data-period=true] { padding-block: 12px; }
+
+@media (min-width: 701px) and (max-width: 835px), (min-width: 901px) and (max-width: 1020px) {
+  .topbar[data-period=true] .register { width: 44px; padding: 0; }
+  .topbar[data-period=true] .register > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 700px) {
+  .topbar[data-period=true] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 10px 12px;
+  }
+  .topbar[data-period=true] .topContext { display: contents; }
+  .topbar[data-period=true] .topActions { grid-column: 2; grid-row: 1; }
+  .periodSlot {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    width: 100%;
+  }
+}

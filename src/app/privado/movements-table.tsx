@@ -68,9 +68,11 @@ export default function MovementsTable({ movements, upcoming = [], demo = false,
   const [exportError, setExportError] = useState('');
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
-  const { day, currentMonth, selectedMonth } = useFinancialPeriod();
-  const initialMonth = selectedMonth ?? (day > 1 ? currentMonth : null);
-  const [month, setMonth] = useState(initialMonth ?? 'all');
+  const period = useFinancialPeriod();
+  const { day, currentMonth, selectedMonth } = period;
+  const [accountMonth, setAccountMonth] = useState(selectedMonth ?? (day > 1 ? currentMonth : 'all'));
+  const month = accountContext ? accountMonth : period.allMovements ? 'all' : period.month;
+  const scheduled = upcoming.filter(item => month === 'all' || currentSummaryMonth(item.occurred_on, day) === month);
   const [editing, setEditing] = useState<PrivateMovement | null>(null);
   const [editPending, setEditPending] = useState(false);
   const [removing, setRemoving] = useState<PrivateMovement | null>(null);
@@ -102,14 +104,21 @@ export default function MovementsTable({ movements, upcoming = [], demo = false,
   useEffect(() => { if (editing) editDialog.current?.showModal(); }, [editing]);
   useEffect(() => { if (removing) removeDialog.current?.showModal(); }, [removing]);
   useEffect(() => { if (removeState.success) { removeDialog.current?.close(); setRemoving(null); } }, [removeState]);
-  const months = useMemo(() => [...new Set([...(initialMonth ? [initialMonth] : []), ...movements.map(m => currentSummaryMonth(m.occurred_on, day))])].sort().reverse(), [movements, initialMonth, day]);
+  const months = useMemo(() => accountContext ? [...new Set([currentMonth, ...(accountMonth === 'all' ? [] : [accountMonth]),
+    ...movements.map(m => currentSummaryMonth(m.occurred_on, day)),
+  ])].sort().reverse() : [], [accountContext, movements, currentMonth, accountMonth, day]);
   const search = normalizeSearch(query.trim());
   const filtered = useMemo(() => movements.filter(m => {
     const text = normalizeSearch(`${m.description} ${m.account_name} ${m.destination_name || ''} ${m.category_name || ''}`);
     return text.includes(search) && (kind === 'all' || kind === m.kind) && (month === 'all' || currentSummaryMonth(m.occurred_on, day) === month);
   }).sort((a, b) => b.occurred_on.localeCompare(a.occurred_on)), [movements, search, kind, month, day]);
   const hasFilters = !!query || kind !== 'all' || month !== 'all';
-  function resetFilters() { setQuery(''); setKind('all'); setMonth('all'); }
+  function resetFilters() {
+    setQuery('');
+    setKind('all');
+    if (accountContext) setAccountMonth('all');
+    else period.setAllMovements(true);
+  }
   async function exportExcel() {
     if (exporting) return;
     setExporting(true); setExportError('');
@@ -147,25 +156,25 @@ export default function MovementsTable({ movements, upcoming = [], demo = false,
         </button>
       </div>
       {exportError && <p role="alert">{exportError}</p>}
-      {upcoming.length > 0 && <details className={d.upcoming} open>
-        <summary>Movimientos futuros ({upcoming.length})</summary>
+      {scheduled.length > 0 && <details className={d.upcoming} open>
+        <summary>Movimientos futuros ({scheduled.length})</summary>
         <p>Contarán desde la fecha indicada en Lima. El saldo actual y el Excel solo incluyen movimientos hasta hoy.</p>
-        <ul className={d.list} aria-label="Movimientos futuros">{upcoming.map(movementRow)}</ul>
+        <ul className={d.list} aria-label="Movimientos futuros">{scheduled.map(movementRow)}</ul>
       </details>}
       <div className={d.panel}>
-        <div className={d.controls}>
+        <div className={d.controls} data-ledger={!accountContext}>
           <label className={d.search}>
             <Icon path="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6" />
             <input type="search" aria-label="Buscar movimientos" value={query} onChange={event => setQuery(event.target.value)}
               placeholder="Descripción, cuenta o categoría" />
           </label>
-          <label className={d.month}>
+          {accountContext && <label className={d.month}>
             <Icon path="M7 3v4m10-4v4M3 10h18M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3Z" />
-            <select aria-label="Mes" value={month} onChange={event => setMonth(event.target.value)}>
+            <select aria-label="Mes" value={month} onChange={event => setAccountMonth(event.target.value)}>
               <option value="all">Todos los meses</option>
               {months.map(value => <option key={value} value={value}>{dateName(`${value}-01`, { month: 'short', year: 'numeric' })}</option>)}
             </select>
-          </label>
+          </label>}
           <select className={d.typeSelect} aria-label="Tipo de movimiento" value={kind} onChange={event => setKind(event.target.value)}>
             {typeFilters.map(([value, label]) => <option key={value} value={value}>{value === 'all' ? 'Todos los tipos' : value === 'transfer' ? 'Transf. y pagos' : label}</option>)}
           </select>
@@ -183,7 +192,7 @@ export default function MovementsTable({ movements, upcoming = [], demo = false,
           {filtered.map(movementRow)}
         </ul> : <div className={d.empty}>
           <Icon path="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6" />
-          <h3>{movements.length ? 'Sin resultados' : upcoming.length ? 'Sin movimientos hasta hoy' : 'Aún no hay movimientos'}</h3>
+          <h3>{movements.length ? 'Sin resultados' : scheduled.length ? 'Sin movimientos hasta hoy' : 'Aún no hay movimientos'}</h3>
           {movements.length > 0 && hasFilters && <button onClick={resetFilters}>Ver todos</button>}
         </div>}
       </div>

@@ -5,7 +5,7 @@ import type { PrivateMovement } from '@/app/privado/movements-table';
 import { categoryIconFor, categoryToneFor } from '@/lib/category-icons.mjs';
 import { categoryInsights, categorySlices, summaryCategories } from '@/lib/category-insights.mjs';
 import { decimal, soles, toCents } from '@/lib/money.mjs';
-import { formatPeriodRange, shiftMonth, summaryPeriod } from '@/lib/summary-period.mjs';
+import { formatPeriodRange, summaryPeriod } from '@/lib/summary-period.mjs';
 import type { CategoryItem } from './categories-section';
 import { useFinancialPeriod } from './financial-period';
 import CategoryIcon from './category-icon';
@@ -24,14 +24,14 @@ export function formatChartAmount(amount: bigint, currency: string) {
   return currency === 'USD' ? formatted.replace(/^S\//, '$') : formatted;
 }
 
-export const monthLabel = (month: string, size: 'short' | 'long' = 'long') => new Intl.DateTimeFormat('es-PE', {
-  month: size, year: 'numeric', timeZone: 'UTC',
+export const monthLabel = (month: string) => new Intl.DateTimeFormat('es-PE', {
+  month: 'long', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(month + '-01T12:00:00Z'));
 const dayLabel = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-function Chevron({ back = false }: { back?: boolean }) {
+function Chevron() {
   return <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={back ? 'm12 5-5 5 5 5' : 'm8 5 5 5-5 5'} />
+    <path d="m8 5 5 5-5 5" />
   </svg>;
 }
 
@@ -39,37 +39,18 @@ export default function CategoryInsights(props: ChartProps) {
   return <><CategoryChart {...props} kind="expense" /><CategoryChart {...props} kind="income" /></>;
 }
 
-export function CategoryMonth({ allowFuture = false, label, month, setMonth, periodLabel }: {
-  allowFuture?: boolean; label: string; month: string; setMonth: (month: string) => void; periodLabel: string;
-}) {
-  const { currentMonth } = useFinancialPeriod();
-  const maxMonth = allowFuture ? '9999-12' : currentMonth;
-  return <div className={s.month}>
-    <button type="button" aria-label={`Mes anterior de ${label}`} disabled={month <= '0002-01'} onClick={() => setMonth(shiftMonth(month, -1))}><Chevron back /></button>
-    <label title={periodLabel}>
-      <span>{monthLabel(month)}</span>
-      <span className={s.compactMonth}>{monthLabel(month, 'short')}</span>
-      <input aria-label={`Mes de ${label}`} type="month" value={month} min="0002-01" max={maxMonth}
-        onChange={event => { if (event.target.value && event.target.validity.valid) setMonth(event.target.value); }}
-        onClick={event => { if ('showPicker' in event.currentTarget) { event.preventDefault(); event.currentTarget.showPicker(); } }}
-        onKeyDown={event => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.showPicker?.(); }
-        }} />
-    </label>
-    <button type="button" aria-label={`Mes siguiente de ${label}`} disabled={month >= maxMonth} onClick={() => setMonth(shiftMonth(month, 1))}><Chevron /></button>
-  </div>;
-}
-
 function CategoryChart({ upcoming, movements, categories, kind }: ChartProps & { kind: Kind }) {
   const period = useFinancialPeriod();
-  const [month, setMonth] = useState(period.month);
+  const { month } = period;
   const [currency, setCurrency] = useState('PEN');
   const title = kind === 'income' ? 'Ingresos' : 'Gastos';
   const label = title.toLowerCase();
   const { start, end } = summaryPeriod(month, period.day);
   const periodLabel = period.day === 1 ? monthLabel(month) : formatPeriodRange(start, end);
   const future = month > period.currentMonth;
-  const [includeUpcoming, setIncludeUpcoming] = useState(false);
+  const [projection, setProjection] = useState<number | null>(null);
+  const includeUpcoming = projection === period.revision;
+  const setIncludeUpcoming = (enabled: boolean) => setProjection(enabled ? period.revision : null);
   const canProject = month === period.currentMonth && upcoming.some(m =>
     m.kind === kind && (m.currency || 'PEN') === currency && m.occurred_on >= start && m.occurred_on <= end);
   const projected = future || (canProject && includeUpcoming);
@@ -87,14 +68,13 @@ function CategoryChart({ upcoming, movements, categories, kind }: ChartProps & {
         {title} por categoría
       </h2>
       <div className={s.filters}>
-        <CategoryMonth allowFuture label={label} month={month} setMonth={value => { setMonth(value); setIncludeUpcoming(false); }} periodLabel={periodLabel} />
         <div className={s.currency} role="group" aria-label={`Moneda de los ${label}`}>
           {['PEN', 'USD'].map(item => <button type="button" key={item} aria-pressed={currency === item} onClick={() => { setCurrency(item); setIncludeUpcoming(false); }}>{item}</button>)}
         </div>
       </div>
     </header>
-    {(period.day !== 1 || projected || canProject) && <p className={s.period}>
-      {[projected && 'Proyección mensual', period.day !== 1 && periodLabel].filter(Boolean).join(' · ')}
+    {(projected || canProject) && <p className={s.period}>
+      {projected && 'Proyección mensual'}
       {canProject && <button type="button" className={s.projection} onClick={() => setIncludeUpcoming(!includeUpcoming)}>
         {projected ? 'Ver hasta hoy' : 'Ver proyección'}
       </button>}
@@ -152,7 +132,7 @@ function Distribution({ categories, kind, currency, data, periodLabel, compact =
       ? <ChartBody key={periodLabel + currency + kind} compact={compact} groups={groups} count={data.count} total={formatChartAmount(data.total, currency)}
           kind={kind} currency={currency} period={periodLabel} />
       : <div className={s.empty}><CategoryIcon id={kind === 'expense' ? 'bag' : 'salary'} />
-          <div><strong>Sin {label} este mes</strong><p>{periodLabel} · {currency}</p></div>
+          <div><strong>Sin {label} este mes</strong><p>{compact ? periodLabel + ' · ' + currency : currency}</p></div>
         </div>}
   </>;
 }

@@ -141,7 +141,7 @@
   .card:only-child .spending > span { grid-column: 1; margin: 0; text-align: left; }
   .card:only-child .spending svg { grid-area: 1 / 2 / 3 / 3; }
 }
-@container budgets (max-width: 710px) {
+@container budgets (max-width: 430px) {
   .tools .add { justify-content: center; padding: 0; min-width: 44px; min-height: 42px; }
   .add b { display: none; }
 }
