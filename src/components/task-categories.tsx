@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import type { Task } from './task-list';
 import { initialTaskCategories } from '@/lib/task-categories.mjs';
 import { categoryToneFor } from '@/lib/category-icons.mjs';
 import CategoryIcon from './category-icon';
@@ -27,18 +26,13 @@ export function CategoryName({ name }: { name: string | null }) {
   </span>;
 }
 
-export function TaskCategories({ tasks, categories, value, onChange, pending, manage }: {
+export function TaskCategories({ categories, value, onChange, pending, manage }: {
   manage?: () => void;
-  tasks: Task[]; categories: string[]; value: string | null; onChange: (value: string | null) => void; pending: boolean;
+  categories: string[]; value: string | null; onChange: (value: string | null) => void; pending: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(2);
-  const counts = new Map<string, number>();
-  for (const task of tasks) {
-    const name = task.category ?? '';
-    counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
 
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -65,7 +59,6 @@ export function TaskCategories({ tasks, categories, value, onChange, pending, ma
         <button type="button" key={name === null ? 'all' : 'tag-' + name} aria-pressed={name === value}
           disabled={pending} onClick={() => { onChange(name); setExpanded(false); }}>
           <CategoryName name={name} />
-          <b>{name === null ? tasks.length : counts.get(name) ?? 0}</b>
         </button>)}
     </div>
     {manage && <button type="button" className={s.manage} disabled={pending} onClick={manage}

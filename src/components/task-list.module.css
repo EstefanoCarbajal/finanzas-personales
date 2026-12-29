@@ -1,8 +1,10 @@
+.workspace, .summary {
+  --muted: color-mix(in srgb, var(--theme-muted) 78%, var(--theme-ink));
+  font-variant-numeric: tabular-nums;
+}
 .workspace {
   --paper: var(--theme-raised, #fff);
-  --muted: color-mix(in srgb, var(--theme-muted) 78%, var(--theme-ink));
   color: var(--theme-ink);
-  font-variant-numeric: tabular-nums;
   padding-bottom: 24px;
 }
 .workspace button { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 0; font-weight: 800; }
@@ -11,7 +13,7 @@
 .workspace { container-type: inline-size; }
 .title {
   display: grid;
-  grid-template-columns: auto auto 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 18px;
   margin-bottom: 18px;
@@ -20,6 +22,7 @@
 .title small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
 .views, .summary, .options, .actions, .stats { display: flex; align-items: center; }
 .views {
+  justify-self: start;
   gap: 4px;
   padding: 4px;
   border-radius: 18px;
@@ -37,13 +40,13 @@
 .views button[aria-pressed=true] { color: white; background: var(--theme-deep); box-shadow: 0 2px 0 var(--theme-shade); }
 .views button:focus-visible { outline-offset: 0; }
 .views svg { width: 18px; }
-.summary { justify-self: end; gap: 10px; font-size: 13px; color: var(--muted); font-weight: 750; }
+.summary { min-height: 52px; gap: 10px; font-size: 13px; color: var(--muted); font-weight: 750; }
+.summary > div { flex: 1; }
 .summary svg { transform: rotate(-7deg); filter: drop-shadow(0 3px var(--theme-shade)); }
 .summary b { font-weight: 900; color: var(--theme-ink); }
 .meter { margin-top: 5px; height: 8px; background: var(--theme-line); border-radius: 8px; }
 .meter div { height: 100%; background: var(--theme-strong); border-radius: inherit; }
 .title .newTask {
-  grid-column: 4;
   gap: 7px;
   color: var(--theme-deep);
   background: var(--theme-accent);
@@ -59,8 +62,7 @@
 @container (max-width: 785px) {
   .title { grid-template-columns: 1fr auto; gap: 14px 8px; }
   .title .newTask { grid-column: 2; grid-row: 1; }
-  .views { grid-column: 1; grid-row: 2; justify-self: start; }
-  .summary { grid-column: 2; grid-row: 2; }
+  .views { grid-column: 1 / -1; grid-row: 2; }
 }
 @container (max-width: 435px) {
   .title { gap: 12px 4px; margin-bottom: 10px; }
@@ -69,11 +71,9 @@
   .title .newTask { min-height: 44px; font-size: 14px; padding-inline: 11px; gap: 4px; }
   .views { gap: 2px; padding: 3px; }
   .views button { gap: 4px; padding-inline: 9px; font-size: 13px; }
-  .summary { font-size: 12px; gap: 6px; }
-  .summary svg { width: 34px; }
 }
 @container (max-width: 345px) {
-  .summary svg, .views svg { display: none; }
+  .views svg { display: none; }
   .views button { padding-inline: 9px; }
   .title .newTask { padding-inline: 8px; }
   .title h1 { font-size: 24px; }

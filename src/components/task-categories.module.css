@@ -8,8 +8,7 @@
 .row { padding-block: 6px; }
 .bar button {
   min-width: 0;
-  gap: 9px;
-  padding: 0 10px 0 14px;
+  padding: 0 14px;
   max-width: 100%;
   border: 1px solid var(--theme-line);
   background: var(--paper);
@@ -25,16 +24,6 @@
   border-color: var(--theme-shade);
   box-shadow: 0 3px 0 var(--theme-shade);
 }
-.bar b {
-  min-width: 23px;
-  border-radius: 8px;
-  padding: 2px 6px;
-  color: var(--muted);
-  background: var(--theme-soft);
-  font-size: 12px;
-  font-weight: 850;
-}
-.bar [aria-pressed=true] b { background: var(--theme-deep); color: var(--theme-accent); }
 .bar .expand { order: 1; flex: none; margin-top: 6px; min-width: 44px; gap: 4px; padding: 0 10px; }
 .bar:has(.expand) .row { flex: 1; }
 .bar:has(.expand) .row button { flex-grow: 1; }
@@ -68,7 +57,6 @@
   .bar button { font-size: 13px; padding-inline: 10px; gap: 5px; }
   .bar .expand { padding-inline: 7px; }
   .name svg { width: 16px; }
-  .bar b { min-width: 20px; padding: 2px 4px; }
 }
 @container (max-width: 410px) {
   .bar .expand { padding: 0; }
@@ -78,7 +66,6 @@
 }
 @container (max-width: 345px) {
   .row button:first-child .name svg { display: none; }
-  .row button:not(:first-child) b { display: none; }
   .row .symbol { padding: 1px; }
   .name { gap: 3px; }
 }

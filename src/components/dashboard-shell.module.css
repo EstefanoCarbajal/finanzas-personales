@@ -74,11 +74,11 @@
   width: clamp(284px, 24vw, 320px);
   min-height: 52px;
 }
-.topbar[data-period=true] { padding-block: 12px; }
+.topbar:has(.periodSlot) { padding-block: 12px; }
 
 @media (min-width: 701px) and (max-width: 835px), (min-width: 901px) and (max-width: 1020px) {
-  .topbar[data-period=true] .register { width: 44px; padding: 0; }
-  .topbar[data-period=true] .register > span {
+  .topbar:has(.periodSlot) .register { width: 44px; padding: 0; }
+  .topbar:has(.periodSlot) .register > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -87,14 +87,14 @@
   }
 }
 @media (max-width: 700px) {
-  .topbar[data-period=true] {
+  .topbar:has(.periodSlot) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
     padding-block: 10px 12px;
   }
-  .topbar[data-period=true] .topContext { display: contents; }
-  .topbar[data-period=true] .topActions { grid-column: 2; grid-row: 1; }
+  .topbar:has(.periodSlot) .topContext { display: contents; }
+  .topbar:has(.periodSlot) .topActions { grid-column: 2; grid-row: 1; }
   .periodSlot {
     grid-column: 1 / -1;
     grid-row: 2;

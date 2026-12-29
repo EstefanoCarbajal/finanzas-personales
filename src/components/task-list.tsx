@@ -2,6 +2,7 @@
 
 import { useEffect, useOptimistic, useRef, useState, useTransition, type CSSProperties } from 'react';
 import MovementModal from './movement-modal';
+import { TopbarSlot } from './dashboard-shell';
 import SelectedAvatar from './selected-avatar';
 import TaskCalendar, { dateLabel } from './task-calendar';
 import { CategoryName, TaskCatalog, TaskCategories, type SaveTaskCategory, type TaskCategory, type TaskCategoryChange } from './task-categories';
@@ -250,20 +251,22 @@ export default function TaskList({ tasks, today: initialToday, save, demo = fals
         <button type="button" aria-pressed={!agenda} disabled={pending} onClick={() => setAgenda(false)}><Icon name="board" />Tablero</button>
         <button type="button" aria-pressed={agenda} disabled={pending} onClick={() => setAgenda(true)}><Icon name="agenda" />Agenda</button>
       </div>
-      {!agenda && <div className={s.summary}>
-        <SelectedAvatar width={40} height={40} />
-        <div>
-          <span>{scope.length ? <><b>{done} de {scope.length}</b> {progressText}</> : 'Sin tareas'}</span>
-          <div className={s.meter} role="progressbar" aria-label="Progreso del tablero" aria-valuenow={percent}>
-            <div style={{ width: percent + '%' }} />
+      {!agenda && <TopbarSlot>
+        <div className={s.summary}>
+          <SelectedAvatar width={40} height={40} />
+          <div>
+            <span>{scope.length ? <><b>{done} de {scope.length}</b> {progressText}</> : 'Sin tareas'}</span>
+            <div className={s.meter} role="progressbar" aria-label="Progreso del tablero" aria-valuenow={percent}>
+              <div style={{ width: percent + '%' }} />
+            </div>
           </div>
         </div>
-      </div>}
+      </TopbarSlot>}
       <button ref={addButton} type="button" aria-haspopup="dialog" disabled={pending} className={s.newTask} onClick={() => openEditor()}>
         <Icon name="plus" />Nueva tarea
       </button>
     </header>
-    {categoriesEnabled && <TaskCategories tasks={allTasks} categories={categories} value={categoryFilter}
+    {categoriesEnabled && <TaskCategories categories={categories} value={categoryFilter}
       onChange={setCategoryFilter} pending={pending} manage={catalog ? () => setManaging(true) : undefined} />}
     {managing && catalog && <TaskCategoryManager categories={catalog} tasks={tasks} save={saveCategory}
       onSaved={categorySaved} onClose={() => setManaging(false)} />}

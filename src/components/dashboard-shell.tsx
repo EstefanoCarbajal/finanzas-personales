@@ -1,7 +1,8 @@
 "use client";
 
 import { useFinancialPeriod } from '@/components/financial-period';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import styles from "./dashboard-shell.module.css";
 import ProfileMenu, { type SaveAvatarAction } from './profile-menu';
 import { themeVariables } from '@/lib/avatar-themes.mjs';
@@ -21,6 +22,13 @@ export const navigation = [
   { id: "configuracion", label: "Configuración" },
 ] as const;
 export type NavigationId = typeof navigation[number]["id"];
+const TopbarContext = createContext<HTMLDivElement | null>(null);
+
+export function TopbarSlot({ children }: { children: ReactNode }) {
+  const target = useContext(TopbarContext);
+  return target && createPortal(<div className={styles.periodSlot}>{children}</div>, target);
+}
+
 
 function Icon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
@@ -46,6 +54,7 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
 }) {
   const { sectionHref, setAllMovements } = useFinancialPeriod();
   const hasMonth = active === "resumen" || active === "movimientos" || active === "categorias";
+  const [topbar, setTopbar] = useState<HTMLDivElement | null>(null);
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(avatar);
@@ -81,8 +90,8 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
     <aside className={styles.sidebar}>{sidebar()}</aside>
     <dialog ref={drawer} className={styles.drawer} aria-label="Menú de navegación" onClose={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) close(); }}><div className={styles.drawerInner}>{sidebar(true)}</div></dialog>
     <main className={styles.main}>
-      <header className={styles.topbar} data-period={hasMonth}>
-        <div className={styles.topContext}>
+      <header className={styles.topbar}>
+        <div className={styles.topContext} ref={active === "tareas" ? setTopbar : undefined}>
           <button type="button" className={styles.menuButton} aria-label="Abrir menú de navegación" aria-haspopup="dialog" aria-expanded={open} onClick={() => { drawer.current?.showModal(); setOpen(true); }}><Icon name="menu" /></button>
           {hasMonth && <div className={styles.periodSlot}><MonthControl movements={active === "movimientos"} /></div>}
         </div>
@@ -93,7 +102,9 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
           <ProfileMenu onSettings={onNavigate ? () => onNavigate("configuracion") : undefined} avatarId={avatar} demo={demo} onAvatarChange={setTheme} saveAvatarAction={saveAvatarAction} sessionAction={sessionAction} />
         </div>
       </header>
-      <div id="dashboard-content" tabIndex={-1} className={styles.contentAnchor}>{children}</div>
+      <div id="dashboard-content" tabIndex={-1} className={styles.contentAnchor}>
+        <TopbarContext.Provider value={topbar}>{children}</TopbarContext.Provider>
+      </div>
     </main>
   </div></AvatarContext.Provider>;
 }
