@@ -5,7 +5,7 @@ Aplicación privada en español para gestionar cuentas, movimientos, presupuesto
 | Para… | Consulta |
 | --- | --- |
 | Retomar el trabajo y conocer los pendientes | [Estado del proyecto](docs/STATUS.md) |
-| Entender las ocho secciones, los saldos y las proyecciones | [Contexto y reglas](docs/PROJECT_CONTEXT.md) |
+| Entender el menú, los movimientos, los saldos y las proyecciones | [Contexto y reglas](docs/PROJECT_CONTEXT.md) |
 | Configurar el equipo y ejecutar la aplicación | [Flujo de trabajo](#flujo-de-trabajo-entre-computadoras) y [arranque local](#ejecutar-localmente) |
 | Probar sin tocar datos reales | [Guía de QA](docs/QA.md) |
 | Trabajar con un agente de desarrollo | [Instrucciones del proyecto](AGENTS.md) |
@@ -123,7 +123,9 @@ git push origin main
 
 ## Funciones de la aplicación
 
-El [mapa del panel](docs/PROJECT_CONTEXT.md#acceso-y-navegación) detalla las ocho secciones. El Resumen separa PEN y USD y permite explorar meses futuros. Movimientos exporta el historial filtrado a Excel. Cuentas distingue dinero libre, reservas, ajustes y deuda de tarjetas.
+El [mapa del panel](docs/PROJECT_CONTEXT.md#acceso-y-navegación) detalla las siete opciones del menú y la vista de Movimientos. El Resumen separa PEN y USD, permite explorar meses futuros y muestra los gráficos de ingresos y gastos por categoría juntos. Cuentas distingue dinero libre, reservas, ajustes y deuda de tarjetas.
+
+Para abrir **Movimientos**, entra en **Resumen** y pulsa **Ver todos** en la lista de movimientos. Desde allí puedes buscar, filtrar y exportar el historial a Excel. **Volver al resumen** conserva el último período elegido. El enlace directo `/privado?seccion=movimientos` sigue disponible.
 
 Un movimiento con fecha futura cuenta desde el día indicado en Lima. Un pago pendiente genera el gasto al confirmarse o procesarse automáticamente. [Elige una sola vía para cada operación](docs/PROJECT_CONTEXT.md#dos-formas-de-planificar-una-operación) para evitar duplicados.
 

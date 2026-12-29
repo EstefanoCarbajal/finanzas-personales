@@ -1,6 +1,6 @@
 # Pruebas y revisión local
 
-Guía revisada el 28/12/2026. Estos pasos describen qué probar. Los resultados constan en [Estado](STATUS.md) y las revisiones anteriores en [QA histórico](QA_HISTORY.md).
+Guía revisada el 29/12/2026. Estos pasos describen qué probar. Los resultados constan en [Estado](STATUS.md) y las revisiones anteriores en [QA histórico](QA_HISTORY.md).
 
 ## Antes de empezar
 
@@ -30,7 +30,9 @@ Guía revisada el 28/12/2026. Estos pasos describen qué probar. Los resultados 
 
 - **Acceso y aislamiento.** Sin sesión, comprobar la redirección de `/privado` y `/demo` al login. Verificar entrada, recarga y cierre de sesión. Un usuario normal no debe gestionar usuarios ni ver datos ajenos. La demo debe reiniciarse al recargar.
 - **Fechas y proyección.** Partir de S/ 500 y programar un gasto de S/ 25 para mañana, dentro del mismo período. Antes de la fecha, comprobar S/ 500 de saldo vigente y S/ 475 al proyectar el saldo de cierre si no hay otras operaciones. Si mañana inicia otro período, comprobar el gasto en el mes siguiente. Cambiar importe o fecha debe invalidar la confirmación. Revisar corte personalizado, cambio de año, regreso a hoy y recarga.
+- **Resumen y Movimientos.** Verificar los gráficos de ingresos y gastos en ese orden y la actividad debajo. Abrir «Ver todos» con teclado y comprobar que Resumen sigue activo entre las siete opciones del menú. Cambiar de mes, usar «Todos los meses» y volver. Verificar el foco, Atrás y Adelante, la recarga del período y el regreso tras editar. Probar también el enlace directo `/privado?seccion=movimientos`.
 - **Historial y Excel.** Filtrar ingresos, gastos y transferencias. Abrir el XLSX y comparar filas, monedas y cantidades con el filtro. Verificar que el texto que empieza por `=` queda como texto y que se excluyen ajustes y movimientos futuros.
+- **Tablero de tareas.** Revisar los filtros sin contadores y comprobar que el progreso superior y los totales de las columnas se actualizan al filtrar y completar tareas. Al abrir Agenda debe desaparecer el progreso del tablero sin dejar una fila vacía.
 - **Cuentas.** Reservar S/ 100 en una alcancía, rechazar un ajuste a S/ 99 y comprobar que ajustar el total a S/ 120 deja S/ 20 libres. Revisar historial, separación PEN/USD, compra con tarjeta, límite de crédito y pago sin duplicar el gasto.
 - **Pagos y categorías.** Comparar agenda, calendario y totales. Confirmar una vez, intentar el reenvío y comprobar un gasto único en el presupuesto correspondiente. Cancelar otro y comprobar que no genera gasto. Probar la ejecución automática con una operación ficticia independiente.
 - **Metas, hábitos y tareas.** Verificar el aporte como transferencia, una marca por hábito y día, límite semanal de canje y persistencia de tareas y filtros por categoría.

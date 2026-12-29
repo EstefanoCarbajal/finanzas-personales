@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Revisión local del 28/12/2026** · [Guía de trabajo](../README.md) · [Reglas del producto](PROJECT_CONTEXT.md) · [Cómo probar](QA.md) · [Historial completo hasta el 24/12](STATUS_HISTORY.md)
+**Revisión del 29/12/2026** · [Guía de trabajo](../README.md) · [Reglas del producto](PROJECT_CONTEXT.md) · [Cómo probar](QA.md) · [Historial completo hasta el 24/12](STATUS_HISTORY.md)
 
 ## Uso actual
 
@@ -100,3 +100,31 @@ El propietario autorizó integrar todo el trabajo local desde `9bd33b0`. La entr
 Antes de la integración pasaron `npm test` (83/83), `npm run build`, `npm run typecheck` y `git diff --check`. Pasaron 22/22 pruebas de integración por TLS en `u519053982_finanzas_test` correspondientes a operaciones generales, perfil, presupuestos, tareas, administración y directorio de usuarios.
 
 El propietario confirmó que verificó el respaldo y aplicará personalmente la 029. La publicación del código mantiene la compatibilidad con la 028. Evitar escrituras de tareas durante la migración y recargar «Mis tareas» una vez completada para comprobar que aparece el gestor.
+
+## 29/12/2026 · Progreso de Mis tareas en la barra superior
+
+En local, el resumen del Tablero ocupa el espacio del selector mensual en privado y demo. Agenda conserva su indicador propio. Sin cambios de esquema ni publicación.
+
+Pasaron la compilación, la comprobación de tipos y las 83 pruebas locales. En Chrome en localhost se verificaron ambos modos a 320, 390, 700, 701, 836, 901, 1021 y 1440 px sin desbordamiento horizontal ni solapamiento con las acciones. Se cambió de vista con teclado y se comprobó el progreso al completar tareas. En privado se probó también el tablero vacío y el alta. En demo se verificaron el filtro de categoría, la vuelta al selector mensual en Resumen y el reinicio al recargar. Sesión cerrada y cuenta ficticia eliminada de la base de pruebas. Pendiente la revisión en dispositivo físico.
+
+## 29/12/2026 · Filtros de Mis tareas sin contadores
+
+Se retiraron los números de los filtros de categoría. Se conservan los totales de las columnas y el progreso superior. Pasaron la compilación, la comprobación de tipos y las 83 pruebas locales. En Chrome local se revisaron privado y demo a 320, 390 y 1440 px sin desbordamiento. Se comprobó el despliegue de las categorías, la selección con teclado y el regreso a «Todas». Sesión cerrada y cuenta ficticia eliminada. Sin publicación. Pendiente la revisión en móvil físico.
+
+## 29/12/2026 · Ingresos y gastos simultáneos en Resumen
+
+Se quitó el margen superior del resumen mensual. Los dos gráficos por categoría comparten fila en escritorio y se apilan en móvil. Últimos movimientos ocupa el ancho completo debajo, en lugar de la tarjeta de meta. El panel privado consulta las metas únicamente en Metas y hábitos.
+
+Pasaron la compilación, la comprobación de tipos y las 83 pruebas locales. Chrome en localhost verificó en privado y demo el margen, el orden, el ancho de la lista y la ausencia de desbordamiento a 320, 390, 750, 901, 1021 y 1440 px. Se probaron los enlaces por teclado, la proyección de un mes futuro y la vuelta al actual. En privado se vieron los estados vacíos. En demo se abrieron los detalles de ambos gráficos con cierre por Escape y retorno del foco, además de revisar «Ver todos», Metas y hábitos y Categorías. Cuenta ficticia eliminada tras cerrar sesión. Sin publicación. Pendiente la revisión en dispositivo físico.
+
+## 29/12/2026 · Movimientos como detalle del Resumen
+
+«Ver todos» abre la tabla completa dentro de Resumen con «Volver al resumen». Se retiró Movimientos de los dos menús y se conservó el acceso directo privado. Se ajustaron los accesos a los gráficos para que no interfieran con Atrás y se sincronizó el mes con la dirección al navegar y guardar.
+
+Pasaron la compilación, la comprobación de tipos y las 83 pruebas locales. En Chrome local se revisaron privado y demo a 320, 390 y 1440 px, los siete accesos del menú móvil, teclado, foco, Atrás, Adelante, cambio de mes y «Todos los meses». En demo se verificaron búsqueda, filtro de tipo y contenido del XLSX filtrado. En privado se comprobaron el estado vacío, el mes tras recargar, el alta, la edición, el regreso al Resumen en un paso, el borrado y la ruta directa con período. Se cerraron las sesiones y se eliminaron las cuentas ficticias de la base de pruebas. Sin publicación. Pendientes el dispositivo físico y el lector de pantalla.
+
+## 29/12/2026 · Entrega autorizada a main
+
+El propietario confirmó el funcionamiento y autorizó integrar todo el trabajo local y la documentación desde `d479e3a`. La entrega reúne el tablero y los filtros de tareas (`ab739fb`) y el Resumen con ambos gráficos y el detalle de Movimientos (`a6b857d`). Se actualizaron el README, el contexto, el estado y la guía de QA.
+
+Antes de publicar pasaron `npm test` (83/83), `npm run build`, `npm run typecheck` y `git diff --check`. Pasaron 13/13 pruebas de integración en `integration.mjs`, `tasks-integration.mjs`, `profile-integration.mjs` y `balance-visibility-integration.mjs` por TLS en `u519053982_finanzas_test`. La entrega no cambia el esquema ni las dependencias. La confirmación de la migración 029 en producción sigue pendiente por separado.

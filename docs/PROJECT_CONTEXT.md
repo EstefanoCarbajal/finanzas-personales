@@ -1,6 +1,6 @@
 # Contexto vigente de Finanzas personales
 
-Revisado el 28/12/2026 sobre `ce66b09`. [Estado y pendientes](STATUS.md) · [Operación](../README.md) · [QA](QA.md) · [Decisiones históricas](PROJECT_CONTEXT_HISTORY.md)
+Revisado el 29/12/2026 sobre `a6b857d`. [Estado y pendientes](STATUS.md) · [Operación](../README.md) · [QA](QA.md) · [Decisiones históricas](PROJECT_CONTEXT_HISTORY.md)
 
 Aplicación privada en español para gestionar dinero, ahorro, hábitos y tareas. Se mantiene en el plan Hostinger Business existente. Desarrollo exclusivo en `codex/flujo-local` con datos ficticios en `u519053982_finanzas_test`. Solo una petición expresa para una entrega concreta permite actualizar `main` y producción. No crear otras ramas.
 
@@ -17,7 +17,7 @@ El último esquema confirmado en producción es el de la migración 028. La 027 
 | Valor de `/privado?seccion=` | Funciones del panel |
 | --- | --- |
 | `resumen` | Saldos ocultables en PEN y USD, período configurable, actividad, gráficos, registro rápido y proyección. |
-| `movimientos` | Ingresos, gastos, transferencias, operaciones futuras, edición y eliminación según vínculos, filtros y Excel. |
+| `movimientos` | Detalle de Resumen con ingresos, gastos, transferencias, operaciones futuras, edición y eliminación según vínculos, filtros y Excel. Se conserva la ruta directa. |
 | `cuentas` | Bancos, cuentas de dinero, tarjetas, alcancías, dinero libre e historial de ajustes. |
 | `categorias` | Categorías con icono y color, análisis de gastos y presupuestos mensuales. |
 | `metas` | Metas de ahorro, aportes, hábitos diarios, puntos y premios. |
@@ -27,15 +27,19 @@ El último esquema confirmado en producción es el de la migración 028. La 027 
 
 Los enlaces antiguos `planificacion` y `habitos` abren `metas`. Las secciones desconocidas abren el Resumen. La demo cambia de sección mediante estado de React.
 
+El menú de escritorio y móvil tiene siete opciones. «Ver todos» en la actividad del Resumen abre [Movimientos](../src/components/movements-workspace.tsx) dentro del mismo panel, como el detalle de una cuenta. «Volver al resumen» y Atrás devuelven el foco a «Ver todos». Adelante vuelve al detalle. El último período elegido se comparte entre ambas vistas. Los enlaces privados directos a Movimientos ofrecen una vuelta explícita al Resumen con ese período.
+
 Resumen, Movimientos y Categorías comparten el [selector mensual](../src/components/month-control.tsx) de la barra superior. El mes viaja en el parámetro `mes` de los enlaces privados y en memoria en demo. Las flechas avanzan o retroceden un mes. El calendario abre «Elegir mes» con los doce meses, navegación por año y acceso al mes actual. La marca de verificación identifica la selección y el contorno señala el mes actual cuando es distinto. Hasta 700 px el selector ocupa una segunda fila.
 
 «Inicio del mes» permite ajustar el día y ver las fechas resultantes antes de guardar. Al guardar se vuelve al período actual según el nuevo corte. En Movimientos, «Todos los meses» permite consultar el historial completo y volver al último período elegido. Los detalles de cada cuenta conservan su filtro propio. Las próximas operaciones se filtran por período y quedan separadas del historial y el Excel.
 
+El [Resumen](../src/app/privado/monthly-summary.tsx) muestra Ingresos por categoría a la izquierda y Gastos por categoría a la derecha. En pantallas estrechas se apilan en ese orden. Los importes mensuales llevan el foco a sus gráficos y ambos comparten período, moneda y proyección. Últimos movimientos ocupa todo el ancho debajo. Las metas de ahorro se consultan en Metas y hábitos.
+
 ## Mis tareas
 
-En desarrollo local, [Mis tareas](../src/components/task-list.tsx) abre el tablero. Conserva las tres columnas, los colores por estado, el arrastre y el selector de estado. Cada tarjeta permite destacar, editar o eliminar la tarea. El progreso del encabezado cuenta las tareas del tablero filtrado. «Agenda» reúne el progreso por día o total, los filtros de la lista y el calendario.
+[Mis tareas](../src/components/task-list.tsx) abre el tablero. Conserva las tres columnas, los colores por estado, el arrastre y el selector de estado. Cada tarjeta permite destacar, editar o eliminar la tarea. El progreso del tablero filtrado ocupa el lugar del selector mensual en la barra superior, en una segunda fila hasta 700 px. Al pasar a «Agenda» se retira ese indicador y se conserva el progreso por día o total junto a los filtros de la lista y el calendario.
 
-Los filtros de categoría muestran el total de tareas en cada grupo. «Más» despliega los que no caben y la categoría activa se mantiene visible al contraer. «Nueva tarea» toma como sugerencia la categoría filtrada y, en Agenda, la fecha de la vista. Se pueden escribir categorías propias. Cerrar el alta con Escape o con la X conserva el borrador con título en memoria y «Cancelar» lo descarta. Se mantiene la compatibilidad con instalaciones sin la migración 027.
+Los filtros de categoría muestran el nombre y el icono sin contadores. «Más» despliega los que no caben y la categoría activa se mantiene visible al contraer. «Nueva tarea» toma como sugerencia la categoría filtrada y, en Agenda, la fecha de la vista. Se pueden escribir categorías propias. Cerrar el alta con Escape o con la X conserva el borrador con título en memoria y «Cancelar» lo descarta. Se mantiene la compatibilidad con instalaciones sin la migración 027.
 
 La [migración 029](../migrations/029_personal_task_categories.sql) incorpora el catálogo privado de tareas, independiente de las categorías financieras. La migración recoge los nombres existentes y añade Personales, Trabajo y Estudio. Las cuentas nuevas reciben esas tres opciones. Desde «Categorías» se pueden crear, editar y eliminar incluso las iniciales. Cada una conserva su icono y su color aunque no tenga tareas. Al escribir un nombre nuevo en una tarea se crea su categoría en la misma transacción, con una etiqueta turquesa editable.
 
@@ -61,12 +65,12 @@ Registrar la misma operación por ambas vías puede duplicar el gasto. Al modifi
 
 ## Otras reglas que deben conservarse
 
-- En desarrollo local, Hábitos y Recompensas comparten fila cuando hay espacio. Metas de ahorro aparece debajo. El lápiz permite renombrar o eliminar con confirmación, también en los hábitos iniciales. La eliminación desactiva el hábito sin perder marcas, puntos ni actividad semanal. Volver a crear el mismo nombre recupera el hábito y su límite diario. La demo mantiene estos cambios solo en memoria.
+- Hábitos y Recompensas comparten fila cuando hay espacio. Metas de ahorro aparece debajo. El lápiz permite renombrar o eliminar con confirmación, también en los hábitos iniciales. La eliminación desactiva el hábito sin perder marcas, puntos ni actividad semanal. Volver a crear el mismo nombre recupera el hábito y su límite diario. La demo mantiene estos cambios solo en memoria.
 - El encabezado de Metas y hábitos prescinde de los atajos a Metas de ahorro y Recompensas. El resumen conserva la fecha, el progreso y los puntos disponibles, sin subtotales diarios ni desglose de puntos ganados y canjeados.
-- En local, el lápiz de cada recompensa permite modificar nombre y costo o confirmar su eliminación. El formulario muestra una ilustración, progreso según los puntos disponibles y costos sugeridos. En privado, crear otra vez el mismo nombre reactiva la recompensa con el nuevo costo. Los canjes conservan su costo original y su semana. Si el nombre o el costo cambió desde que se abrió la confirmación, se rechaza el canje pendiente.
+- El lápiz de cada recompensa permite modificar nombre y costo o confirmar su eliminación. El formulario muestra una ilustración, progreso según los puntos disponibles y costos sugeridos. En privado, crear otra vez el mismo nombre reactiva la recompensa con el nuevo costo. Los canjes conservan su costo original y su semana. Si el nombre o el costo cambió desde que se abrió la confirmación, se rechaza el canje pendiente.
 - Cada hábito otorga 10 puntos una vez al día, hoy o los seis días anteriores. El indicador semanal cuenta días con actividad. Los premios cuestan desde 10 puntos y admiten un canje por semana ISO con saldo suficiente. Los puntos carecen de valor monetario. Un gasto asociado se registra aparte.
 - Solo el administrador crea usuarios. Los cambios de credenciales de un usuario administrado revocan sus sesiones. Mantener el aislamiento por usuario también en exportaciones y operaciones de administración.
 - El [Excel](../src/lib/movements-excel.mjs) conserva los filtros y escribe texto como cadenas e importes como números. La precisión de los cálculos internos se mantiene separada del formato de salida.
 - Conservar la identidad del koala, Nunito local, temas por avatar, colores semánticos, foco visible y movimiento reducido. El perfil privado persiste por usuario. La demo descarta los cambios al recargar.
 
-Esta revisión fue documental. Las pruebas ejecutadas y los límites de la verificación figuran en [Estado](STATUS.md).
+Las pruebas ejecutadas y los límites de la verificación figuran en [Estado](STATUS.md).
