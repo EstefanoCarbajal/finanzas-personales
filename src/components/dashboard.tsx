@@ -15,8 +15,6 @@ import { initialTaskCategories, validateTaskCategory } from "@/lib/task-categori
 import type { TaskCategory } from "./task-categories";
 import MonthlySummary from "@/app/privado/monthly-summary";
 import HabitsDemo from "./habits-demo";
-import MovementsWorkspace from "./movements-workspace";
-import MovementsTable from "@/app/privado/movements-table";
 import DemoMovementForm, { demoAccounts, demoCategories, type DemoMovementDraft } from "./demo-movement-form";
 import type { Adjustment, AdjustAccount } from './account-actions';
 import { prepareAdjustment } from '@/lib/adjustment-policy.mjs';
@@ -26,7 +24,6 @@ import MovementModal from "./movement-modal";
 import { totals, toCents, decimal } from "@/lib/money.mjs";
 import { validCategoryIcon } from "@/lib/category-icons.mjs";
 import GoalsDemo, { exampleGoals } from "./goals-demo";
-import SummaryGoal from "./summary-goal";
 import PlanningDemo from "./planning-demo";
 
 type Section = typeof navigation[number]["label"];
@@ -220,21 +217,10 @@ export default function Dashboard() {
           setTasks(current => applyTaskChange(current, change));
           return '';
         }} />}
-        {section === "Resumen" && <>
-        <div className="page-heading"><div><h1>Tu resumen</h1></div></div>
-        <div className="demo-note">Datos de ejemplo · Los cambios se reinician al recargar.</div>
-        <p className="notice" role="status">{notice}</p>
-        </>}
         {section === "Configuración" && <SettingsWorkspace demo creditCards={cardWorkspace} />}
-        {section === "Resumen" && <>
-          <MonthlySummary upcoming={upcoming} categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} today="2026-11-11" balances={accountTotals.byCurrency ?? {}} demo onRegister={() => setFormOpen(true)} onViewMovements={() => setSection("Movimientos")} movements={sharedMovements} />
-          <SummaryGoal demo goal={demoGoals[0]} onOpen={() => {
-            setSection("Metas y hábitos");
-            requestAnimationFrame(() => document.getElementById("goals-heading")?.focus());
-          }} />
-        </>}
-
-        {section === "Movimientos" && <MovementsWorkspace><MovementsTable movements={sharedMovements} upcoming={upcoming} demo notice={notice} /></MovementsWorkspace>}
+        {section === "Resumen" &&
+          <MonthlySummary upcoming={upcoming} categories={categories} initialBalanceHidden={demoBalanceHidden} saveBalanceHidden={async hidden => { setDemoBalanceHidden(hidden); return { success: true, message: "" }; }} today="2026-11-11" balances={accountTotals.byCurrency ?? {}} demo onRegister={() => setFormOpen(true)} notice={notice} movements={sharedMovements} />
+        }
         {section === "Cuentas" && <AccountsDemo adjustments={adjustments} adjustAccount={adjustAccount} notice={notice} movements={sharedMovements} piggybanks={piggybanks} piggybankActions={piggybankActions} creditSection={cardWorkspace} currencyTotals={accountTotals.byCurrency || {}} availableByCurrency={availableByCurrency} accounts={cashAccounts} balances={accountTotals.accounts} saveOrder={async ids => { setAccounts(current => [...ids.map(id => current.find(account => account.id === id)!).filter(Boolean), ...current.filter(a => a.account_type === 'credit')]); return { success: true, message: 'Orden actualizado en la demo.' }; }} toggleSummaryAccount={async (id, selected) => { if (!accounts.some(account => account.id === id && account.account_type !== 'credit')) return { success: false, message: 'La cuenta ya no está disponible.' }; setAccounts(current => current.map(account => account.id === id ? { ...account, summary_selected: selected } : account)); return { success: true, message: selected ? 'Cuenta incluida en el total de la demo.' : 'Cuenta excluida del total de la demo.' }; }} renameAccount={async (id, name, bank) => {
           const trimmed = name.trim();
           if (!trimmed || trimmed.length > 80) return { success: false, message: 'Escribe un nombre de hasta 80 caracteres.' };

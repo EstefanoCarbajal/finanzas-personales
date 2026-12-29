@@ -7,16 +7,33 @@ import { SummaryDistribution, formatChartAmount } from '@/components/category-in
 import { monthlyOverview, ratioPercent } from '@/lib/category-insights.mjs';
 import SelectedAvatar from '@/components/selected-avatar';
 import HistoryCategoryIcon from '@/components/history-category-icon';
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { soles, toCents } from '@/lib/money.mjs';
-import type { PrivateMovement } from './movements-table';
+import type { MovementAccount } from '@/components/movement-fields';
+import MovementsWorkspace from '@/components/movements-workspace';
+import MovementsTable, { type PrivateMovement } from './movements-table';
 import s from './monthly-summary.module.css';
 
 import { formatPeriodRange, summaryPeriod } from '@/lib/summary-period.mjs';
-type Props = { categories: CategoryItem[]; movements: PrivateMovement[]; upcoming: PrivateMovement[]; today: string; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; onViewMovements?: () => void; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
+type Props = { accounts?: MovementAccount[]; categories: CategoryItem[]; movements: PrivateMovement[]; upcoming: PrivateMovement[]; today: string; balances: Record<string, { cash: string }>; demo?: boolean; onRegister?: () => void; notice?: string; initialBalanceHidden?: boolean; saveBalanceHidden?: (hidden: boolean) => Promise<{ success: boolean; message: string }> };
 
-export default function MonthlySummary({ categories, movements, upcoming, today, balances, demo = false, onRegister, onViewMovements, initialBalanceHidden = false, saveBalanceHidden }: Props) {
-  const { day, month, selectMonth, sectionHref, revision } = useFinancialPeriod();
+export default function MonthlySummary({ accounts, categories, movements, upcoming, today, balances, demo = false, onRegister, notice, initialBalanceHidden = false, saveBalanceHidden }: Props) {
+  const { day, month, selectMonth, viewingMovements, showMovements, revision } = useFinancialPeriod();
+  const viewAll = useRef<HTMLButtonElement>(null);
+  const wasViewing = useRef(false);
+  useLayoutEffect(() => {
+    if (wasViewing.current && !viewingMovements) {
+      viewAll.current?.focus({ preventScroll: true });
+      viewAll.current?.scrollIntoView({ block: 'center' });
+    }
+    wasViewing.current = viewingMovements;
+  }, [viewingMovements]);
+  useEffect(() => {
+    // A private movement action can refresh the current history entry.
+    if (!demo && viewingMovements && !window.history.state?.summaryDetail) {
+      window.history.replaceState({ ...window.history.state, summaryDetail: 'movimientos' }, '');
+    }
+  }, [demo, viewingMovements, movements, upcoming]);
   const [projection, setProjection] = useState<number | null>(null);
   const includeUpcoming = projection === revision;
   const { start, end } = summaryPeriod(month, day);
@@ -34,7 +51,6 @@ export default function MonthlySummary({ categories, movements, upcoming, today,
       } catch { setBalanceHidden(!next); setVisibilityError('No pudimos guardar la preferencia. Inténtalo de nuevo.'); }
     });
   }
-  const [kind, setKind] = useState<'expense' | 'income'>('expense');
   const [selectedCurrency, setSelectedCurrency] = useState('PEN');
   const hasDollars = movements.some(m => m.currency === 'USD') || upcoming.some(m => m.currency === 'USD');
   const currency = hasDollars ? selectedCurrency : 'PEN';
@@ -43,7 +59,17 @@ export default function MonthlySummary({ categories, movements, upcoming, today,
   const periodLabel = (totals.projected ? 'Proyección · ' : '') + formatPeriodRange(start, end);
   const net = totals.income.total - totals.expense.total;
   const largest = net >= 0 ? totals.income.total : totals.expense.total;
-  return <div className={`${s.summary} ${palette.scope}`}>
+  if (viewingMovements) return <MovementsWorkspace>
+    {!demo && notice && <p className="notice" role="status">{notice}</p>}
+    <MovementsTable movements={movements} upcoming={upcoming} accounts={accounts} categories={categories}
+      today={today} demo={demo} notice={notice} />
+  </MovementsWorkspace>;
+
+  return <>
+  <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
+  {demo && <div className="demo-note">Datos de ejemplo · Los cambios se reinician al recargar.</div>}
+  <p className="notice" role="status">{notice}</p>
+  <div className={`${s.summary} ${palette.scope}`}>
     <section className={s.hero} aria-labelledby="balance-title">
       <div className={s.heroCopy}>
         <div className={s.balanceHeading}>
@@ -84,9 +110,14 @@ export default function MonthlySummary({ categories, movements, upcoming, today,
           const isIncome = type === 'income';
           const label = isIncome ? 'Ingresos' : 'Gastos';
           const amount = formatChartAmount(totals[type].total, currency);
+          const target = `summary-${type}`;
           return <button type="button" key={type} className={`${s.metric} ${!isIncome ? s.expenseMetric : ''}`}
-            aria-controls="summary-distribution" aria-pressed={kind === type}
-            aria-label={`Ver ${label.toLowerCase()} por categoría, ${amount}`} onClick={() => setKind(type)}>
+            aria-controls={target} aria-label={`Ver ${label.toLowerCase()} por categoría, ${amount}`}
+            onClick={() => {
+              const chart = document.getElementById(target);
+              chart?.focus({ preventScroll: true });
+              chart?.scrollIntoView({ block: 'start' });
+            }}>
             <span className={s.metricLabel}>
               <span className={isIncome ? s.inIcon : s.outIcon} aria-hidden="true">{isIncome ? '↙' : '↗'}</span>
               {label}
@@ -108,11 +139,40 @@ export default function MonthlySummary({ categories, movements, upcoming, today,
       </div>
     </section>
     <div className={s.details}>
-      <SummaryDistribution categories={categories} kind={kind} onChange={setKind} currency={currency}
-        data={totals[kind]} periodLabel={periodLabel} />
-      <section className={s.card} aria-labelledby="recent-title"><div className={s.cardHeading}><h2 id="recent-title">{totals.future ? 'Próximos movimientos' : totals.projected ? 'Movimientos del mes' : 'Últimos movimientos'}</h2>{demo ? <button className={s.textLink} aria-label="Ver todos los movimientos" onClick={onViewMovements}>Ver todos ↗</button> : <a className={s.textLink} aria-label="Ver todos los movimientos" href={sectionHref('movimientos')}>Ver todos ↗</a>}</div>
-        {totals.recent.length ? <ul className={s.activity}>{totals.recent.map(item => <li key={item.id}><span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">{item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}</span><div><strong>{item.description}</strong><small>{item.occurred_on > today && 'Programado · '}{item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}{item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')} · {new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}</small></div><b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>{item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{formatChartAmount(toCents(item.amount), currency)}</b></li>)}</ul> : <div className={s.empty}><span aria-hidden="true">↔</span><h3>{totals.future ? 'Sin movimientos programados' : 'Sin movimientos este mes'}</h3><button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button></div>}
-      </section>
+      {(['income', 'expense'] as const).map(kind =>
+        <SummaryDistribution key={kind} categories={categories} kind={kind} currency={currency}
+          data={totals[kind]} periodLabel={periodLabel} />)}
     </div>
-  </div>;
+    <section className={s.card} aria-labelledby="recent-title">
+      <div className={s.cardHeading}>
+        <h2 id="recent-title">{totals.future ? 'Próximos movimientos' : totals.projected ? 'Movimientos del mes' : 'Últimos movimientos'}</h2>
+        <button ref={viewAll} type="button" className={s.textLink} aria-label="Ver todos los movimientos"
+          onClick={() => showMovements(true)}>Ver todos ↗</button>
+      </div>
+      {totals.recent.length ? <ul className={s.activity}>
+        {totals.recent.map(item => <li key={item.id}>
+          <span className={`${s.activityIcon} ${item.kind === 'income' ? s.inIcon : item.kind === 'transfer' ? s.transferIcon : s.outIcon}`} aria-hidden="true">
+            {item.kind === 'income' ? '↙' : item.kind === 'transfer' ? '↔' : '↗'}
+          </span>
+          <div>
+            <strong>{item.description}</strong>
+            <small>
+              {item.occurred_on > today && 'Programado · '}
+              {item.kind !== 'transfer' && item.category_name && <HistoryCategoryIcon movement={item} />}
+              {item.kind === 'transfer' ? 'Transferencia' : item.category_name || (item.kind === 'income' ? 'Ingreso' : 'Gasto')}
+              {' · '}{new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${item.occurred_on}T00:00:00Z`))}
+            </small>
+          </div>
+          <b className={item.kind === 'income' ? s.incomeAmount : item.kind === 'expense' ? s.expenseAmount : ''}>
+            {item.kind === 'income' ? '+' : item.kind === 'expense' ? '−' : ''}{formatChartAmount(toCents(item.amount), currency)}
+          </b>
+        </li>)}
+      </ul> : <div className={s.empty}>
+        <span aria-hidden="true">↔</span>
+        <h3>{totals.future ? 'Sin movimientos programados' : 'Sin movimientos este mes'}</h3>
+        <button className={s.textLink} onClick={onRegister} aria-haspopup="dialog">Registrar movimiento ＋</button>
+      </div>}
+    </section>
+  </div>
+  </>;
 }

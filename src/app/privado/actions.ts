@@ -69,7 +69,7 @@ export async function addMovement(_previous: { message: string; success: boolean
     return { message: error instanceof InputError || error instanceof CreditError || error instanceof PiggybankError ? error.message : 'No pudimos guardar el movimiento. Inténtalo de nuevo.', success: false };
   }
   revalidatePath('/privado');
-  return { message: form.get('confirm_future') ? 'Movimiento programado. Puedes revisarlo en Movimientos.' : 'Movimiento guardado.', success: true };
+  return { message: form.get('confirm_future') ? 'Movimiento programado. Para revisarlo, abre «Ver todos» en Resumen.' : 'Movimiento guardado.', success: true };
 }
 
 export async function editMovement(_previous: { message: string; success: boolean }, form: FormData) {

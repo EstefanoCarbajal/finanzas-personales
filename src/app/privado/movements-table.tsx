@@ -147,7 +147,7 @@ export default function MovementsTable({ movements, upcoming = [], demo = false,
   return <div className={d.dashboard}>
     <section aria-labelledby="ledger-title">
       <div className={d.heading}>
-        {accountContext ? <h2 id="ledger-title">Movimientos de esta cuenta</h2> : <h1 id="ledger-title">Movimientos</h1>}
+        {accountContext ? <h2 id="ledger-title">Movimientos de esta cuenta</h2> : <h1 id="ledger-title" tabIndex={-1}>Movimientos</h1>}
         {demo && !accountContext && <small role="status">{notice || 'Demo · Se reinicia al recargar'}</small>}
         <button className={d.export} onClick={exportExcel} disabled={exporting || !filtered.length}
           aria-label={exporting ? 'Exportando Excel' : 'Exportar Excel con los filtros actuales'}>

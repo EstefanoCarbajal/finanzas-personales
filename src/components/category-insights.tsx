@@ -39,6 +39,17 @@ export default function CategoryInsights(props: ChartProps) {
   return <><CategoryChart {...props} kind="expense" /><CategoryChart {...props} kind="income" /></>;
 }
 
+function ChartTitle({ kind }: { kind: Kind }) {
+  return <h2 id={`insights-${kind}-title`}>
+    <span className={s.arrow} aria-hidden="true">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+        <path d={kind === 'expense' ? 'M5 19 19 5M6 5h13v13' : 'M19 5 5 19M18 19H5V6'} />
+      </svg>
+    </span>
+    {kind === 'income' ? 'Ingresos' : 'Gastos'} por categoría
+  </h2>;
+}
+
 function CategoryChart({ upcoming, movements, categories, kind }: ChartProps & { kind: Kind }) {
   const period = useFinancialPeriod();
   const { month } = period;
@@ -59,14 +70,7 @@ function CategoryChart({ upcoming, movements, categories, kind }: ChartProps & {
     [movements, upcoming, future, projected, month, currency, kind, period.day]);
   return <section className={`${s.dashboard} ${palette.scope}`} data-kind={kind} aria-labelledby={`insights-${kind}-title`}>
     <header className={s.header}>
-      <h2 id={`insights-${kind}-title`}>
-        <span className={s.arrow} aria-hidden="true">
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d={kind === 'expense' ? 'M5 19 19 5M6 5h13v13' : 'M19 5 5 19M18 19H5V6'} />
-          </svg>
-        </span>
-        {title} por categoría
-      </h2>
+      <ChartTitle kind={kind} />
       <div className={s.filters}>
         <div className={s.currency} role="group" aria-label={`Moneda de los ${label}`}>
           {['PEN', 'USD'].map(item => <button type="button" key={item} aria-pressed={currency === item} onClick={() => { setCurrency(item); setIncludeUpcoming(false); }}>{item}</button>)}
@@ -88,17 +92,11 @@ type DistributionProps = {
   data: ReturnType<typeof categoryInsights>;
 };
 
-export function SummaryDistribution({ onChange, ...props }: DistributionProps & { onChange: (kind: Kind) => void }) {
-  return <section id="summary-distribution" className={`${s.dashboard} ${s.compact} ${palette.scope}`}
-    data-kind={props.kind} aria-labelledby="distribution-title">
-    <header className={s.switchHeader}>
-      <h2 id="distribution-title">Por categoría</h2>
-      <div className={s.switcher} role="group" aria-label="Mostrar por categoría">
-        {(['expense', 'income'] as const).map(kind => <button key={kind} type="button"
-          aria-pressed={props.kind === kind} onClick={() => onChange(kind)}>
-          {kind === 'expense' ? 'Gastos' : 'Ingresos'}
-        </button>)}
-      </div>
+export function SummaryDistribution(props: DistributionProps) {
+  return <section id={`summary-${props.kind}`} tabIndex={-1} className={`${s.dashboard} ${s.compact} ${palette.scope}`}
+    data-kind={props.kind} aria-labelledby={`insights-${props.kind}-title`}>
+    <header className={s.header}>
+      <ChartTitle kind={props.kind} />
     </header>
     <Distribution {...props} compact />
   </section>;

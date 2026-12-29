@@ -9,8 +9,5 @@ type Props = ComponentProps<typeof MonthlySummary>;
 export default function SummaryWithRegistration(summary: Props) {
   const { open, notice } = useMovementRegistration();
 
-  return <>
-    <p className="notice" role="status">{notice}</p>
-    <MonthlySummary {...summary} onRegister={open} />
-  </>;
+  return <MonthlySummary {...summary} notice={notice} onRegister={open} />;
 }

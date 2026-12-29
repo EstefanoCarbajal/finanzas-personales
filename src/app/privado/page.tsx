@@ -1,6 +1,5 @@
 import { FinancialPeriodProvider } from '@/components/financial-period';
 import { currentSummaryMonth, selectedSummaryMonth } from '@/lib/summary-period.mjs';
-import SummaryGoal from '@/components/summary-goal';
 import CreditCards from '@/components/credit-cards';
 import { creditCards } from '@/lib/credit.mjs';
 import { addCreditCard, updateCreditCard, removeCreditCard } from './credit-actions';
@@ -68,7 +67,7 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
   const limits = section === 'categorias' ? await readBudgetLimits(db(), user.id) : [];
   const payments = section === 'pagos' ? await readScheduledPayments(db(), user.id) : [];
   const [goals, habits] = await Promise.all([
-    section === 'metas' || section === 'resumen' ? readGoals(db(), user.id) : null,
+    section === 'metas' ? readGoals(db(), user.id) : null,
     section === 'metas' ? readHabitDashboard(db(), user.id, today) : null,
   ]);
 
@@ -77,11 +76,8 @@ export default async function PrivatePage({ searchParams }: { searchParams: Prom
         {section === 'tareas' && <TaskList today={today} categoriesEnabled={taskCategories}
           catalog={await readTaskCategories(db(), user.id)} saveCategory={saveTaskCategory}
           tasks={await readTasks(db(), user.id, taskCategories)} save={saveTask} />}
-        {section === 'resumen' && data && <>
-          <section className="page-heading" id="resumen"><h1>Tu resumen</h1></section>
-          <SummaryWithRegistration upcoming={data.upcoming} categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} balances={data.totals.byCurrency ?? {}} />
-          <SummaryGoal goal={goals?.[0]} />
-        </>}
+        {section === 'resumen' && data &&
+          <SummaryWithRegistration accounts={data.accounts} upcoming={data.upcoming} categories={data.categories} initialBalanceHidden={balanceHidden} saveBalanceHidden={updateBalanceHidden} movements={data.movements} today={today} balances={data.totals.byCurrency ?? {}} />}
         {section === 'movimientos' && data && <>
           <MovementsWorkspace><MovementsTable movements={data.movements} upcoming={data.upcoming} accounts={data.accounts} categories={data.categories} today={today} /></MovementsWorkspace>
         </>}

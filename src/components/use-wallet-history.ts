@@ -11,7 +11,7 @@ function subscribe(update: () => void) {
   };
 }
 
-export function useWalletHistory(key: 'demoSection' | 'accountDetail' | 'creditDetail') {
+export function useWalletHistory(key: 'demoSection' | 'accountDetail' | 'creditDetail' | 'summaryDetail') {
   // A server refresh can replace history.state without navigating away.
   // Only a navigation event should change the open section or detail.
   const [value, setValue] = useState<string | null>(null);

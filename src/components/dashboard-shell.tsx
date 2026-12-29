@@ -13,7 +13,6 @@ import MonthControl from './month-control';
 
 export const navigation = [
   { id: "resumen", label: "Resumen" },
-  { id: "movimientos", label: "Movimientos" },
   { id: "cuentas", label: "Cuentas" },
   { id: "categorias", label: "Categorías" },
   { id: "metas", label: "Metas y hábitos" },
@@ -22,6 +21,7 @@ export const navigation = [
   { id: "configuracion", label: "Configuración" },
 ] as const;
 export type NavigationId = typeof navigation[number]["id"];
+
 const TopbarContext = createContext<HTMLDivElement | null>(null);
 
 export function TopbarSlot({ children }: { children: ReactNode }) {
@@ -29,11 +29,9 @@ export function TopbarSlot({ children }: { children: ReactNode }) {
   return target && createPortal(<div className={styles.periodSlot}>{children}</div>, target);
 }
 
-
 function Icon({ name }: { name: string }) {
   const paths: Record<string, ReactNode> = {
     resumen: <><rect x="3" y="3" width="7" height="7" rx="2" /><rect x="14" y="3" width="7" height="11" rx="2" /><rect x="3" y="14" width="7" height="7" rx="2" /><rect x="14" y="18" width="7" height="3" rx="1" /></>,
-    movimientos: <><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></>,
     cuentas: <><rect x="3" y="5" width="18" height="15" rx="3" /><path d="M3 9h18m-6 5h3M7 5V3h10" /></>,
     categorias: <><path d="m20 13-7 7a2 2 0 0 1-3 0l-7-7V4h9l8 7a1.5 1.5 0 0 1 0 2Z" /><circle cx="7.5" cy="8" r="1" /></>,
     metas: <><path d="M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 5-5m0 0V4l3-2v3h3l-3 3Z" /></>,
@@ -48,12 +46,14 @@ function Icon({ name }: { name: string }) {
   return <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
-export default function DashboardShell({ active, demo = false, avatar = "koala", saveAvatarAction, onNavigate, onNewMovement, sessionAction, children }: {
-  active: NavigationId; demo?: boolean; avatar?: string; saveAvatarAction?: SaveAvatarAction;
+export default function DashboardShell({ active: section, demo = false, avatar = "koala", saveAvatarAction, onNavigate, onNewMovement, sessionAction, children }: {
+  active: NavigationId | "movimientos"; demo?: boolean; avatar?: string; saveAvatarAction?: SaveAvatarAction;
   onNavigate?: (section: NavigationId) => void; onNewMovement: () => void; sessionAction?: ReactNode; children: ReactNode;
 }) {
-  const { sectionHref, setAllMovements } = useFinancialPeriod();
-  const hasMonth = active === "resumen" || active === "movimientos" || active === "categorias";
+  const { sectionHref, setAllMovements, viewingMovements, showMovements } = useFinancialPeriod();
+  const active = section === "movimientos" ? "resumen" : section;
+  const movements = section === "movimientos" || (active === "resumen" && viewingMovements);
+  const hasMonth = active === "resumen" || active === "categorias";
   const [topbar, setTopbar] = useState<HTMLDivElement | null>(null);
   const drawer = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -70,14 +70,20 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
     return () => { document.body.style.overflow = previous; media.removeEventListener("change", resized); };
   }, [open]);
 
+  function navigate(id: NavigationId) {
+    setAllMovements(false);
+    close();
+    if (id === "resumen" && viewingMovements) showMovements(false);
+    else onNavigate?.(id);
+  }
   function destination(id: NavigationId, content: ReactNode, className: string) {
     return onNavigate
-      ? <button type="button" className={className} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={() => { setAllMovements(false); onNavigate(id); close(); }}>{content}</button>
+      ? <button type="button" className={className} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={() => navigate(id)}>{content}</button>
       : <a className={className} href={sectionHref(id)} aria-current={className.includes(styles.navItem) && id === active ? "page" : undefined} onClick={close}>{content}</a>;
   }
   function sidebar(mobile = false) {
     return <>
-      <div className={styles.brandRow}><a className={styles.brand} href={demo ? "/demo" : sectionHref("resumen")} onClick={onNavigate ? event => { event.preventDefault(); setAllMovements(false); onNavigate("resumen"); close(); } : undefined} aria-label="Finanzas personales, inicio"><SelectedAvatar width={48} height={48} /><span>finanzas<span className={styles.brandSub}>PERSONALES</span></span></a>{mobile && <button type="button" className={styles.closeButton} aria-label="Cerrar menú" onClick={close}><Icon name="close" /></button>}</div>
+      <div className={styles.brandRow}><a className={styles.brand} href={demo ? "/demo" : sectionHref("resumen")} onClick={onNavigate ? event => { event.preventDefault(); navigate("resumen"); } : undefined} aria-label="Finanzas personales, inicio"><SelectedAvatar width={48} height={48} /><span>finanzas<span className={styles.brandSub}>PERSONALES</span></span></a>{mobile && <button type="button" className={styles.closeButton} aria-label="Cerrar menú" onClick={close}><Icon name="close" /></button>}</div>
       <nav className={styles.navigation} aria-label="Navegación principal">
         <p className={styles.groupLabel}>TU DÍA A DÍA</p>
         {navigation.map(item => <div key={item.id} data-section={item.id}>{item.id === "configuracion" && <p className={styles.groupLabel}>MI CUENTA</p>}{item.id === "metas" && <p className={styles.groupLabel}>CONSTRUYE TU FUTURO</p>}{destination(item.id, <><span className={styles.navIcon}><Icon name={item.id} /></span><span className={styles.navCopy}><strong>{item.label}</strong></span><span className={styles.activeDot} /></>, `${styles.navItem} ${active === item.id ? styles.active : ""}`)}</div>)}
@@ -93,7 +99,7 @@ export default function DashboardShell({ active, demo = false, avatar = "koala",
       <header className={styles.topbar}>
         <div className={styles.topContext} ref={active === "tareas" ? setTopbar : undefined}>
           <button type="button" className={styles.menuButton} aria-label="Abrir menú de navegación" aria-haspopup="dialog" aria-expanded={open} onClick={() => { drawer.current?.showModal(); setOpen(true); }}><Icon name="menu" /></button>
-          {hasMonth && <div className={styles.periodSlot}><MonthControl movements={active === "movimientos"} /></div>}
+          {hasMonth && <div className={styles.periodSlot}><MonthControl movements={movements} /></div>}
         </div>
         <div className={styles.topActions}>
           
